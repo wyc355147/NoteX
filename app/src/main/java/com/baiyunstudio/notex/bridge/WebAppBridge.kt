@@ -27,7 +27,8 @@ class WebAppBridge(
     private val http: HttpBridge,
     private val data: DataBridge,
     private val album: AlbumBridge,
-    private val download: DownloadBridge
+    private val download: DownloadBridge,
+    private val keystore: KeystoreBridge
 ) {
     private val ctx: Context get() = env.activity
 
@@ -214,6 +215,18 @@ class WebAppBridge(
 
     /** 拉起系统安装器安装已下载的 APK */
     @JavascriptInterface fun installApk(path: String): Boolean = download.install(path)
+
+    // ---------- 设备密钥加固（规划 2.5） ----------
+    //
+    // 前端 crypto.js 的 deviceKeyBytes() 目前从 localStorage['yunji.dk.v2'] 取 32 字节明文密钥。
+    // 这里提供 Keystore 托管版本：密钥本体由系统安全硬件保护，磁盘上只有密文。
+    // 前端 deviceKey() 优先调用本方法，取不到再退回自己的 localStorage 路径。
+
+    /** 取设备密钥（base64）；首次调用自动生成并落盘。失败返回空串 */
+    @JavascriptInterface fun deviceKey(): String = keystore.deviceKey()
+
+    /** 是否已存在 Keystore 托管的设备密钥 */
+    @JavascriptInterface fun hasDeviceKey(): Boolean = keystore.hasDeviceKey()
 
     @JavascriptInterface fun details() {
         try {

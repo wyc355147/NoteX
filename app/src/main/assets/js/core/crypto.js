@@ -208,6 +208,23 @@ const SC_IV_BYTES=16;
 var _scDeviceKeyCache=null;
 function _scDeviceKey(){
 if(_scDeviceKeyCache)return _scDeviceKeyCache;
+/* 原生 Keystore 优先(规划 2.5):密钥由系统安全硬件托管,磁盘上只有密文,
+   杜绝"导出数据文件即拿到明文密钥"的静态提取路径;
+   取不到(旧版本宿主/浏览器调试)时退回下面的 localStorage 路径,行为不变 */
+try{
+if(typeof webapp==='object'&&webapp!==null&&typeof webapp.deviceKey==='function'){
+var k64=webapp.deviceKey();
+if(k64&&k64.length>=40){
+var bin=atob(k64);
+if(bin.length===32){
+var karr=new Uint8Array(32);
+for(var ki=0;ki<32;ki++)karr[ki]=bin.charCodeAt(ki);
+_scDeviceKeyCache=karr;
+return karr;
+}
+}
+}
+}catch(e){}
 try{
 var raw=localStorage.getItem(SC_DEVICE_KEY_STORE);
 if(raw){

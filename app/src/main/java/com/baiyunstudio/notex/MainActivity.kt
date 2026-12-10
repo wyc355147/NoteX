@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
         bridge = WebAppBridge(
             env, files, edge,
             HttpBridge(env, ioScope), DataBridge(env, ioScope), AlbumBridge(env, ioScope),
-            download
+            download, KeystoreBridge(env)
         )
         webView.addJavascriptInterface(bridge as WebAppBridge, "webapp")
 
