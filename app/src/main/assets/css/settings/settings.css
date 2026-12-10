@@ -1,0 +1,183 @@
+/*
+* @file       css/settings/settings.css
+* @description 设置面板外壳、头部与搜索栏骨架
+* @version     1.3.0
+*/
+/* @region 设置面板外壳与头部 */
+.set-overlay{z-index:110}
+.sheet-panel{
+position:absolute;inset:0;width:100%;max-height:none;z-index:1;
+background:var(--surface);border:0;border-radius:0;
+display:flex;flex-direction:column;overflow:hidden;
+transform:translateX(102%);
+will-change:transform;
+transition:transform .26s var(--md-emphasized-accel);
+}
+.set-overlay.open .sheet-panel{
+transform:translateX(0);
+transition:transform .4s var(--md-emphasized-decel);
+}
+.sheet-panel::before{display:none}
+.set-overlay .sheet-panel{flex-direction:row}
+.sp-head2{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);flex:none}
+.sp-head2 h2{font:800 19px var(--font-d)}
+.set-overlay .sp-head2{display:flex;align-items:center;gap:12px;justify-content:flex-start}
+.sp-titles{display:grid;align-items:center;flex:1;min-width:0}
+.sp-t{
+grid-area:1/1;
+font:800 19px var(--font-d);min-width:0;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+transition:opacity .3s var(--ease),transform .3s var(--ease);
+}
+.sp-t-main{opacity:1;transform:none}
+.sp-t-sub{opacity:0;transform:translateX(16px)}
+.set-overlay.sp-sub-active .sp-t-main{opacity:0;transform:translateX(-16px)}
+.set-overlay.sp-sub-active .sp-t-sub{opacity:1;transform:none}
+.sp-head-btn{position:relative}
+.sp-ic{
+position:absolute;inset:0;display:grid;place-items:center;
+transition:transform .45s var(--md-emphasized),opacity .25s var(--ease);
+}
+.sp-ic svg{width:16px;height:16px}
+.sp-ic-x{transform:none;opacity:1}
+.sp-ic-back{transform:rotate(90deg) scale(.4);opacity:0}
+.set-overlay.sp-sub-active .sp-ic-x,
+.set-overlay.sp-search-active .sp-ic-x{transform:rotate(-90deg) scale(.4);opacity:0}
+.set-overlay.sp-sub-active .sp-ic-back,
+.set-overlay.sp-search-active .sp-ic-back{transform:none;opacity:1}
+/* 移动端搜索按钮:双图标叠加 */
+.sp-nav-search{position:relative}
+.sp-nav-ic{
+position:absolute;inset:0;display:grid;place-items:center;
+transition:transform .45s var(--md-emphasized),opacity .25s var(--ease);
+}
+.sp-nav-ic svg{width:16px;height:16px}
+.sp-nav-ic-search{transform:none;opacity:1}
+.sp-nav-ic-back{transform:rotate(90deg) scale(.4);opacity:0}
+.set-overlay.sp-search-active .sp-nav-ic-search{transform:rotate(-90deg) scale(.4);opacity:0}
+.set-overlay.sp-search-active .sp-nav-ic-back{transform:none;opacity:1}
+/* 搜索栏共用骨架 */
+.sp-search-bar,
+.sp-nav-search-bar{
+display:none;
+flex:1;min-width:0;
+align-items:center;gap:8px;
+background:var(--bg2);border:1px solid var(--line);border-radius:11px;
+padding:6px 10px;
+transition:border-color .2s var(--ease);
+}
+.sp-search-bar:focus-within,
+.sp-nav-search-bar:focus-within{border-color:var(--accent);background:var(--surface)}
+.sp-search-bar > [data-ico],
+.sp-nav-search-bar > [data-ico]{display:inline-flex;flex:none}
+.sp-search-bar svg,
+.sp-nav-search-bar svg{width:14px;height:14px;color:var(--ink2)}
+.sp-search-bar input,
+.sp-nav-search-bar input{
+flex:1;min-width:0;border:0;background:none;outline:0;
+font:500 13px var(--font-b);color:var(--ink);
+-webkit-user-select:text;user-select:text;
+}
+.sp-search-bar input::placeholder,
+.sp-nav-search-bar input::placeholder{color:var(--ink2);opacity:.7}
+.sp-search-clear{
+width:22px;height:22px;flex:none;
+border:0;background:none;color:var(--ink2);cursor:pointer;
+display:grid;place-items:center;padding:0;border-radius:50%;
+transition:.15s var(--ease);
+}
+.sp-search-clear:hover{background:var(--line);color:var(--ink)}
+.sp-search-clear svg{width:11px;height:11px}
+.set-overlay.sp-search-active .sp-head2 .sp-titles{display:none}
+.set-overlay.sp-search-active .sp-head2 .sp-search-bar{display:flex;animation:spSearchIn .28s var(--md-emphasized-decel) both}
+.set-overlay.sp-search-active .sp-head2 .sp-head-search{display:none}
+@keyframes spSearchIn{
+from{opacity:0;transform:translateX(-8px)}
+to{opacity:1;transform:none}
+}
+.sp-search-panel{
+position:absolute;inset:0;z-index:5;
+background:var(--surface);
+overflow-y:auto;overscroll-behavior:contain;
+padding:14px 16px calc(24px + var(--sab, env(safe-area-inset-bottom)));
+}
+.sp-search-panel[hidden]{display:none}
+.sp-search-results{max-width:760px;margin:0 auto}
+.sp-search-empty{
+text-align:center;padding:48px 20px;
+font:400 13px var(--font-b);color:var(--ink2);
+}
+.sp-search-item{
+display:flex;
+align-items:center;
+gap:12px;
+width:100%;
+padding:12px 14px;
+margin-bottom:8px;
+border:1px solid var(--line);
+border-radius:12px;
+background:var(--surface);
+text-align:left;
+cursor:pointer;
+font-family:inherit;
+transition:border-color .2s var(--ease),transform .2s var(--ease);
+}
+.sp-search-item:hover{border-color:var(--line2);transform:translateY(-1px)}
+.sp-search-item:active{transform:scale(.99)}
+.sp-search-item-main{
+flex:1;
+min-width:0;
+display:flex;
+flex-direction:column;
+gap:3px;
+}
+.sp-search-item-label{
+font:600 13.5px var(--font-b);
+color:var(--ink);
+overflow:hidden;
+text-overflow:ellipsis;
+white-space:nowrap;
+}
+.sp-search-item-sub{
+font:400 11.5px/1.5 var(--font-b);
+color:var(--ink2);
+overflow:hidden;
+text-overflow:ellipsis;
+white-space:nowrap;
+}
+.sp-search-item-cat{
+flex:none;
+padding:3px 9px;
+border-radius:99px;
+background:var(--bg2);
+font:600 10px var(--font-m);
+letter-spacing:.06em;
+color:var(--ink2);
+}
+@media (max-width:839px){
+.sp-search-item{margin-bottom:4px}
+}
+.set-row,
+.about-row,
+.set-btn{
+position:relative;
+}
+.set-row::before,
+.about-row::before,
+.set-btn::before{
+content:'';
+position:absolute;
+inset:0 -8px;
+border-radius:10px;
+background:var(--line);
+opacity:0;
+pointer-events:none;
+}
+.sp-row-flash::before{
+animation:spRowHighlight 1.4s var(--md-emphasized-decel);
+}
+@keyframes spRowHighlight{
+0%{opacity:1}
+100%{opacity:0}
+}
+/* @endregion */

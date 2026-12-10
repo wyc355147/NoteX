@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @file file_paths.xml
+  @description FileProvider 共享路径：外部根目录 / 应用外部目录 / 内部 files，供 givefile 分享临时文件
+  @version 1.0.0
+-->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-path name="external_root" path="." />
+    <external-files-path name="external_files" path="." />
+    <files-path name="internal_files" path="." />
+    <cache-path name="internal_cache" path="." />
+</paths>

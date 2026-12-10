@@ -1,0 +1,38 @@
+# Android / Gradle 构建产物
+build/
+app/build/
+.gradle/
+.kotlin/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.hprof
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.navigation/
+
+# 签名与密钥（严禁提交）
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 日志与临时文件
+*.log
+*.tmp
+*.swp
+*~
+.cxx/
+captures/

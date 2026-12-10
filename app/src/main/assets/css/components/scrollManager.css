@@ -1,0 +1,21 @@
+/*
+* @file       css/components/scrollManager.css
+* @description 全局滚动条统一管理的显隐规则
+* @version    1.0.0
+*/
+/* @region 滚动条显隐的统一口径 */
+/* 由 js/core/scrollManager.js 给可滚动容器打 data-sb:
+     data-sb="off"  → 可滚量不足阈值,不显示滚动条(短内容不该出现滚动条)
+     data-sb="on"   → 可滚量足够,显示滚动条
+   显示方式保持项目现状(系统默认外观),只是把"什么时候出现"收归一处。
+   滚动条本身是覆盖式的,不预留空隙、不改变内容宽度。 */
+[data-sb="off"]{
+scrollbar-width:none;
+-ms-overflow-style:none;
+}
+[data-sb="off"]::-webkit-scrollbar{
+width:0;
+height:0;
+display:none;
+}
+/* @endregion */

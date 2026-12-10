@@ -1,0 +1,83 @@
+/*
+* @file       css/settings/settingsResponsive.css
+* @description 设置面板移动端与平板端响应式
+* @version     1.0.0
+*/
+/* @region 设置面板响应式 */
+@media (max-width:839px){
+.set-nav{background:var(--surface)}
+.set-nav-item:hover{background:var(--bg2)}
+.set-nav-head{
+justify-content:flex-start;
+padding-top:calc(14px + var(--sat, env(safe-area-inset-top)));
+}
+.set-nav-head .set-nav-close{order:-1;width:40px;height:40px}
+.set-nav-head h2{flex:1}
+.set-nav-head .sp-nav-search{
+display:grid;
+order:2;
+width:40px;height:40px;
+}
+.set-nav-head .sp-nav-search-bar{display:none}
+.sp-head2 .sp-head-search,
+.sp-head2 .sp-search-bar{display:none!important}
+.sp-search-panel{display:none!important}
+.set-overlay.sp-search-active .set-nav-head h2,
+.set-overlay.sp-search-active .set-nav-head .set-nav-close{
+display:none;
+}
+.set-overlay.sp-search-active .set-nav-head .sp-nav-search-bar{
+display:flex;
+flex:1;
+order:0;
+animation:spSearchIn .28s var(--md-emphasized-decel) both;
+}
+.sp-head2{justify-content:flex-start;gap:12px;padding-top:calc(14px + var(--sat, env(safe-area-inset-top)))}
+.sp-head2 .ibtn{order:-1;width:40px;height:40px}
+.set-row-side{display:none}
+.sp-head2 .sp-head-search{order:2}
+}
+@media (min-width:840px){
+.sheet-panel{
+top:50%;left:50%;right:auto;bottom:auto;width:min(520px,92vw);
+height:min(86dvh,780px);
+border:1px solid var(--line);border-radius:24px;
+transform:translate(-50%,-46%) scale(.94);
+box-shadow:0 30px 80px rgba(0,0,0,.32);
+transition:transform .3s var(--md-emphasized-accel);
+}
+.set-overlay.open .sheet-panel{transform:translate(-50%,-50%) scale(1);transition:transform .4s var(--md-emphasized)}
+.sheet-panel::before{display:none}
+.sp-head2{padding-top:calc(18px + var(--sat, env(safe-area-inset-top)))}
+.set-nav-head{padding-top:calc(14px + var(--sat, env(safe-area-inset-top)))}
+.set-nav-head .sp-nav-search,
+.set-nav-head .sp-nav-search-bar{display:none!important}
+.overlay.set-overlay{
+backdrop-filter:none;
+-webkit-backdrop-filter:none;
+}
+.set-overlay .sheet-panel{
+top:0;left:0;right:auto;bottom:auto;
+width:100%;height:100%;max-height:none;
+border:0;border-radius:0;box-shadow:none;
+transform:translateX(100%);
+will-change:transform;
+transition:transform .22s var(--md-emphasized-accel);
+}
+.set-overlay.open .sheet-panel{
+transform:translateX(0);
+transition:transform .32s var(--md-emphasized-decel);
+}
+.set-nav{position:static;transform:none;width:clamp(240px,26vw,320px);flex:none;border-right:1px solid var(--line)}
+.set-main{position:static;transform:none;flex:1}
+.set-nav-close{display:none}
+.set-nav-list{padding:14px}
+.set-nav-item{padding:13px 16px}
+.sp-head2 .sp-head-search{display:grid}
+.sp-head2 .sp-search-bar{display:none}
+.set-overlay.open .set-nav-head,
+.set-overlay.open .set-nav-list .set-nav-item{
+animation:none;
+}
+}
+/* @endregion */

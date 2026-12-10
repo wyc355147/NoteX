@@ -1,0 +1,208 @@
+/*
+* @file       css/components/overlay.css
+* @description 浮层体系：格式菜单、长按菜单、对话框与通知
+* @version     1.5.0
+*/
+/* @region 模态框滚动锁定 */
+/* 由 ime.js 模态框滚动隔离模块动态维护;独立于 body.locked,
+ 避免与编辑器/设置等全屏面板的共用锁冲突 */
+body.dialog-open{overflow:hidden;}
+/* @endregion */
+/* @region 格式菜单样式 */
+.fmenu{
+position:fixed;z-index:130;background:var(--surface);border:1px solid var(--line);
+border-radius:16px;box-shadow:var(--shadow);padding:10px;
+display:flex;flex-direction:column;gap:4px;
+max-height:min(70dvh,560px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;
+scrollbar-width:thin;scrollbar-color:var(--line2) transparent;
+opacity:0;transform:translateY(8px) scale(.97);pointer-events:none;
+transition:opacity .22s var(--ease),transform .28s var(--spring);
+}
+.fmenu::-webkit-scrollbar{width:5px;height:5px}
+.fmenu::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px}
+.fmenu::-webkit-scrollbar-track{background:transparent}
+.fmenu.open{opacity:1;transform:none;pointer-events:auto}
+/* 窄屏把格式菜单改成底部面板:这里必须用 !important,
+   因为 left/top/width 由 positionMenuAtAnchor 以行内样式写入,
+   行内样式只有 !important 才能压过;这是全文件仅有的两处例外 */
+.fmenu.sheet-mode{
+left:12px!important;right:12px;top:auto!important;bottom:calc(64px + var(--sab, env(safe-area-inset-bottom)));
+width:auto!important;max-height:min(60dvh,500px);transform-origin:bottom center;
+}
+.fm-lab{font:600 9.5px var(--font-m);letter-spacing:.18em;color:var(--ink2);padding:5px 2px 2px}
+.fm-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.fm-gap{width:1px;height:18px;background:var(--line);margin:0 4px;flex:none}
+.fmb{
+min-width:34px;height:32px;flex:none;display:grid;place-items:center;padding:0 6px;
+border:1px solid transparent;background:var(--bg2);border-radius:9px;color:var(--ink);
+cursor:pointer;transition:.18s var(--ease);font:700 12.5px var(--font-b);
+}
+.fmb:hover{border-color:var(--line2);transform:translateY(-1px)}
+.fmb:active{transform:scale(.9)}
+.fmb svg{width:15px;height:15px}
+.fmb.mono{font:700 11px var(--font-m)}
+.fmb.wide{width:100%;display:flex;gap:7px;padding:0 12px;font:600 12.5px var(--font-b)}
+.g-b{font-weight:800}
+.g-i{font-style:italic}
+.g-u{text-decoration:underline;text-underline-offset:2px}
+.g-s{text-decoration:line-through}
+/* 高亮色统一引用 --highlight 令牌(基色定义于 base.css),消除硬编码重复 */
+.g-m{background:color-mix(in srgb,var(--highlight) 55%,transparent);border-radius:6px}
+.fm-colors{gap:7px;padding:2px}
+.fmc{
+width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);
+cursor:pointer;transition:.18s var(--spring);padding:0;position:relative;flex:none;
+}
+.fmc:hover{transform:scale(1.18)}
+.fmc:active{transform:scale(.92)}
+.fmc.def{background:var(--surface)}
+.fmc.def::after{content:'';position:absolute;left:3px;right:3px;top:50%;height:1.5px;background:var(--danger);transform:rotate(-45deg)}
+.fm-sep{border:0;border-top:1px solid var(--line);margin:5px 2px}
+/* @endregion */
+/* @region 浮层组件样式 */
+.ctx{
+position:fixed;z-index:300;min-width:176px;background:var(--surface);
+border:1px solid var(--line);border-radius:13px;padding:6px;box-shadow:var(--shadow);
+opacity:0;transform:scale(.9);pointer-events:none;transform-origin:top left;
+transition:opacity .18s var(--ease),transform .26s var(--spring);
+}
+.ctx.open{opacity:1;transform:none;pointer-events:auto}
+.ctx-sep{border:0;border-top:1px solid var(--line);margin:5px 8px}
+.ctx[data-mode="trash"] .ctx-normal{display:none}
+.ctx[data-mode="normal"] .ctx-trash{display:none}
+#railCtx[data-mode="trash"] .rail-ctx-mail{display:none}
+/* 侧栏标签长按菜单只在 tag 模式下出现,
+   其它模式(回收站/邮箱)不得看到标签操作项 */
+#railCtx .rail-ctx-tag{display:none}
+#railCtx[data-mode="tag"] .rail-ctx-tag{display:flex}
+#railCtx[data-mode="tag"] .rail-ctx-trash,
+#railCtx[data-mode="tag"] .rail-ctx-mail{display:none}
+/* "清理未使用标签"是标签区的整体动作,不属于某一个标签:
+   长按具体标签时不给它,免得用户看着"工作"却在菜单里点清理全表 */
+#railCtx[data-mode="tag"] .rail-ctx-tagclean{display:none}
+/* 列表模式只保留"清理未使用标签":齿轮按钮点开的是整个标签区的动作,
+   不该出现"给某个标签改名"这种需要目标标签的项 */
+#railCtx[data-mode="taglist"] .rail-ctx-tag{display:none}
+#railCtx[data-mode="taglist"] .rail-ctx-tagclean{display:flex}
+#railCtx[data-mode="taglist"] .rail-ctx-trash,
+#railCtx[data-mode="taglist"] .rail-ctx-mail{display:none}
+/* 标签区的排序与搜索:和"清理未使用标签"同属列表级动作,
+   只在列表模式出现;排序项右侧的勾表示当前生效的那一种 */
+#railCtx .rail-ctx-taglist{display:none}
+#railCtx[data-mode="taglist"] .rail-ctx-taglist{display:flex}
+#railCtx .rail-ctx-line{display:none}
+#railCtx[data-mode="taglist"] .rail-ctx-line{display:block}
+/* 标签长按菜单里"删除标签"前的危险区分隔线:
+   与 #ctx(笔记长按菜单)的做法一致,复用同一个 .ctx-sep 类,
+   只补"哪种模式显示"这一层,不新造分割线样式 */
+#railCtx .rail-ctx-sep{display:none}
+#railCtx[data-mode="tag"] .rail-ctx-sep{display:block}
+#railCtx .mo-ck{margin-left:auto;opacity:0;transition:opacity .18s var(--ease)}
+#railCtx .mo.is-on .mo-ck{opacity:1;color:var(--accent)}
+/* 单行输入行:与 dlg 的正文同宽,聚焦时描边用主色 */
+.dlg-input{
+width:100%;height:40px;margin:0 0 14px;padding:0 12px;
+border:1px solid var(--line);border-radius:11px;background:var(--bg2);
+font:500 14px var(--font-b);color:var(--ink);outline:none;
+transition:.18s var(--ease);
+}
+.dlg-input:focus{border-color:var(--accent);background:var(--surface)}
+.dlg-input[hidden]{display:none}
+#railCtx[data-mode="mail"] .rail-ctx-trash{display:none}
+.dlg-wrap{
+position:fixed;inset:0;z-index:200;display:grid;place-items:center;
+/* 全面屏适配:上下留白随安全区走,横向 20px;
+   底部再叠加 --dlg-kb(软键盘实测高度,由 notify.js 写入)——
+   键盘弹出时可用空间变小,grid 居中会把整块弹窗顶到键盘上方,
+   输入行因此始终可见,不需要 transform 位移去抢入场动画 */
+padding:calc(16px + var(--sat, env(safe-area-inset-top))) 20px
+calc(16px + var(--sab, env(safe-area-inset-bottom)) + var(--dlg-kb, 0px));
+opacity:0;pointer-events:none;
+transition:opacity .25s var(--ease),backdrop-filter .25s var(--ease),-webkit-backdrop-filter .25s var(--ease);
+}
+.dlg-wrap.open{opacity:1;pointer-events:auto}
+/* 引导期权限拒绝引导:引导遮罩 .onboard 为 2000,会盖住对话框,
+   临时把对话框抬到 2100(高于引导层,低于 toast 2600);
+   ob-perm-gate 由 permission.js 的 guideStoragePerm 在弹框期间挂载、关闭后移除 */
+body.ob-perm-gate .dlg-wrap{z-index:2100}
+.dlg{
+/* max-height + 内部滚动:键盘顶上来后可用高度可能不够,
+   弹窗自身收缩滚动,而不是被裁掉下半截 */
+width:min(420px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;
+background:var(--surface);border:1px solid var(--line);border-radius:20px;
+padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.28);
+transform:scale(.92) translateY(12px);transition:transform .35s var(--spring);
+}
+.dlg-wrap.open .dlg{transform:none}
+.dlg h3{font:800 18px var(--font-d);margin-bottom:14px}
+.dlg p{font-size:13px;color:var(--ink2);line-height:1.75;margin-bottom:20px}
+.dlg-acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.dlg .meta-list{margin-top:0;margin-bottom:18px}
+.dlg .meta-list .mrow{animation:rise .35s var(--ease) both}
+.dlg .meta-list .mrow:nth-child(2){animation-delay:45ms}
+.dlg .meta-list .mrow:nth-child(3){animation-delay:90ms}
+.dlg .meta-list .mrow:nth-child(4){animation-delay:135ms}
+/* toasts 层级提升至 2600:
+   介于引导页(2000/2100)与启动页(3000)之间,
+   确保引导期与常规运行期的 toast 均可覆盖引导页、设置、编辑器等全部浮层;
+   此前 z-index:1200 低于引导页 2000,导致引导期 toast 被遮挡不可见,
+   触发"静默吞掉返回键"的用户困惑缺陷 */
+.toasts{position:fixed;bottom:calc(26px + var(--sab, env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:2600;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+.toast{
+background:var(--ink);color:var(--bg);font:500 12.5px var(--font-b);
+padding:10px 18px;border-radius:99px;box-shadow:0 10px 26px rgba(0,0,0,.24);
+animation:toastIn .4s var(--spring);display:flex;align-items:center;
+pointer-events:auto;touch-action:none;cursor:grab;
+}
+.toast:active{cursor:grabbing}
+.toast.interacted{animation:none}
+.toast.swiping{transition:none;cursor:grabbing}
+.toast button{border:0;background:none;color:var(--accent);font:700 12.5px var(--font-b);margin-left:12px;cursor:pointer;padding:2px 4px;letter-spacing:.05em;pointer-events:auto}
+.toast button:active{transform:scale(.92)}
+.toast.out{opacity:0;transform:translateY(8px);transition:.3s}
+/* 富通知:通用通知系统的完整形态(图标 + 标题 + 正文 + 动作)。
+   与单行 toast 共用 .toasts 容器、单例队列与滑动手势,
+   只是排版从胶囊换成卡片;圆角与内边距按卡片走,不用 99px 药丸 */
+.toast.rich{align-items:flex-start;gap:10px;padding:12px 14px;border-radius:16px;max-width:min(420px,92vw);text-align:left}
+.toast.rich .toast-ico{flex:0 0 auto;display:inline-flex;margin-top:1px;opacity:.85}
+.toast.rich .toast-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.toast.rich .toast-t{font:700 13px/1.3 var(--font-b);letter-spacing:.01em}
+.toast.rich .toast-x{font:500 12.5px/1.5 var(--font-b);opacity:.88;word-break:break-word}
+.toast.rich button{align-self:center;flex:0 0 auto;margin-left:6px}
+/* @endregion */
+/* @region 长按聚焦效果样式 */
+.ctx-focus-backdrop{
+position:fixed;inset:0;z-index:250;
+opacity:0;pointer-events:none;
+transition:opacity .3s var(--ease);
+}
+.ctx-focus-backdrop.open{opacity:1;pointer-events:auto}
+.ctx-focus-clone{
+transition:opacity .25s var(--ease);
+}
+.ctx-focus-clone.ctx-focus-out{
+opacity:0;
+}
+.card.list-clone{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:13px 16px;margin:0}
+.card.list-clone .card-title{margin:0;-webkit-line-clamp:1;padding-right:6px}
+.card.list-clone .card-ex{display:none}
+.card.list-clone .card-foot{border:0;padding:0;flex-direction:column;align-items:flex-end;gap:3px}
+/* @endregion */
+/* @region 彻底删除常驻设置 */
+/* 用户可在设置 → 行为中开启"彻底删除常驻",开启后 body 上添加
+   .always-forever-delete 类;此处控制两处按钮的可见性:
+   - #ctx 长按菜单中的 .ctx-forever-always（仅在非回收站模式下显示，
+     回收站模式下由 .ctx-trash 的 #ctxForever 负责，二者不冲突）；
+   - .selbar 多选栏中的 .forever-always（仅在非回收站模式下显示，
+     回收站模式下由 .sel-trash 组的 #selForever 负责，不冲突）；
+   默认隐藏，与"仅回收站显示彻底删除"的原行为一致；
+   关闭设置后 body 类移除，两处按钮自动恢复隐藏 */
+#ctx .ctx-privacy-in{display:none}
+body.privacy-quick-in.privacy-sys-on #ctx[data-mode="normal"] .ctx-privacy-in{display:flex}
+/* 隐私系统内部只能"移出",不能"移入":用更高特异性压掉开关状态 */
+html[data-privacy="1"] body.privacy-quick-in.privacy-sys-on #ctx[data-mode="normal"] .ctx-privacy-in{display:none}
+#ctx .ctx-forever-always{display:none}
+body.always-forever-delete #ctx[data-mode="normal"] .ctx-forever-always{display:flex}
+.selbar .forever-always{display:none}
+body.always-forever-delete .selbar .forever-always{display:grid}
+/* @endregion */

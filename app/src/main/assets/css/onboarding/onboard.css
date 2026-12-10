@@ -1,0 +1,202 @@
+/*
+* @file       css/onboarding/onboard.css
+* @description 初次运行引导遮罩：布局、入场与退场过渡
+* @version     1.12.0
+*/
+/* @region 引导遮罩布局 */
+/* overscroll-behavior:contain 阻断引导页滚动边界的弹性回弹:
+   .onboard 自身有 overflow-y:auto,当其内容可滚动时,
+   滚动到顶部/底部边界后继续拖动,浏览器默认会显示 overscroll 视觉反馈;
+   显式声明 none 后,允许内部正常滚动,但边界处无回弹;
+   与 .splash 的 touch-action:none、入口分流的 body.locked 形成三层防御 */
+.onboard{
+position:fixed;inset:0;z-index:2000;
+background:var(--bg);
+display:flex;
+/* 全面屏边到边:上下留白随安全区走,避免标题被刘海压住、
+   底部按钮被手势条盖住;
+   底部再叠加 --ob-kb(软键盘实测高度,由 onboarding.js 在昵称输入
+   聚焦期间写入)——键盘弹起时可用高度变小,overflow-y:auto 允许
+   内容继续滚动,margin:auto 的居中块随之被推到键盘上方 */
+padding:calc(24px + var(--sat, env(safe-area-inset-top))) 24px
+calc(24px + var(--sab, env(safe-area-inset-bottom)) + var(--ob-kb, 0px));
+overflow-y:auto;
+overscroll-behavior:none;
+}
+html[data-ob="done"] .onboard{display:none}
+.ob-inner{width:min(520px,100%);margin:auto;display:flex;flex-direction:column;gap:26px}
+/* 引导期间让出层级:头像选择打开的是相册插件(.ap-root,z-index:1140),
+   本遮罩为 2000,不降层则整块相册被盖住、用户看不到也点不动;
+   该 class 由 onboarding.js 在选择器打开前加上、拿回结果(含取消)后移除,
+   因此只在"正在选图"的这段时间里生效,其余时刻仍是最高优先级遮罩 */
+body.ob-pick .onboard{z-index:1090}
+.ob-options{display:flex;flex-direction:column;gap:12px}
+.ob-confirm,.ob-next{width:100%;padding:14px 16px;font-size:14.5px}
+/* @endregion */
+/* @region 步骤进度指示 */
+/* 三个圆点,当前步拉成胶囊:
+   - 用宽度过渡而不是切换字符,切步时不会出现文本跳动;
+   - is-done 的圆点保持强调色但降低不透明度,读起来是"走过的那几站";
+   - 不配数字计数("1 / 3"之类):三步很短,点的位置已经足够,
+     多一行数字反而把视线从标题上拉走;
+   - 重新同意协议时整条隐藏(见下方 reconsent 规则),那一步没有进度可言 */
+.ob-progress{display:flex;align-items:center;justify-content:center;gap:8px}
+.ob-progress i{
+width:6px;height:6px;border-radius:99px;background:var(--line2);opacity:.5;
+transition:width .38s var(--md-emphasized-decel),background .3s var(--ease),opacity .3s var(--ease);
+}
+.ob-progress i.is-on{width:20px;background:var(--accent);opacity:1}
+.ob-progress i.is-done{background:var(--accent);opacity:.38}
+/* @endregion */
+/* @region 入场动画 */
+.onboard.ob-enter .ob-options .nav-card{animation:obIn .62s var(--md-emphasized-decel) backwards}
+.onboard.ob-enter .ob-options .nav-card:nth-child(2){animation-delay:90ms}
+.onboard.ob-enter .ob-next{animation:obIn .62s var(--md-emphasized-decel) 180ms backwards}
+.onboard.ob-enter .ob-progress{animation:obIn .5s var(--md-emphasized-decel) backwards}
+@keyframes obIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+/* @endregion */
+/* @region 步骤与协议确认 */
+.ob-step{display:none;flex-direction:column;gap:26px;position:relative;text-align:center}
+.ob-step.is-active{display:flex}
+.onboard.ob-enter .ob-step.is-active{animation:obStepNext .4s var(--md-emphasized-decel) backwards}
+.onboard.ob-enter .ob-step.is-active.rev{animation-name:obStepBack}
+@keyframes obStepNext{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes obStepBack{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.ob-back{position:absolute;left:0;top:-4px}
+.ob-title{font:800 22px var(--font-d);text-align:center}
+.ob-agreements{display:flex;flex-direction:column;gap:10px}
+.ob-agree-link{
+display:block;width:100%;text-align:left;padding:14px 16px;
+border:1px solid var(--line);border-radius:12px;background:var(--surface);
+color:var(--accent);font:600 13.5px var(--font-b);cursor:pointer;transition:.2s var(--ease);
+}
+.ob-agree-link:hover{border-color:var(--accent);transform:translateY(-1px)}
+.ob-agree-link:active{transform:scale(.98)}
+.ob-confirm:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+/* 重新同意协议时只走第 3 步(协议),第 1、2 步与进度条、返回按钮一并隐藏:
+   这类用户资料早已填过,不应该让他们再走一遍账户步骤 */
+html[data-ob="reconsent"] .ob-step-1,
+html[data-ob="reconsent"] .ob-step-2{display:none}
+html[data-ob="reconsent"] .ob-step-3{display:flex}
+html[data-ob="reconsent"] .ob-back,
+html[data-ob="reconsent"] .ob-progress{display:none}
+/* @endregion */
+/* @region 账户信息步骤 */
+/* 一张卡片装"头像 + 昵称":左头像右输入,卡片本身用 --surface 抬起;
+   头像外层保留 overflow:visible,让右下角的加号徽标能压在圆外;
+   徽标颜色固定为强调色,与"可编辑"的语义绑定,不随主题变成灰 */
+.ob-profile{
+display:flex;align-items:center;gap:16px;
+padding:18px;border:1px solid var(--line);border-radius:16px;
+background:var(--surface);text-align:left;
+}
+.ob-avatar{
+position:relative;flex:0 0 auto;width:68px;height:68px;
+padding:0;border:0;border-radius:50%;background:transparent;
+color:var(--ink2);cursor:pointer;overflow:visible;
+transition:transform .2s var(--ease);
+}
+.ob-avatar:active{transform:scale(.94)}
+.ob-ava-face{
+position:absolute;inset:0;display:grid;place-items:center;
+border-radius:50%;overflow:hidden;background:var(--bg2);color:var(--ink2);
+box-shadow:inset 0 0 0 1px var(--line);
+transition:box-shadow .2s var(--ease);
+}
+.ob-ava-face svg{width:30px;height:30px}
+.ob-ava-face.has-img{box-shadow:none}
+.ob-ava-face img{display:block;width:100%;height:100%;object-fit:cover}
+.ob-ava-edit{
+position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;
+display:grid;place-items:center;border-radius:50%;
+background:var(--accent);color:#fff;
+box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 34%,transparent);
+}
+.ob-ava-edit svg{width:12px;height:12px;stroke-width:2.6}
+.ob-name-field{flex:1;min-width:0}
+.ob-name-input{
+width:100%;height:46px;padding:0 14px;
+border:1px solid var(--line);border-radius:12px;background:var(--bg2);
+font:600 15px var(--font-b);color:var(--ink);outline:none;
+transition:.18s var(--ease);
+}
+.ob-name-input::placeholder{font-weight:500;color:var(--ink2);opacity:.7}
+.ob-name-input:focus{
+border-color:var(--accent);background:var(--surface);
+box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent);
+}
+/* 欢迎语随昵称实时变化:只换 <b> 内文本,下划线是"这是一个名字"的轻标记 */
+.ob-hello{font:500 13px/1.5 var(--font-b);color:var(--ink2);margin-top:-14px}
+.ob-hello b{color:var(--ink);font-weight:700;border-bottom:2px solid color-mix(in srgb,var(--accent) 42%,transparent);padding-bottom:1px}
+.ob-skip{
+align-self:center;padding:0;border:0;background:none;
+font:500 12.5px var(--font-b);color:var(--ink2);cursor:pointer;
+transition:color .2s var(--ease),transform .2s var(--ease);
+}
+.ob-skip:hover{color:var(--ink)}
+.ob-skip:active{transform:scale(.97)}
+/* @endregion */
+/* @region 协议查看面板 */
+/* 模糊与背景由全局模糊系统( tokens/blur.css )统一治理,本文件仅保留布局、层级与过渡;
+过渡仅声明 opacity:叠加类(模糊/背景)的增删发生在不可见时机,无需参与过渡,
+从根源杜绝退场途中背景模糊状态突变导致的闪烁 */
+.ob-sheet-overlay{
+position:fixed;inset:0;z-index:2100;
+opacity:0;pointer-events:none;
+transition:opacity .35s var(--ease);
+}
+.ob-sheet-overlay.open{opacity:1;pointer-events:auto}
+/* 全屏阅读视图:协议与第三方许可统一全屏展示,废弃平板居中弹窗,
+保证长文阅读沉浸感;入场/退场沿用缩放+淡入语言,双端一致 */
+.ob-sheet-panel{
+z-index:2101;
+inset:0;width:100%;height:100%;max-height:none;
+border:0;border-radius:0;box-shadow:none;
+transform:scale(.98);
+opacity:0;
+transition:transform .3s var(--md-emphasized-accel),opacity .2s var(--ease);
+}
+.ob-sheet-overlay.open .ob-sheet-panel{
+transform:scale(1);
+opacity:1;
+transition:transform .5s var(--md-emphasized-decel),opacity .3s var(--ease);
+}
+.ob-sheet-panel .sp-head2 h2{color:var(--accent)}
+/* 阅读正文:滚动容器保持全宽,经水平内边距 max(24px, 50%-380px) 居中出 760px 最佳行宽列;
+两侧留白属于滚动容器自身 padding,平板端触摸留白区域亦可正常驱动滚动,
+修复旧方案 max-width+margin:auto 使留白落在滚动容器之外导致两侧无法滑动的缺陷;
+隐藏视觉滚动条但保留滚动能力,保证阅读视图整洁 */
+.ob-sheet-body{
+padding:24px max(24px,calc(50% - 380px)) calc(48px + var(--sab, env(safe-area-inset-bottom)));
+font-family:var(--font-b);
+scrollbar-width:none;
+-ms-overflow-style:none;
+}
+.ob-sheet-body::-webkit-scrollbar{display:none}
+.ob-sheet-body strong,.ob-sheet-body b{-webkit-text-stroke:0}
+/* 许可正文阅读优化:行宽由父级居中列约束,断词改用 break-word 提升可读性 */
+.ob-sheet-body .lic-text{
+font:400 14px/1.95 var(--font-b);color:var(--ink);
+white-space:pre-wrap;word-break:break-word;letter-spacing:.01em;
+}
+@media (min-width:840px){
+.ob-sheet-panel .sp-head2{padding-top:calc(14px + var(--sat, env(safe-area-inset-top)))}
+}
+/* @endregion */
+/* @region 退场过渡与主页启动 */
+.onboard.ob-leave{animation:obLeave .5s var(--md-emphasized) forwards}
+@keyframes obLeave{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.04)}}
+body.boot .main{animation:bootIn .62s var(--md-emphasized-decel) .12s backwards}
+body.boot .rail{animation:bootFade .62s var(--md-emphasized-decel) .12s backwards}
+body.boot .fab{animation:fabIn .55s var(--spring) .26s backwards}
+@keyframes bootIn{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes bootFade{from{opacity:0}to{opacity:1}}
+@keyframes fabIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+/* @endregion */
+/* @region 平板适配 */
+@media (min-width:840px){
+.ob-inner{width:min(620px,100%)}
+.ob-options{flex-direction:row;gap:16px}
+.ob-options .nav-card{flex:1}
+}
+/* @endregion */

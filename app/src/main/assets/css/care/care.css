@@ -1,0 +1,163 @@
+/*
+* @file       css/care/care.css
+* @description 人性化关注：问候卡、关注中心、应用内通知适配与关于页反馈渠道样式
+* @version     4.2.1
+*/
+/* @region 问候卡 */
+/* 卡片是"短暂来访"的控件,不是常驻通知栏:
+   出现时从上方落下 12px 并淡入(md-emphasized),退场只淡出——
+   同一个元素反复进出,退场不必再演一次位移动画,避免"关掉时又晃一下"。
+   pointer-events 只在 .is-on 时打开;touch-action:none 把卡片上的手势交给
+   滑动收起逻辑(pointer 事件),不让浏览器把它当成页面滚动。
+   层级 240:高于设置面板(110)、顶栏(40)、多选栏(46),
+   低于对话框(250)、下拉菜单(300)与 toast(2600) */
+.care-card{
+position:fixed;
+top:calc(var(--sat, env(safe-area-inset-top)) + 68px);
+left:50%;
+width:min(92vw, 404px);
+z-index:240;
+display:flex;
+flex-direction:column;
+gap:9px;
+padding:11px 15px 12px;
+border-radius:20px;
+border:1px solid var(--line);
+background:var(--surface);
+box-shadow:0 18px 44px -18px rgba(0,0,0,.42),0 2px 10px rgba(0,0,0,.06);
+opacity:0;
+transform:translateX(-50%) translateY(-12px) scale(.98);
+pointer-events:none;
+touch-action:none;
+transition:opacity .32s var(--ease),transform .46s var(--md-emphasized);
+will-change:opacity,transform;
+}
+.care-card.is-on{
+opacity:1;
+transform:translateX(-50%) translateY(0) scale(1);
+pointer-events:auto;
+}
+/* 拖动中必须去掉过渡,否则位移会慢半拍粘在手指后面 */
+.care-card.is-drag{
+transition:none;
+cursor:grabbing;
+}
+/* 深夜档只降低对比,不换另一套配色:
+   夜里刺眼的不是白色,是"突然出现的高对比块";
+   底色压到 --bg2,卡片就从"提示"退成"低语" */
+.care-card.is-night{background:var(--bg2);border-color:var(--line)}
+/* 顶部短横:手势提示。它不是分割线,
+   是在说"这张卡可以推走"——没有它,滑动收起只能靠猜 */
+.care-grip{
+display:block;
+width:34px;height:4px;
+margin:-2px auto 1px;
+border-radius:2px;
+background:var(--line2);
+opacity:.9;
+}
+/* 主体:图标在左,标题与正文在右。
+   图标与文字块顶对齐——正文折成两行时图标仍贴着第一行,
+   不会随整体高度居中而飘到句子中间 */
+.care-main{display:flex;align-items:flex-start;gap:12px}
+.care-ico{
+flex:none;
+width:36px;height:36px;
+border-radius:12px;
+display:grid;place-items:center;
+background:var(--bg2);
+color:var(--accent);
+box-shadow:inset 0 0 0 1px var(--line);
+}
+.care-ico svg{width:18px;height:18px}
+/* 文字列沿用原版结构:标题、数据、正文三段紧挨着,间距 2px。
+   数据行不再是独立的一横排——它是标题的注脚,缩进对齐会让卡片
+   多出一条"表格感"的空白带,而这正是原版读起来更轻的原因 */
+.care-text{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;padding-top:1px}
+.care-title{
+font:650 15px/1.25 var(--font-b);
+color:var(--ink);
+letter-spacing:-.01em;
+}
+/* 数据行:比标题轻、比正文短,承担"客观计数"这一层信息。
+   用等宽数字,免得"今天 9 篇"变"今天 10 篇"时整行抖一下 */
+.care-meta{
+font:500 11px/1.5 var(--font-b);
+color:var(--ink2);
+letter-spacing:.01em;
+opacity:.9;
+font-variant-numeric:tabular-nums;
+}
+.care-meta[hidden]{display:none}
+/* 正文:最多两行。文案长度随数据变化(标题可能很长),
+   两行封顶保证卡片高度稳定,不会因为某篇笔记标题特别长就撑成大牌子 */
+.care-sub{
+margin:0;
+font:400 12.2px/1.6 var(--font-b);
+color:var(--ink2);
+display:-webkit-box;
+-webkit-line-clamp:2;
+-webkit-box-orient:vertical;
+overflow:hidden;
+}
+.care-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:1px}
+.care-btn{
+border:0;border-radius:999px;
+background:var(--accent);color:#fff;
+font:650 12px var(--font-b);
+padding:7px 15px;
+cursor:pointer;
+transition:transform .18s var(--ease),filter .2s var(--ease);
+}
+.care-btn:active{transform:scale(.95);filter:brightness(.96)}
+.care-btn[hidden]{display:none}
+/* "今天不再提示"是降低打扰的出口:比关闭按钮更彻底,
+   但比设置里的开关更轻——用户当场就能说"今天别打扰我" */
+.care-quiet{
+border:0;background:transparent;
+color:var(--ink2);
+font:500 11px var(--font-b);
+padding:6px 8px;border-radius:8px;
+cursor:pointer;
+transition:background-color .2s var(--ease),color .2s var(--ease);
+}
+.care-quiet:hover{background:var(--bg2);color:var(--ink)}
+.care-quiet[hidden]{display:none}
+.care-x{
+flex:none;
+width:28px;height:28px;
+border-radius:50%;border:0;
+background:transparent;color:var(--ink2);
+display:grid;place-items:center;
+cursor:pointer;
+transition:background-color .2s var(--ease),color .2s var(--ease);
+}
+.care-x:hover{background:var(--line);color:var(--ink)}
+.care-x svg{width:14px;height:14px}
+@media (max-width:380px){
+.care-card{width:calc(100vw - 24px);padding:10px 13px 11px;border-radius:18px}
+.care-title{font-size:14.5px}
+.care-ico{width:33px;height:33px;border-radius:11px}
+.care-ico svg{width:17px;height:17px}
+}
+/* 系统开启"减少动态效果"时只保留淡入淡出:
+   位移动画对前庭敏感用户不友好,而问候卡本身不承载任何操作依赖 */
+@media (prefers-reduced-motion:reduce){
+.care-card{transition:opacity .2s linear}
+.care-card,.care-card.is-on{transform:translateX(-50%)}
+}
+/* @endregion */
+
+
+/* @region 关于页反馈渠道 */
+/* 邮箱比"项目仓库"那串地址更长,窄屏下会被 about-row 的 space-between 挤压:
+   给 b 一个上限宽度 + 允许断行,并把字号收小半档,
+   保证「问题与建议」四个字永远不被推成两行 */
+#feedbackRow b{
+font-size:11.5px;
+letter-spacing:-.01em;
+max-width:64%;
+text-align:right;
+word-break:break-all;
+}
+/* @endregion */

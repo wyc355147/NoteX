@@ -1,0 +1,76 @@
+/*
+* @file       css/editor/quickscroll.css
+* @description 编辑器快速定位按钮样式
+* @version     1.1.0
+*/
+/* @region 快速定位按钮样式 */
+.quick-scroll-btn{
+--qs-bd:var(--line);
+/* 横向:x=100% 表示藏在右侧之外,-100% 表示藏在左侧之外;
+   纵向:shift 由 edScrollbar.js 的避让算法写入(单位 px)。
+   两者合成到同一个 transform 上,避免让位与滑入动画互相覆盖,
+   也让让位走合成层、不触发重排 */
+--qs-x:100%;
+--qs-shift:0px;
+position:absolute;right:0;bottom:120px;
+width:28px;height:48px;
+border-radius:14px 0 0 14px;
+background:var(--surface);
+border:1px solid var(--qs-bd);border-right:0;
+color:var(--ink2);
+box-shadow:-4px 4px 12px rgba(0,0,0,.06);
+display:grid;place-items:center;cursor:pointer;z-index:15;
+opacity:0;visibility:hidden;
+transform:translate(var(--qs-x),var(--qs-shift));
+transition:opacity .25s var(--md-emphasized-accel),transform .25s var(--md-emphasized-accel),visibility .25s,box-shadow .2s,border-color .2s,width .3s var(--md-emphasized-decel),height .3s var(--md-emphasized-decel),border-radius .3s var(--md-emphasized-decel);
+pointer-events:none;
+touch-action:none;
+}
+.quick-scroll-btn.is-visible{
+opacity:1;visibility:visible;--qs-x:0%;
+transition:opacity .35s var(--md-emphasized-decel),transform .35s var(--md-emphasized-decel),visibility .35s,box-shadow .2s,border-color .2s,width .3s var(--md-emphasized-decel),height .3s var(--md-emphasized-decel),border-radius .3s var(--md-emphasized-decel);
+pointer-events:auto;
+}
+.quick-scroll-btn:hover{background:var(--bg2);color:var(--ink)}
+.quick-scroll-btn:active{transform:translate(var(--qs-x),var(--qs-shift)) scale(.92);transition-duration:.1s}
+.quick-scroll-btn svg{width:16px;height:16px;transition:transform .3s var(--spring)}
+.quick-scroll-btn.is-up svg{transform:rotate(180deg)}
+.quick-scroll-btn.qs-dragging{
+--qs-bd:var(--ink2);
+z-index:50;
+box-shadow:-8px 8px 24px rgba(0,0,0,.12);
+background:var(--bg2);
+cursor:grabbing;
+}
+.quick-scroll-btn.qs-dragging:active{transform:translate(var(--qs-x),var(--qs-shift))}
+@media (min-width:840px){
+.ed-split[data-side="right"] .quick-scroll-btn{
+--qs-x:-100%;
+left:0;right:auto;
+border-radius:0 14px 14px 0;
+border-left:0;border-right:1px solid var(--qs-bd);
+box-shadow:4px 4px 12px rgba(0,0,0,.06);
+}
+.ed-split[data-side="right"] .quick-scroll-btn.qs-dragging{box-shadow:8px 8px 24px rgba(0,0,0,.12)}
+}
+@media (max-width:839px){
+.quick-scroll-btn{bottom:80px;width:24px;height:44px;border-radius:12px 0 0 12px}
+.quick-scroll-btn svg{width:14px;height:14px}
+.quick-scroll-btn.qs-left{
+--qs-x:-100%;
+left:0;right:auto;
+border-radius:0 12px 12px 0;
+border-left:0;border-right:1px solid var(--qs-bd);
+box-shadow:4px 4px 12px rgba(0,0,0,.06);
+}
+.quick-scroll-btn.qs-dragging{
+width:26px;height:52px;
+border-radius:99px;
+border:1px solid var(--qs-bd);
+box-shadow:0 10px 28px rgba(0,0,0,.2);
+}
+}
+/* 底部抽屉打开时隐藏快速定位按钮,避免其浮于抽屉之上 */
+.editor.sheet-open .quick-scroll-btn{opacity:0;visibility:hidden;pointer-events:none}
+.editor.focus .quick-scroll-btn{bottom:24px}
+/* @endregion */

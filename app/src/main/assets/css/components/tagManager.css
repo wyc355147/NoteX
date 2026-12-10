@@ -1,0 +1,139 @@
+/*
+* @file       css/components/tagManager.css
+* @description 侧栏标签入口、新建、标签多选动作栏与过滤条样式
+* @version     1.5.0
+*/
+/* @region 侧栏标签区入口 */
+/* "标签"标题行改为两端对齐,右侧容纳管理按钮;
+未改写 rail.css 的 padding,只补布局,避免影响其它 .rail-label 使用点 */
+.rail-label{display:flex;align-items:center;justify-content:space-between}
+.rail-tag-mgr{
+display:none;align-items:center;justify-content:center;width:24px;height:24px;
+margin:-4px -4px -4px 0;padding:0;border:0;border-radius:8px;
+background:none;color:var(--ink2);cursor:pointer;transition:.2s var(--ease);
+}
+.rail-tag-mgr svg{width:14px;height:14px}
+.rail-tag-mgr:hover{background:var(--bg2);color:var(--ink)}
+/* 有标签时才出现:空标签区放一个管理按钮没有意义 */
+.rail.has-tags .rail-tag-mgr{display:flex}
+/* 多选筛选态:每个标签的计数后面挂一个 + / −,
+   提示"此刻点标签是增删条件,不是切换视图"——
+   与笔记多选的选中态同构,但不在标签列表里另造一套标记 */
+body.tag-multi .tag-item b::after{content:' +';color:var(--accent);font-size:10.5px}
+body.tag-multi .tag-item.is-active b::after{content:' −';color:var(--bg)}
+/* 固定到顶部的标签:左侧强调条 + 色点描环,不改标签文字排版,
+   在深色选中底(.is-active)下也依然可辨 */
+/* 置顶标记与笔记卡片统一:只在标签名后挂一枚主色图钉图标。
+   之前这里用的是"左侧主色竖线 + 名称加粗 + 色点描边"三件套,
+   和卡片上那枚 10px 图钉完全不是一套语言,同一状态在项目里出现两种长相 */
+.tag-item .i-pin{display:inline-flex;align-items:center;flex:none;color:var(--accent);margin-left:-3px}
+.tag-item .i-pin svg{width:10px;height:10px}
+/* 空标签(count 0)不再从侧栏消失,只做弱化:
+   用户要能看出"它还在,只是暂时没笔记",而不是以为标签被删了 */
+.tag-item.is-empty{color:var(--ink2)}
+.tag-item.is-empty b{opacity:.55}
+/* @endregion */
+
+/* @region 侧栏新建标签入口 */
+/* 入口常显(不挂 .has-tags)——空标签库时也要能建第一个标签。
+   与 #tagList 同级、在 .rail-foot 之上,flex:none 保证不参与列表的滚动分配 */
+.rail-tag-new{
+display:flex;align-items:center;gap:6px;flex:none;width:100%;
+height:30px;margin:2px 0 4px;padding:0 10px;border:0;border-radius:8px;
+background:transparent;color:var(--ink2);font-size:12px;
+cursor:pointer;text-align:left;transition:.18s var(--ease);
+}
+.rail-tag-new svg{width:12px;height:12px}
+.rail-tag-new:hover{background:var(--bg2);color:var(--ink)}
+/* @endregion */
+
+/* @region 标签多选过滤条 */
+/* 标签多选不另造动作栏:动作按钮(且/或、清空、退出)长在笔记多选那条
+   .selbar 上(按钮本体在 skeleton.js 的 .sel-group.sel-tag 里),
+   正文里的 #tagFilterBar 只负责显示"当前筛了哪些标签"的 chips 条。
+   下面这段只做两件事:
+   ① 把那条共用 .selbar 在标签多选态升起——规则与 body.selecting 逐字同源,
+      连过渡时长与缓冲曲线都一致,所以两条入口看起来是同一条栏;
+   ② 只显示标签模式的按钮组,把笔记多选的按钮组收起来。
+   是否处于标签多选由 render.js 的 renderTagFilterBar 判定,这里不重复。 */
+.sel-group.sel-tag{display:none}
+body.tag-multi .sel-group.sel-tag{display:contents}
+body.tag-multi .sel-group.sel-normal,
+body.tag-multi .sel-group.sel-trash,
+body.tag-multi #selAll{display:none}
+/* 笔记多选与标签多选同时成立时,动作栏归笔记多选(它的按钮是上位操作);
+   放在所有 sel-tag 规则之后,靠同特异性后写覆盖。
+   同时要把笔记多选自己的按钮组还原回来——上面 body.tag-multi 的
+   display:none 会连它一起藏掉,不还原就会出现"动作栏空了一半" */
+body.selecting .sel-group.sel-tag{display:none}
+body.selecting #selAll{display:grid}
+body.selecting .sel-group.sel-normal{display:contents}
+body.tag-multi .selbar{
+transform:none;opacity:1;pointer-events:auto;
+transition:transform .4s var(--md-emphasized-decel),opacity .3s var(--md-emphasized-decel);
+}
+/* 顶栏与浮起按钮让位:与 body.selecting 下的处理一致,避免两套观感 */
+body.tag-multi .topbar{opacity:0;pointer-events:none}
+body.tag-multi .fab{opacity:0;transform:scale(.6);pointer-events:none}
+/* 且/或 是文字按钮:动作栏里的 .ibtn 是 36×36 方格,文字要自己给字号行高。
+   特异性要压过 main.css 的 .selbar b(等宽字体、4% 字距),否则两个字会被拉宽 */
+.stm-txt{font:600 13px var(--font-b);letter-spacing:0;line-height:1}
+body.tag-multi .selbar .stm-txt{font:600 13px var(--font-b);letter-spacing:0;line-height:1;color:var(--bg)}
+/* chips 条留在正文流里:轻量、无底色,不抢动作栏的视觉主位 */
+.tfb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-2px 0 10px;padding:0 2px}
+.tfb[hidden]{display:none}
+.tfb-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.tfc{
+display:inline-flex;align-items:center;gap:4px;
+height:28px;padding:0 8px 0 10px;border:0;border-radius:9px;
+background:var(--bg2);color:var(--ink);
+font:500 12.5px var(--font-b);cursor:pointer;transition:.18s var(--ease);
+}
+.tfc-t{white-space:nowrap}
+.tfc-x{
+display:inline-flex;align-items:center;justify-content:center;
+width:16px;height:16px;border-radius:50%;background:var(--line);
+font-style:normal;font-size:12px;line-height:1;color:var(--ink2);
+}
+.tfc:hover{background:var(--line)}
+.tfc:hover .tfc-x{background:var(--danger);color:#fff}
+/* @endregion */
+
+/* @region 侧栏标签搜索 */
+/* 默认收起:标签区本来就不宽,常驻输入框会挤掉列表本身;
+   由标签管理菜单里的「搜索标签」展开,展开后紧贴它要过滤的那一列 */
+.rail-tag-search{
+display:flex;align-items:center;gap:6px;
+margin:0 8px 8px;padding:0 6px 0 8px;
+border:1px solid var(--line);border-radius:10px;background:var(--bg2);
+}
+.rail-tag-search[hidden]{display:none}
+.rail-tag-search .rts-ico{display:flex;flex:none;color:var(--ink2)}
+.rail-tag-search .rts-ico svg{width:13px;height:13px}
+.rts-input{
+flex:1;min-width:0;height:30px;padding:0;border:0;background:none;
+font:500 12.5px var(--font-b);color:var(--ink);outline:none;
+}
+.rts-input::placeholder{color:var(--ink2)}
+/* 原生搜索框的清除按钮在小尺寸深色框里太挤,统一改用右侧 × */
+.rts-input::-webkit-search-cancel-button{display:none}
+.rts-x{
+display:grid;place-items:center;width:22px;height:22px;flex:none;
+border:0;border-radius:7px;background:none;color:var(--ink2);cursor:pointer;
+transition:.18s var(--ease);
+}
+.rts-x svg{width:12px;height:12px}
+.rts-x:hover{background:var(--line);color:var(--ink)}
+/* @endregion */
+
+/* @region 标签合并态的提示样式 */
+/* 进入"合并到…"后,源标签保持选中观感、其余标签用虚线边框提示可点;
+只有合并态存在时才生效,平时完全不影响标签列表的观感 */
+.rail.is-merging .tag-item:not(.is-merge-src){border:1px dashed var(--line)}
+.rail.is-merging .tag-item:not(.is-merge-src):hover{border-color:var(--accent)}
+.tag-item.is-merge-src{background:var(--surface);box-shadow:inset 0 0 0 2px var(--accent)}
+/* 数字换成"合并中":opacity:0 会连伪元素一起隐掉,用字号归零让数字不占位,
+   伪元素再单独给回字号 */
+.tag-item.is-merge-src b{font-size:0}
+.tag-item.is-merge-src b::after{content:'合并中';font-size:10px;color:var(--accent);letter-spacing:.02em}
+/* @endregion */

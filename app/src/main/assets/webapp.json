@@ -1,0 +1,16 @@
+{
+  "图标": "asset/Image/icon/NoteX.icon.png",
+  "名称": "Note 𝗫",
+  "包名": "xom.BaiyunStudio.NoteX",
+  "版名": "1.0.24_Beta",
+  "版号": "105555",
+  "内容": "index.html",
+  "全屏": false,
+  "横屏": false,
+  "端口": "",
+  "脚本": "webapp.renew(false); webapp.circle(false);",
+  "标识": "",
+  "协议": "",
+  "拦截": "",
+  "加密": "*"
+}

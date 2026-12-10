@@ -1,0 +1,30 @@
+/*
+* @file       css/tokens/splash.css
+* @description 启动页关键样式：背景色、图标入场与退场动画
+* @version     1.0.2
+*/
+/* @region 启动页基础背景 */
+/* 底色引用设计令牌 --bg;前一条硬编码仅作首帧降级兜底
+   (base.css 未就绪等极端情况),正常路径始终走 var */
+html{background:#F7F5F0;background:var(--bg)}
+html[data-theme="dark"]{background:#0F110F;background:var(--bg)}
+/* @endregion */
+/* @region 启动页结构 */
+/* 启动页触摸拦截:
+   touch-action:none 阻止启动页覆盖期间任何触摸手势被传递到下层 body,
+   从根源阻断"启动页可见时 body 仍可滚动"的穿透路径;
+   overscroll-behavior:none 作为双保险,即便触摸事件以某种边界情形到达
+   .splash 自身,也不会触发边界弹性回弹;
+   .splash 内无任何可交互元素(仅静态图标),touch-action:none 无副作用 */
+.splash{position:fixed;inset:0;z-index:3000;background:#F7F5F0;background:var(--bg);display:flex;align-items:center;justify-content:center;overscroll-behavior:none;touch-action:none}
+html[data-theme="dark"] .splash{background:#0F110F;background:var(--bg)}
+.splash-icon{width:100px;height:100px;animation:splashIconIn .6s cubic-bezier(.05,.7,.1,1) both}
+/* 退场动画期间必须立刻放弃命中测试:
+   splashOut 的终态只有 opacity:0,元素仍是 fixed + inset:0 + z-index:3000,
+   一个全透明却可点击的整屏层会把底下所有交互吞掉(退出动画的这几百毫秒里
+   点哪都没反应)。改为退场即刻 pointer-events:none,视觉不变、交互不再被挡 */
+.splash.splash-exit{animation:splashOut .5s cubic-bezier(.2,0,0,1) forwards;pointer-events:none}
+@keyframes splashIconIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes splashOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.splash-icon,.splash.splash-exit{animation-duration:.01ms!important}}
+/* @endregion */

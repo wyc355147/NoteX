@@ -1,0 +1,374 @@
+/*
+* @file       css/profile/stats.css
+* @description 统计页样式：瓷砖、趋势图、标准条形图与浮层
+* @version     1.2.1
+*/
+/* @region 设计说明 */
+/* 1. 层级只有两层:分组标题落在页面底色上,内容装进 .st-card;
+      卡内一律用"行 + 1px 分隔线"分层,不出现卡片套卡片;
+   2. 颜色全部取自 tokens/base.css 的令牌,深浅主题由 --ink/--surface/--accent 自动适配,
+      派生色只经 color-mix(),文件内不存在硬编码色值;
+   3. DOM 里顶部范围工具条与条形图行同名 .st-bar:约定"基础规则 = 工具条(flex),
+      .st-bars 后代 = 条形图行(grid)";两处的 .st-bar-lab 也同名,且都是 .st-bar 的直接子级,
+      故条形图标签改用 .st-bars 后代选择器(特异性更高)覆盖工具条标签的字号与字距。
+      后续若把其中一个改名即可收敛为单套。 */
+/* @endregion */
+
+/* @region 顶部范围工具条 */
+/* 左标签右下拉:下拉本身复用 components/controls.css 的 .dropdown/.dd-btn/.menu,
+   这里只给工具条容器与其自身标签排版,不重写控件 */
+.st-bar{
+display:flex;align-items:center;justify-content:space-between;gap:12px;
+min-width:0;padding:2px 2px 12px;
+}
+/* 工具条标签:直接子代限定,与条形图内同名的 .st-bar-lab 互不干扰 */
+.st-bar>.st-bar-lab{
+min-width:0;
+font:600 11.5px/1.3 var(--font-b);color:var(--ink2);letter-spacing:.04em;
+white-space:nowrap;
+}
+/* @endregion */
+
+/* @region 分组容器与卡片 */
+.st-sec{min-width:0;margin-bottom:18px}
+.st-sec:last-child{margin-bottom:0}
+/* 标题与右侧挂件同基对齐:标题到卡片的留白由 head 统一承担,
+   标题自身只保留 margin:0,避免子级各自 padding 出参差 */
+.st-sec-head{
+display:flex;align-items:center;justify-content:space-between;gap:10px;
+min-width:0;padding:2px 4px 8px;
+}
+.st-sec-t{
+min-width:0;margin:0;
+font:600 12.5px/1.4 var(--font-b);color:var(--ink2);letter-spacing:.02em;
+}
+/* 副标题贴着标题:负 margin 吃掉 head 底部留白的一半 */
+.st-sec-sub{
+font:400 11.5px/1.5 var(--font-b);color:var(--ink2);
+padding:0 4px 8px;margin-top:-4px;
+}
+/* 卡片是全页唯一的浮层面:圆角 + 1px 弱边框 + 极浅投影;
+   overflow:hidden 兜住卡内横向溢出(热力图自带滚动容器,不受影响) */
+.st-card{
+min-width:0;overflow:hidden;overflow-wrap:break-word;
+background:var(--me-card,var(--surface));
+border:1px solid color-mix(in srgb,var(--line) 88%,transparent);
+border-radius:20px;padding:6px 16px 12px;
+box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 4%,transparent);
+}
+/* @endregion */
+
+/* @region 指标瓷砖 */
+/* 两列 + 分隔线:偶数格左侧竖线、每格含底线、末两格即最后一行去线;
+   整块是长按目标,故关闭原生长按菜单与选中,并给出微压感 */
+.st-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:2px 0}
+.st-tile{
+display:flex;flex-direction:column;gap:3px;min-width:0;
+padding:12px 14px 12px 0;
+border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);
+-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+touch-action:manipulation;
+transition:transform .16s var(--ease),background-color .16s var(--ease);
+}
+.st-tile:nth-child(even){
+padding-left:16px;padding-right:0;
+border-left:1px solid color-mix(in srgb,var(--line) 60%,transparent);
+}
+/* 指标数为偶数,末两格就是最后一行;宁可少画一条线,也不要多出一条悬空线 */
+.st-tile:nth-last-child(-n+2){border-bottom:0}
+.st-tile:active,.st-tile.is-press{transform:scale(.985)}
+.st-tile-lab{
+font:500 11px/1.3 var(--font-b);color:var(--ink2);
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.st-tile-val{
+font:700 19px/1.2 var(--font-d);color:var(--ink);
+font-variant-numeric:tabular-nums;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+/* 仅有精细指针的设备给整块一点悬停底色:提示"这一块可以长按" */
+@media (hover:hover) and (pointer:fine){
+.st-tile:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+}
+/* @endregion */
+
+/* @region 长按说明浮层 */
+/* JS 先 display 再定位(left/top),因此动画只做 opacity/transform,不与定位属性抢同一属性 */
+.st-desc{
+position:fixed;left:0;top:0;z-index:120;
+/* fixed 元素默认按"到视口右边缘的剩余宽度"收缩,贴右定位时会被压成一条竖排文字:
+   显式 width:max-content 让宽度只由内容决定,超长再交给 max-width 换行 */
+width:max-content;max-width:min(280px,78vw);
+padding:11px 14px;border-radius:14px;
+background:var(--surface);
+border:1px solid var(--line);
+box-shadow:var(--shadow);
+opacity:0;transform:scale(.96);transform-origin:top left;
+pointer-events:none;will-change:opacity,transform;
+transition:opacity .16s var(--ease),transform .24s var(--spring);
+overflow-wrap:break-word;
+}
+.st-desc.open{opacity:1;transform:none}
+.st-desc-t{display:block;font:700 12.5px/1.4 var(--font-d);color:var(--ink);margin-bottom:3px}
+.st-desc-b{display:block;font:400 11.5px/1.6 var(--font-b);color:var(--ink2)}
+/* @endregion */
+
+/* @region 趋势图容器与图例 */
+/* SVG 由 JS 生成:这里只管容器高度、图例与底部读数区;
+   plot 内 svg 强制块级满宽,否则内联基线会在图下方留 4px 空隙 */
+.st-chart{display:flex;flex-direction:column;min-width:0}
+.st-chart-legend{
+display:flex;align-items:center;gap:14px;
+padding:6px 0 8px;
+font:500 11px/1 var(--font-b);color:var(--ink2);
+}
+.st-lg{display:inline-flex;align-items:center;gap:6px}
+.st-lg-dot{display:block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.st-lg-dot.is-plus{background:var(--good)}
+.st-lg-dot.is-minus{background:var(--danger)}
+/* 删减曲线是虚线,图例也把圆点换成短横,颜色之外再给一条线型线索 */
+.st-lg-dot.is-minus{width:13px;height:3px;border-radius:1px}
+/* 横向滚动与左侧固定刻度层由 statsChart.js 用内联样式自建:
+   这里刻意不写 overflow-x,避免和 JS 抢同一个属性,只兜住纵向裁切与边缘回弹,
+   并关掉长按选中/原生菜单(拖动曲线时手指正落在这一层) */
+.st-chart-plot{
+position:relative;width:100%;min-width:0;min-height:120px;
+overflow-y:hidden;overscroll-behavior-x:contain;
+-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+}
+/* 手指更多是落在 SVG 本身:同样禁止选中与长按菜单 */
+.st-chart-plot svg{
+display:block;width:100%;
+-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+}
+/* SVG 刻度文字:JS 里只挂 class,字号与颜色统一由这里给,
+   免得外观散落在绘制代码里,换主题或调字号都要改 JS */
+.ch-tick{font-size:10px;fill:var(--ink2)}
+.st-detail{
+display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;
+min-width:0;margin-top:8px;padding-top:10px;
+border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);
+font:400 11.5px/1.5 var(--font-b);color:var(--ink2);
+}
+/* base.css 的全局 [hidden] 规则带优先级提升,已能压住上面的 display:flex;
+   这里显式补一条,防止将来全局规则弱化后未选中的读数区被 flex 撑开 */
+.st-detail[hidden]{display:none}
+.st-detail-t{font:600 12px/1.4 var(--font-d);color:var(--ink)}
+.st-detail b{font:600 12px/1.4 var(--font-m);color:var(--ink);font-variant-numeric:tabular-nums}
+/* @endregion */
+
+/* @region 曲线点提示浮层 */
+/* 与 .st-desc 同族(固定定位 + surface 底 + 缩放显隐),但更紧凑、层级高一档,
+   保证压在说明浮层之上;读数单行不换行,靠 max-width 兜住极长文案 */
+.st-tip{
+position:fixed;left:0;top:0;z-index:121;
+width:max-content;
+min-width:96px;max-width:min(240px,72vw);padding:9px 12px;border-radius:12px;
+background:var(--surface);
+border:1px solid var(--line);
+box-shadow:var(--shadow);
+opacity:0;transform:scale(.96);transform-origin:top left;
+pointer-events:none;will-change:opacity,transform;
+transition:opacity .14s var(--ease),transform .2s var(--spring);
+}
+.st-tip.open{opacity:1;transform:none}
+.st-tip-t{display:block;font:700 11.5px/1.4 var(--font-d);color:var(--ink);margin-bottom:2px}
+.st-tip-b{
+display:block;font:400 11px/1.5 var(--font-b);color:var(--ink2);
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+/* @endregion */
+
+/* @region 标签分布条形图 */
+/* 标准横向条形图:轴行 + 每行三列(标签列 / 条形区 / 数值列)共用同一套列宽,
+   标签右对齐贴着条形区,竖网格只做 4 等分参照,轨道本身不画底色 —— 不留"进度条"观感。
+   列宽走 --st-lab/--st-val 两个变量:JS 会按最长标签内联覆盖,此处只给兜底值 */
+.st-bars{
+--st-lab:78px;--st-val:44px;
+display:flex;flex-direction:column;min-width:0;padding:2px 0;
+}
+/* 轴行与条形行必须是同一套 grid,轴上的 0 / 最大值才能和条形起止精确对齐 */
+.st-bars-axis,.st-bars .st-bar{
+display:grid;
+grid-template-columns:var(--st-lab) minmax(0,1fr) var(--st-val);
+align-items:center;gap:10px;min-width:0;
+}
+/* 轴贴住第一条条形:下沿即基线,故轴不参与行 padding */
+.st-bars-axis{
+align-items:end;padding:0 0 6px;
+font:400 10px/1.2 var(--font-m);color:var(--ink2);
+border-bottom:1px solid var(--line);
+}
+.st-bars-axis-lab{text-align:right}
+.st-bars-axis-mid{display:flex;justify-content:space-between}
+/* 刻度数字是 .st-bars-axis-mid 里的 <i>,去掉斜体 */
+.st-bars-axis-mid i{font-style:normal}
+.st-bars-axis-val{text-align:right}
+/* 行间不画分隔线:分隔感由竖网格与轴提供,再画横线就成了表格 */
+.st-bars .st-bar{padding:6px 0;cursor:pointer}
+/* 整行都是点击热区(不只是细细的条形),按下时整行轻微压暗 */
+.st-bars .st-bar:active{opacity:.72;transition:opacity .12s var(--ease)}
+/* 条形图内的标签覆盖工具条同名规则(特异性更高),故需连字号/字距一起重置 */
+.st-bars .st-bar-lab{
+min-width:0;
+font:500 12.5px/1.3 var(--font-b);color:var(--ink);letter-spacing:normal;
+text-align:right;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+/* 轨道只画 4 等分竖线(25% 一格),左沿加实线作 0 基线;无底色 */
+.st-bar-track{
+position:relative;height:14px;
+background-image:linear-gradient(to right,color-mix(in srgb,var(--line) 80%,transparent) 1px,transparent 1px);
+background-size:25% 100%;background-repeat:repeat-x;
+border-left:1px solid var(--line);
+}
+/* 条形从 0 基线起、垂直居中于轨道,右端圆角;宽度由内联 width:% 给定 */
+.st-bar-fill{
+position:absolute;left:0;top:50%;transform:translateY(-50%);
+display:block;height:8px;border-radius:0 4px 4px 0;
+background:color-mix(in srgb,var(--accent) 58%,var(--me-card,var(--surface)));
+animation:barGrow .5s var(--ease);
+}
+/* 前三名用纯强调色:同一张图里只让头部条目更重,其余淡一档 */
+.st-bar.is-top .st-bar-fill{background:var(--accent)}
+.st-bar-val{
+min-width:0;
+font:600 12.5px/1.2 var(--font-m);color:var(--ink);
+text-align:right;font-variant-numeric:tabular-nums;
+}
+/* 占比作为次数下方的小字,与次数共用右对齐基线 */
+.st-bar-pct{display:block;margin-top:2px;font:400 10px/1.2 var(--font-m);color:var(--ink2);text-align:right}
+/* @endregion */
+
+/* @region 活跃日历热力图 */
+/* 列数由数据决定:grid 按列流排,7 行成一列;超出容器时自身横向滚动(滚动条隐藏),
+   不再限制周数 */
+.heatmap{min-width:0;padding:2px 0}
+.heatmap-grid{
+display:grid;grid-auto-flow:column;
+grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px;
+overflow-x:auto;overflow-y:hidden;
+padding:2px 2px 8px;scrollbar-width:none;
+}
+.heatmap-grid::-webkit-scrollbar{display:none}
+.hm-cell{
+display:block;width:12px;height:12px;border-radius:3px;
+background:color-mix(in srgb,var(--ink) 9%,transparent);
+cursor:pointer;
+}
+/* 点下去有一格压感:格子只有 12px,不给反馈会让人怀疑没点到 */
+.hm-cell:active{transform:scale(.86);transition:transform .12s var(--ease)}
+/* 无笔记的日子留空,不画底色 */
+.hm-cell.is-empty{background:transparent}
+.hm-lv0{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.hm-lv1{background:color-mix(in srgb,var(--accent) 36%,transparent)}
+.hm-lv2{background:color-mix(in srgb,var(--accent) 58%,transparent)}
+.hm-lv3{background:color-mix(in srgb,var(--accent) 80%,transparent)}
+/* 最高档即满强度强调色:color-mix 到 100% 与直接取变量等价 */
+.hm-lv4{background:var(--accent)}
+.hm-legend{
+display:flex;align-items:center;gap:6px;
+padding:2px 2px 0;
+font:500 11px/1 var(--font-b);color:var(--ink2);
+}
+.hm-legend .hm-cell{width:10px;height:10px;border-radius:2px}
+/* @endregion */
+
+/* @region 行式统计 */
+/* 从 profile.css 迁移过来的行式统计;只保留"行 + 1px 底线"这一种分隔手段,
+   与卡内其它块共用同一套层次 */
+.stats-row{
+display:flex;align-items:center;justify-content:space-between;gap:10px;
+min-width:0;padding:11px 0;
+border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);
+}
+.stats-row:first-child{padding-top:12px}
+.stats-row:last-child{border-bottom:0;padding-bottom:12px}
+.stats-lab{
+min-width:0;
+font:500 13px/1.3 var(--font-b);color:var(--ink2);
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+/* 数值不参与收缩(不被长标签挤成两行),右对齐 + 等宽数字保证多行读数成列 */
+.stats-val{
+flex:none;
+font:600 14px/1.3 var(--font-d);color:var(--ink);
+text-align:right;font-variant-numeric:tabular-nums;
+}
+.stats-empty{
+font:400 11.5px/1.6 var(--font-b);color:var(--ink2);
+padding:10px 2px 14px;text-align:center;
+}
+.stats-hint{font:400 11px/1.5 var(--font-b);color:var(--ink2);padding:10px 2px 4px}
+/* @endregion */
+
+/* @region 长按抑制 */
+/* 移动端长按整块统计内容会弹出 PC 式原生菜单与选择手柄:
+   统计内容是纯读数,不需要选中/复制/长按菜单,故在统计容器整层关掉;
+   长按解释浮层由 JS 自己的计时器实现,不受影响 */
+#meStatsBody{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* @endregion */
+
+/* @region 平板适配 */
+/* >=900px:右栏单列独立滚动,卡片内量体放大一档;
+   条形图标签列放宽、条形加粗 1px,热力图格子同步 +1px 保持点按面积 */
+@media (min-width:900px){
+.st-bar{padding:4px 2px 14px;gap:14px}
+.st-bar>.st-bar-lab{font-size:12.5px}
+.st-sec{margin-bottom:20px}
+.st-sec-head{padding-bottom:9px}
+.st-sec-t{font-size:13px}
+.st-card{border-radius:22px;padding:8px 18px 14px}
+.st-tile{padding:14px 18px 14px 0}
+.st-tile:nth-child(even){padding-left:18px}
+.st-tile-lab{font-size:11.5px}
+.st-tile-val{font-size:23px}
+.st-chart-legend{padding:8px 0 10px;gap:16px;font-size:11.5px}
+.st-chart-plot{min-height:140px}
+.st-bars{--st-lab:96px;--st-val:52px}
+.st-bars-axis,.st-bars .st-bar{gap:12px}
+.st-bars .st-bar-lab{font-size:13px}
+.st-bar-track{height:15px}
+.st-bar-fill{height:9px}
+.heatmap-grid{grid-template-rows:repeat(7,13px);grid-auto-columns:13px;gap:4px}
+.hm-cell{width:13px;height:13px}
+}
+/* @endregion */
+
+/* @region 宽屏适配 */
+/* >=1280 右栏由 profile.css 切成两列 grid,单卡反而更窄:
+   这里只放大"更值得放大"的读数区(折线区高度、图例与读数区留白),
+   字号与格子尺寸维持平板值,不接受因变宽而变松的排版 */
+@media (min-width:1280px){
+.st-sec{margin-bottom:22px}
+/* 窄格内把标签列收回一点,条形区才不至于被挤短 */
+.st-bars{--st-lab:84px;--st-val:48px}
+.st-chart-legend{padding:10px 0 12px;gap:18px}
+.st-chart-plot{min-height:150px}
+.st-detail{margin-top:10px;padding-top:12px}
+.st-desc{max-width:300px}
+}
+/* @endregion */
+
+/* @region 窄屏适配 */
+/* components/controls.css 在 <=599px 会隐藏 .dd-txt,只留图标与箭头;
+   但"当前统计范围/趋势口径"就是这两个下拉在表达的唯一信息,文字不能丢。
+   不写反向断点(本文件约定移动优先只写 min-width):默认就让本页下拉文字常显,
+   更窄时靠 max-width + 省略号收口;选择器限定在 .st-drop 内,不动全局控件 */
+.st-drop .dd-txt{
+display:inline;max-width:8em;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+/* @endregion */
+
+/* @region 触摸与矮屏适配 */
+/* 触摸设备上 :hover 会粘滞在最后触摸的元素上:显式复位瓷砖的悬停底色与位移;
+   按压反馈走 :active,不受这条影响 */
+@media (hover:none),(pointer:coarse){
+.st-tile:hover:not(:active):not(.is-press){background:none;transform:none}
+}
+/* 横屏手机等矮屏:压缩瓷砖上下留白,让首屏能多露出一张卡片 */
+@media (max-height:520px){
+.st-tile{padding-top:9px;padding-bottom:9px}
+}
+/* @endregion */

@@ -1,0 +1,73 @@
+/*
+* @file       css/editor/edScrollbar.css
+* @description 编辑器虚拟滚动条样式:宽触控轨道与固定长度胶囊
+* @version     1.6.0
+*/
+/* @region 虚拟滚动条 */
+/* 显示效果与《云记 v26》的虚拟滚动条一致(20px 轨道 / 12px 滑块 / 6px 圆角 /
+   固定的灰蓝色阶),但换取了两处性能取向的写法:
+   - 滑块高度固定(胶囊式),CSS 里写死,JS 不再每帧改 height;
+   - 滑块位置用 transform:translateY 驱动,走合成层,不触发重排。
+   这两点叠加上 touch-action:none 与拖拽期 transition:none,
+   解决"拖动迟滞、跟手差、拖到一半断掉"的问题 */
+.ed-vbar{
+position:absolute;
+top:0;
+right:0;
+width:20px;
+height:100%;
+background-color:transparent;
+z-index:13;
+padding:6px 0;
+transition:opacity .2s;
+cursor:pointer;
+/* 触摸拖拽时不要把事件让给浏览器的滚动手势,否则拖到一半就被抢走 */
+touch-action:none;
+-webkit-user-select:none;
+user-select:none;
+/* 移动端点按会出现系统级灰色高亮块,看起来像"被选中";这里关掉 */
+-webkit-tap-highlight-color:transparent;
+tap-highlight-color:transparent;
+outline:none;
+}
+.ed-vbar:hover{width:22px;}
+.ed-vbar-thumb{
+position:absolute;
+left:4px;
+top:0;
+width:12px;
+height:40px;
+border-radius:6px;
+background-color:rgba(156,163,175,.5);
+/* 只过渡宽度与配色,不再过渡位置:位置由 transform 直接驱动 */
+transition:width .16s ease,left .16s ease,background-color .16s ease;
+cursor:pointer;
+touch-action:none;
+will-change:transform;
+-webkit-tap-highlight-color:transparent;
+tap-highlight-color:transparent;
+outline:none;
+}
+.ed-vbar-thumb:hover,
+.ed-vbar-thumb.dragging{
+width:14px;
+left:3px;
+background-color:rgba(156,163,175,.9);
+}
+.ed-vbar-thumb.dragging{
+background-color:rgba(107,114,128,.9);
+/* 拖拽期间必须零延迟,否则手到了滑块还在追 */
+transition:none;
+}
+/* @endregion */
+/* @region 与快速定位按钮的联动 */
+/* 让位:按钮把位移写进 --qs-shift,由 quickscroll.css 的 transform 消费;
+   已走合成层,这里只留一个可读的标记类 */
+.quick-scroll-btn.qs-bar-shift{will-change:transform}
+/* 隐藏:与滚动条冲突且无处可让(平板/关闭共存),或用户选择不共存 */
+.quick-scroll-btn.qs-bar-hide{
+opacity:0;
+visibility:hidden;
+pointer-events:none;
+}
+/* @endregion */

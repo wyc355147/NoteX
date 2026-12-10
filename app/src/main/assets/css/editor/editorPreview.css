@@ -1,0 +1,52 @@
+/*
+* @file       css/editor/editorPreview.css
+* @description 编辑器 Markdown 预览区样式
+* @version     1.1.0
+*/
+/* @region 编辑器预览样式 */
+.md-view{width:100%;padding:20px 22px 50px;font-size:var(--ed-fs);line-height:1.9;font-family:var(--font-note)}
+.md-view h1{font:800 24px/1.3 var(--font-d);margin:18px 0 10px}
+.md-view h2{font:800 20px/1.3 var(--font-d);margin:16px 0 9px}
+.md-view h3{font:700 17px var(--font-d);margin:14px 0 7px}
+.md-view h4{font:700 15px var(--font-d);margin:12px 0 6px}
+.md-view h1:first-child,.md-view h2:first-child{margin-top:0}
+.md-view p{margin:0 0 12px}
+.md-view u{text-underline-offset:3px}
+.md-view strong,.md-view b{-webkit-text-stroke:0.4px currentColor}
+.md-view code{font:500 .85em var(--font-note);background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.md-view pre{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:14px 16px;overflow:auto;margin:0 0 14px}
+.md-view pre code{border:0;background:none;padding:0}
+.md-view blockquote{border-left:3px solid var(--accent);padding:2px 0 2px 14px;color:var(--ink2);margin:0 0 12px;font-style:italic}
+.md-view ul,.md-view ol{margin:0 0 12px;padding-left:24px}
+.md-view li{margin:4px 0}
+.md-view hr{border:0;border-top:1px dashed var(--line2);margin:18px 0}
+.md-view a{color:var(--accent);text-underline-offset:3px}
+.md-view img{max-width:100%;border-radius:11px;border:1px solid var(--line);margin:4px 0 12px}
+/* 资源图占位:正文只存 asset:<id>,字节从 IndexedDB 异步取回;
+   占位期用 4:3 比例 + 底色撑住版式,解析完成后原地替换为真实图片,
+   避免长文档里图片加载造成整段内容跳动 */
+.md-view img.md-asset-ph{aspect-ratio:4/3;object-fit:cover;background:var(--bg2);border-style:dashed}
+/* 高亮背景统一引用 --highlight 令牌(基色定义于 base.css),消除硬编码重复 */
+.md-view mark{background:color-mix(in srgb,var(--highlight) 48%,transparent);padding:0 3px;border-radius:3px}
+.md-view del{opacity:.55}
+.md-view table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:.92em}
+.md-view th,.md-view td{border:1px solid var(--line);padding:8px 12px;text-align:left}
+.md-view th{background:var(--bg2);font:700 .88em var(--font-d)}
+.md-view tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--bg2) 45%,transparent)}
+.md-view ul.tasks{list-style:none;padding-left:2px}
+.md-view .task{display:flex;gap:11px;align-items:flex-start;margin:7px 0}
+.task-box{
+flex:none;width:20px;height:20px;border:1.5px solid var(--line2);border-radius:6px;margin-top:4px;
+display:grid;place-items:center;cursor:pointer;background:var(--surface);transition:.22s var(--spring);
+}
+.task-box:hover{border-color:var(--accent);transform:scale(1.1)}
+.task-box:active{transform:scale(.9)}
+.task-box svg{width:11px;height:11px;color:#fff;opacity:0;transform:scale(.4);transition:.22s var(--spring)}
+.task.done .task-box{background:var(--accent);border-color:var(--accent)}
+.task.done .task-box svg{opacity:1;transform:none}
+.task.done .task-txt{text-decoration:line-through;opacity:.55}
+@media (hover:hover) and (pointer:fine){
+.mo:hover{transform:translateX(1px)}
+.md-view a:hover{text-decoration-thickness:2px}
+}
+/* @endregion */

@@ -1,0 +1,62 @@
+/*
+* @file       css/components/selector.css
+* @description 选择器：导航方式选择卡片
+* @version     1.0.0
+*/
+/* @region 导航方式选择样式 */
+.nav-panel-tip{font:400 12.5px/1.7 var(--font-b);color:var(--ink2);margin:0 0 18px}
+.nav-options{display:flex;flex-direction:column;gap:12px}
+.nav-card{
+display:flex;align-items:center;gap:16px;width:100%;
+padding:16px;border:1.5px solid var(--line);border-radius:16px;
+background:var(--bg);cursor:pointer;text-align:left;
+transition:border-color .25s var(--ease),box-shadow .25s var(--ease),transform .2s var(--ease);
+}
+.nav-card:hover{border-color:var(--line2);transform:translateY(-1px)}
+.nav-card:active{transform:scale(.98)}
+.nav-card.is-on{
+border-color:var(--accent);
+box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent),0 6px 20px color-mix(in srgb,var(--accent) 12%,transparent);
+}
+.nav-preview{flex:none}
+.np-phone{
+width:64px;height:112px;
+border:2px solid var(--line2);border-radius:13px;
+position:relative;overflow:hidden;background:var(--surface);
+transition:border-color .25s;
+}
+.nav-card.is-on .np-phone{border-color:color-mix(in srgb,var(--accent) 50%,var(--line2))}
+.np-screen{padding:14px 9px 0;display:flex;flex-direction:column;gap:5px}
+.np-line{height:3.5px;border-radius:2px;background:var(--line);width:100%}
+.np-line.short{width:55%}
+.np-gesture-bar{
+position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+width:24px;height:3.5px;border-radius:2px;background:var(--ink2);
+}
+.np-three-keys{
+position:absolute;bottom:6px;left:0;right:0;
+display:flex;justify-content:center;align-items:center;gap:11px;
+}
+.npk-back{
+width:0;height:0;
+border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;
+border-right:6.5px solid var(--ink2);
+}
+.npk-home{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink2)}
+.npk-rec{width:7px;height:7px;border:1.5px solid var(--ink2);border-radius:1.5px}
+.nav-card-info{flex:1;min-width:0}
+.nav-card-info b{display:block;font:700 14px var(--font-b);margin-bottom:3px;color:var(--ink)}
+.nav-card-info span{font:400 11.5px/1.5 var(--font-b);color:var(--ink2)}
+.nav-check{
+flex:none;width:24px;height:24px;border-radius:50%;
+border:1.5px solid var(--line2);display:grid;place-items:center;
+color:transparent;transition:.3s var(--spring);
+}
+.nav-check svg{width:12px;height:12px}
+.nav-card.is-on .nav-check{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.05)}
+@media (min-width:840px){
+.ob-options .nav-card{flex-direction:column;text-align:center;padding:24px 20px;gap:14px}
+.ob-options .nav-card-info b{font-size:15px}
+.ob-options .np-phone{width:72px;height:126px}
+}
+/* @endregion */

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @file themes.xml
+  @description 应用主题：透明系统栏，允许前端自绘边到边（bridge.js 经 runJava/color 控制系统栏）
+  @version 1.0.0
+-->
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowTranslucentNavigation">true</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @file AndroidManifest.xml
+  @description NoTeX 应用清单：原生 WebView 容器声明，权限对齐迁移前 webapp.* 能力需求
+  @version 1.0.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 规划 2.9 更新检查：原生 HttpURLConnection 请求 GitHub Releases -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 通知系统邮件/备份完成提示（规划 2.11） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 相册扫描 / 外部文件读取（Android 9 及以下需要；10+ 走 MediaStore/SAF） -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,279 @@
+/*
+* @file       css/settings/privacy.css
+* @description 隐私系统样式：模式可见性、移入选择器与统计标记
+* @version     1.6.1
+*/
+/* @region 禁用项灰化 */
+/* 灰化采用视觉弱化 + 点击拦截(privacy.js 捕获阶段)双保险;
+   不使用 pointer-events:none,避免点击穿透触发父级行为 */
+.privacy-disabled{
+opacity:.42;
+cursor:not-allowed;
+filter:grayscale(.4);
+}
+.privacy-disabled:hover,
+.privacy-disabled:active{transform:none}
+/* @endregion */
+/* @region 模式可见性 */
+/* 隐私模式可见性判定的正确写法:
+   - 主系统启动时 document.documentElement 上没有 data-privacy 属性,
+     若使用 html[data-privacy="0"] 作为主模式选择器将永不匹配,
+     导致 privacy-mode-only 元素恒显示(此前版本的实际缺陷);
+   - 改用 html:not([data-privacy="1"]) 匹配"所有非隐私模式"场景,
+     包括主系统、lock.html、以及未来任何不设置该属性的页面;
+   - privacy.js 的 privacyAfterBoot 在隐私模式下设置 data-privacy="1",
+     主系统不设置该属性,二者互斥,任何时刻只有一个分支生效 */
+html[data-privacy="1"] .privacy-main-only{display:none!important}
+html:not([data-privacy="1"]) .privacy-mode-only{display:none!important}
+/* @endregion */
+/* @region 隐私下拉菜单（平板端/顶栏按钮） */
+/* 移动端 FAB 的锚定 morph 面板已抽离为公共组件 css/components/fabMorph.css,
+   本文件仅保留平板端顶栏按钮触发的下拉菜单样式;
+   #privacyNewMenu 复用 .ctx 基础视觉,以下为隐私场景专用增强:
+   - 通过 positionMenuAtAnchor 定位,右对齐顶栏按钮右边缘,
+     向下展开,空间不足自动向上,无穿模;
+   - transform:scale(.7) 起始比 .ctx 默认的 .9 更明显,强化"展开感";
+   - 动画采用 md-emphasized-decel(先快后慢),符合 MD3 菜单发射规范;
+   - 加宽 min-width 至 200px,容纳较长文案不折行 */
+#privacyNewMenu{
+min-width:200px;
+transform:scale(.7);
+transition:opacity .22s var(--ease),transform .32s var(--md-emphasized-decel);
+}
+#privacyNewMenu.open{
+transform:none;
+transition:opacity .2s var(--ease),transform .34s var(--md-emphasized-decel);
+}
+#privacyNewMenu .mo{
+white-space:nowrap;
+}
+/* 主系统新建笔记菜单:与 #privacyNewMenu 同形态,复用 .ctx 视觉 */
+#mainNewMenu{
+min-width:200px;
+transform:scale(.7);
+transition:opacity .22s var(--ease),transform .32s var(--md-emphasized-decel);
+}
+#mainNewMenu.open{
+transform:none;
+transition:opacity .2s var(--ease),transform .34s var(--md-emphasized-decel);
+}
+#mainNewMenu .mo{
+white-space:nowrap;
+}
+/* @endregion */
+/* @region 隐私系统分组 */
+/* 长按菜单中的移出隐私系统项前插入了 <hr class="ctx-sep ctx-sep-privacy">,
+   该分隔线与删除组(删除/彻底删除/彻底删除常驻)形成视觉分组;
+   多选栏中的移出隐私系统按钮通过 .sel-privacy-out 类获得左侧视觉分隔:
+   - 使用 ::before 伪元素绘制竖直分隔线,不改变按钮自身的 border/圆角/背景,
+     避免与 .selbar .ibtn 的既有样式冲突;
+   - v1.4.2 修复:原 background:color-mix(in srgb,var(--bg) 28%,transparent)
+     在深色主题下 --bg 极暗且混合比例过低,分隔线几乎不可见;
+     改用 background:var(--bg) + opacity:.5,两个主题下均能清晰显示:
+       浅色主题 --bg:#F7F5F0,在 --ink:#1C1E19 的 selbar 背景上对比强;
+       深色主题 --bg:#0F110F,在 --ink:#ECEEE6 的 selbar 背景上对比强;
+   - left:-6px 与 margin-left:6px 配套,让分隔线落在按钮外侧 6px 处,
+     与普通操作按钮形成 6px 的视觉留白 */
+#ctx .ctx-sep-privacy{
+margin:6px 8px;
+}
+.selbar .sel-privacy-out{
+margin-left:6px;
+position:relative;
+}
+.selbar .sel-privacy-out::before{
+content:'';
+position:absolute;
+left:-6px;
+top:50%;
+transform:translateY(-50%);
+width:1px;
+height:20px;
+background:var(--bg);
+opacity:.5;
+}
+/* @endregion */
+/* @region 隐私系统欢迎引导 */
+/* 首次进入隐私系统时的一次性引导对话框;
+   列表用于列出三个返回主系统的入口,与 toastAct 的按钮形成互补;
+   列表采用紧凑间距,避免对话框中信息过载;
+   颜色使用 --ink2 弱化辅助文字,主句保持 --ink 正常对比 */
+.privacy-welcome-list{
+margin:8px 0 14px 20px;
+padding:0;
+font:400 13px/1.85 var(--font-b);
+color:var(--ink2);
+}
+.privacy-welcome-list li{
+margin-bottom:4px;
+}
+.privacy-welcome-list li:last-child{
+margin-bottom:0;
+}
+/* @endregion */
+/* @region 隐私统计标记 */
+/* 隐私系统统计页顶部的提示条:
+   - 视觉上使用 --accent 的低透明度混合背景,
+     与隐私系统的加锁/加密语义呼应,同时不喧宾夺主;
+   - 单行文字,居中偏左对齐,字号比正文小一号,
+     弱于页面主标题,强于页脚说明;
+   - 边距与隐私系统其它卡片一致(12px),不打破视觉节奏 */
+.privacy-stats-banner{
+display:flex;
+align-items:center;
+gap:8px;
+padding:12px 10px 12px 14px;
+margin-bottom:14px;
+background:color-mix(in srgb,var(--accent) 8%,var(--bg2));
+border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));
+border-radius:12px;
+font:500 12px/1.6 var(--font-b);
+color:var(--ink2);
+text-align:left;
+transition:opacity .18s var(--ease),transform .18s var(--ease);
+}
+.privacy-stats-banner .psb-txt{flex:1;min-width:0}
+/* 关闭按钮:28px 触控区,视觉上只用图标,不抢提示本身的注意力 */
+.privacy-stats-banner .psb-x{
+flex:none;width:28px;height:28px;display:grid;place-items:center;
+border:0;background:transparent;border-radius:9px;color:var(--ink2);cursor:pointer;
+transition:background .15s var(--ease),color .15s var(--ease);
+}
+.privacy-stats-banner .psb-x svg{width:13px;height:13px}
+.privacy-stats-banner .psb-x:hover{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--ink)}
+.privacy-stats-banner .psb-x:active{transform:scale(.92)}
+/* @endregion */
+/* @region 移入选择器（全屏面板） */
+/* 形态接近主页面板:同一套卡片与多列瀑布布局,但主行为是"勾选";
+   移动端占满全屏、桌面端收成一张居中大卡片;
+   卡片右下角单独给一个"查看内容"热区,避免"看全文"与"勾选"互相抢手势 */
+.pick-wrap{display:block;padding:0;background:color-mix(in srgb,var(--ink) 34%,transparent)}
+.pick-main{
+display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;
+background:var(--bg);transform:translateY(16px) scale(.995);
+transition:transform .34s var(--spring);
+}
+.pick-wrap.open .pick-main{transform:none}
+.pick-head{
+display:flex;align-items:center;gap:12px;padding:12px 14px;
+border-bottom:1px solid var(--line);background:var(--surface);
+}
+.pick-head .ibtn{flex:none}
+.pick-head-txt{flex:1;min-width:0}
+.pick-head-txt h2{font:800 16px/1.25 var(--font-d);color:var(--ink);margin:0}
+.pick-head-txt p{
+font:400 11.5px/1.5 var(--font-b);color:var(--ink2);margin:3px 0 0;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.pick-head #ppAll{flex:none;padding:8px 12px;font-size:12px}
+.pick-tools{
+padding:10px 14px;background:var(--surface);
+border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);
+}
+.pick-search{
+display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;
+background:var(--bg2);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);
+}
+.pick-search span{flex:none;display:grid;place-items:center;color:var(--ink2)}
+.pick-search svg{width:15px;height:15px}
+.pick-search input{
+flex:1;min-width:0;border:0;background:transparent;outline:none;
+font:500 13px var(--font-b);color:var(--ink);
+}
+.pick-search input::-webkit-search-cancel-button{display:none}
+.pick-body{
+flex:1;overflow-y:auto;overscroll-behavior:contain;
+padding:14px 14px calc(14px + var(--sab,0px));background:var(--bg);
+}
+.pick-grid{margin-bottom:0}
+.pick-card{padding-bottom:42px}
+.pick-card .pick-view{
+position:absolute;right:9px;bottom:7px;width:30px;height:30px;
+display:grid;place-items:center;border:0;border-radius:9px;background:transparent;
+color:var(--ink2);cursor:pointer;transition:background .15s var(--ease),color .15s var(--ease);
+}
+.pick-card .pick-view svg{width:15px;height:15px}
+.pick-card .pick-view:active{background:var(--bg2);color:var(--ink)}
+.pick-foot{
+display:flex;align-items:center;gap:10px;
+padding:10px 14px calc(10px + var(--sab,0px));
+border-top:1px solid var(--line);background:var(--surface);
+}
+.pick-count{flex:1;font:500 12.5px var(--font-b);color:var(--ink2)}
+.pick-empty{padding:44px 0 24px}
+@media(min-width:900px){
+.pick-wrap{display:grid;place-items:center;padding:28px}
+.pick-main{
+width:min(1020px,100%);height:min(84vh,880px);border-radius:22px;
+border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.34);
+transform:translateY(10px) scale(.97);
+}
+.pick-head{padding:14px 18px}
+.pick-body{padding:16px 18px}
+}
+/* 只读预览:选择器里"看全文"不该等于"改状态",预览独立成层 */
+.pick-view-wrap .pick-view-box{
+width:min(680px,100%);max-height:min(82vh,760px);display:flex;flex-direction:column;
+background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+box-shadow:0 28px 70px rgba(0,0,0,.34);
+transform:scale(.95) translateY(10px);transition:transform .34s var(--spring);
+}
+.pick-view-wrap.open .pick-view-box{transform:none}
+.pv-head{display:flex;align-items:flex-start;gap:12px;padding:16px 16px 10px}
+.pv-head h3{flex:1;min-width:0;font:800 16px/1.35 var(--font-d);color:var(--ink);margin:0}
+.pv-meta{
+display:flex;align-items:center;gap:8px;padding:0 16px 10px;
+font:500 11.5px var(--font-b);color:var(--ink2);
+border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);
+}
+.pv-tags{margin-left:auto}
+.pv-body{
+flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;
+font:400 13.5px/1.85 var(--font-b);color:var(--ink);word-break:break-word;
+}
+.pv-foot{
+display:flex;gap:10px;justify-content:flex-end;
+padding:12px 16px calc(12px + var(--sab,0px));border-top:1px solid var(--line);
+}
+/* @endregion */
+/* @region 移入隐私系统的选择列表 */
+/* 到货通知里的已移入标题清单(移入选择器已在 v2.0.0 改为卡片面板,不再用这份样式)。
+   选中态用左侧色条 + 反白,与 .mo 的 hover 语言保持一致 */
+.imp-list{max-height:min(46vh,320px);overflow-y:auto;margin:2px 0 14px;
+border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:12px;
+background:var(--surface)}
+.imp-row{
+display:flex;align-items:center;gap:10px;width:100%;
+padding:11px 12px;border:0;background:transparent;text-align:left;cursor:pointer;
+border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);
+font:500 13px/1.4 var(--font-b);color:var(--ink);
+transition:background .15s var(--ease),color .15s var(--ease);
+}
+.imp-row:last-child{border-bottom:0}
+.imp-row:hover{background:var(--bg2)}
+.imp-row .imp-tick{
+flex:none;width:18px;height:18px;border-radius:6px;
+border:1.5px solid color-mix(in srgb,var(--ink2) 45%,transparent);
+display:grid;place-items:center;color:transparent;
+transition:background .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease);
+}
+.imp-row .imp-tick svg{width:12px;height:12px}
+.imp-row .imp-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-row.is-pick{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.imp-row.is-pick .imp-tick{background:var(--accent);border-color:var(--accent);color:#fff}
+.imp-count{font:500 12px var(--font-b);color:var(--ink2)}
+/* @endregion */
+
+/* @region 多选栏的移入/移出入口 */
+/* 主系统侧的"移入隐私系统"按钮:只在"隐私已启用 + 开关已打开"时出现;
+   display 用 grid 是因为 .ibtn 本身就是 grid 容器,写 flex 会让图标错位 */
+#selPrivacyIn{display:none}
+html:not([data-privacy="1"]) body.privacy-quick-in.privacy-sys-on #selPrivacyIn{display:grid}
+/* 隐私系统侧的"移出隐私系统"按钮:与普通删除之间拉一道分隔线,
+   避免误触删除键时连带把笔记移出到主系统 */
+.selbar .sel-privacy-out{position:relative;margin-left:8px}
+.selbar .sel-privacy-out::before{
+content:"";position:absolute;left:-9px;top:50%;transform:translateY(-50%);
+width:1px;height:16px;background:var(--line);
+}
+/* @endregion */

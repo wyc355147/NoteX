@@ -1,0 +1,28 @@
+/*
+* @file       css/layout/layout-responsive.css
+* @description 布局层响应式：顶栏、看板、侧栏与多选栏的断点适配
+* @version     1.0.0
+*/
+/* @region 布局响应式 */
+@media (min-width:600px){
+.board{padding:24px 24px 96px}
+.topbar{padding:14px 24px;padding-top:calc(14px + var(--sat, env(safe-area-inset-top)))}
+}
+html[data-device="phone"] .btn-new-top{display:none!important}
+html[data-device="phone"] .fab{display:grid!important}
+html[data-device="tablet"] .fab{display:none!important}
+@media (max-width:599px){
+.btn-new-top{display:none}
+}
+@media (min-width:600px){.fab{display:none}}
+@media (min-width:1024px){
+.rail{transform:none!important;box-shadow:none!important}
+.main{margin-left:240px}
+.menu-btn{display:none!important}
+.topbar{padding:16px 32px;gap:18px;padding-top:calc(16px + var(--sat, env(safe-area-inset-top)))}
+.today{display:block}
+.search-btn{max-width:600px}
+.board{padding:28px 32px 96px}
+.selbar{left:240px;padding:16px 32px;padding-top:calc(16px + var(--sat, env(safe-area-inset-top)))}
+}
+/* @endregion */
