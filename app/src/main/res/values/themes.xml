@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   @file themes.xml
-  @description 应用主题：透明系统栏，允许前端自绘边到边（bridge.js 经 runJava/color 控制系统栏）
-  @version 1.0.0
+  @description 应用主题：启动期先以不透明系统栏呈现，加载完成后由 EdgeBridge 切到真正的边到边。
+               不再使用已废弃的 windowTranslucentStatus/windowTranslucentNavigation ——
+               它们只让系统栏半透明，内容区仍被限制在系统栏之间，会形成底部黑条。
+  @version 2.0.0
 -->
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowTranslucentStatus">true</item>
-        <item name="android:windowTranslucentNavigation">true</item>
-        <item name="android:windowBackground">@android:color/white</item>
+        <!-- 首帧背景与前端亮色主题底色一致，避免启动闪白/闪黑 -->
+        <item name="android:windowBackground">#F7F5F0</item>
+        <item name="android:statusBarColor">#F7F5F0</item>
+        <item name="android:navigationBarColor">#F7F5F0</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <!-- 允许内容绘制到刘海区域，配合 EdgeBridge 的 LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES -->
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 </resources>

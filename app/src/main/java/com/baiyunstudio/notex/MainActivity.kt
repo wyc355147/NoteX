@@ -30,6 +30,8 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var webView: WebView
     private var bridge: WebAppBridge? = null
+    private var edgeBridge: EdgeBridge? = null
+    private var downloadBridge: DownloadBridge? = null
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** 最近一次前端同步的暗色状态，供系统主题切换时重放系统栏 */
@@ -100,9 +102,13 @@ class MainActivity : ComponentActivity() {
         val env = BridgeEnv(this, webView)
         val files = FileBridge(env)
         val edge = EdgeBridge(env)
+        edgeBridge = edge
+        val download = DownloadBridge(env)
+        downloadBridge = download
         bridge = WebAppBridge(
             env, files, edge,
-            HttpBridge(env, ioScope), DataBridge(env, ioScope), AlbumBridge(env, ioScope)
+            HttpBridge(env, ioScope), DataBridge(env, ioScope), AlbumBridge(env, ioScope),
+            download
         )
         webView.addJavascriptInterface(bridge as WebAppBridge, "webapp")
 
@@ -111,6 +117,9 @@ class MainActivity : ComponentActivity() {
 
         // 原样加载迁移前前端入口（前端内部相对引用天然以 assets 为根，一行都不用改）
         webView.loadUrl("file:///android_asset/index.html")
+
+        // Android 13+ 通知权限：不申请则系统静默丢弃所有通知（备份完成提示/系统邮件全部失效）
+        PickLauncher.requestNotificationPermission(this)
         if (!clickJs.isNullOrEmpty()) {
             webView.postDelayed({
                 webView.evaluateJavascript("try{$clickJs}catch(e){}", null)
@@ -119,12 +128,20 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * 窗口级边到边基线：与 themes.xml 的 windowTranslucent* 一致。
+     * 窗口级边到边基线：内容延伸到系统栏下方（消除底部黑条的前提）。
      * 前端首次 runJava 前若已处于边到边状态，避免出现"黑条闪一下"。
      */
     private fun applyEdgeToEdgeWindow() {
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        val ctrl = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+        ctrl.isAppearanceLightStatusBars = true
+        ctrl.isAppearanceLightNavigationBars = true
     }
 
     /**
@@ -139,6 +156,8 @@ class MainActivity : ComponentActivity() {
         lastDark = night
         lastBg = bg
         bridge?.replayBars(lastDark, lastBg, lastGesture)
+        // 系统栏重放：EdgeBridge 内部保存了完整的边到边状态，直接回放即可
+        edgeBridge?.replay()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -175,6 +194,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         ioScope.cancel()
+        edgeBridge?.release()
+        edgeBridge = null
+        downloadBridge?.release()
+        downloadBridge = null
         try {
             bridge?.envForResult()?.markDestroyed()
             webView.stopLoading()

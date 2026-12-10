@@ -26,7 +26,8 @@ class WebAppBridge(
     private val edge: EdgeBridge,
     private val http: HttpBridge,
     private val data: DataBridge,
-    private val album: AlbumBridge
+    private val album: AlbumBridge,
+    private val download: DownloadBridge
 ) {
     private val ctx: Context get() = env.activity
 
@@ -157,6 +158,14 @@ class WebAppBridge(
      * 存储权限状态：Android 10+ 走分区存储，备份目录写入不需要运行时权限，
      * 故仅在 Android 9 及以下检查真实授权状态，其余一律视为已授权。
      */
+    /**
+     * 前端 permission.js 的 hasStoragePerm() 直接取本方法返回值。
+     *
+     * Android 10（API 29）起分区存储生效，应用写自己的外部目录（getExternalFilesDir）
+     * 与 MediaStore 均无需存储权限，此时返回 true 是符合真实能力的。
+     * 但 Android 9 及以下必须如实检查 WRITE_EXTERNAL_STORAGE——原先这里恒返回 true，
+     * 会让前端跳过申请，用户以为已授权、实际写外部公共目录时失败。
+     */
     @JavascriptInterface fun bestow(): Boolean {
         if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) return true
         return ctx.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
@@ -190,6 +199,21 @@ class WebAppBridge(
             }
         }
     }
+
+    // ---------- 内置下载器（规划 2.9） ----------
+    //
+    // 迁移前 updDownload() 用 ACTION_VIEW 把 APK 直链交给系统浏览器/第三方下载器，
+    // 用户被切出应用。这里改为应用内下载，完成后再拉起系统安装器。
+
+    /** 发起下载，返回任务 id（-1 表示失败）；cbName 非空时下载完成回调 window[cb](ok, path) */
+    @JavascriptInterface fun download(url: String, fileName: String, cbName: String): Long =
+        download.start(url, fileName, cbName)
+
+    /** 查询下载进度，返回 "已下载,总字节,状态码"；状态码同 DownloadManager.STATUS_* */
+    @JavascriptInterface fun downloadProgress(id: Long): String = download.progress(id)
+
+    /** 拉起系统安装器安装已下载的 APK */
+    @JavascriptInterface fun installApk(path: String): Boolean = download.install(path)
 
     @JavascriptInterface fun details() {
         try {
@@ -284,14 +308,32 @@ class WebAppBridge(
                     album.scan(m.groupValues[1], lim?.groupValues?.get(1)?.toIntOrNull() ?: 3000)
                 }
                 // ---- 打开外链：Intent ACTION_VIEW + Uri.parse("url") ----
+                //
+                // 规划 2.9：更新包（.apk 直链）不再交给系统浏览器/第三方下载器，
+                // 改由应用内 DownloadManager 下载，完成后再拉起系统安装器。
+                // 前端 updOpenUrl 走的正是 ACTION_VIEW，因此在这里拦截即可，
+                // 前端代码一行都不用改。
                 source.contains("ACTION_VIEW") && source.contains("Uri.parse") -> {
                     val m = Regex("""Uri\.parse\(\s*"([^"]*)"\s*\)""").find(source) ?: return
-                    browse(unescape(m.groupValues[1]))
+                    val url = unescape(m.groupValues[1])
+                    if (isApkUrl(url)) {
+                        val name = url.substringAfterLast('/').substringBefore('?').ifEmpty { "update.apk" }
+                        download.start(url, name, "")
+                        toast("已开始下载更新包")
+                    } else {
+                        browse(url)
+                    }
                 }
                 // 其余为"驻留方法定义"脚本，忽略即可
             }
         } catch (_: Exception) {
         }
+    }
+
+    /** 判断是否为 APK 直链（用于把更新下载从外部浏览器改道到应用内下载器） */
+    private fun isApkUrl(url: String): Boolean {
+        val path = url.substringBefore('?').lowercase()
+        return path.endsWith(".apk")
     }
 
     private fun guessMime(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {

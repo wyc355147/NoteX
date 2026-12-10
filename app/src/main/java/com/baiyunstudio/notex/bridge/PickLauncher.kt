@@ -19,6 +19,7 @@ object PickLauncher {
 
     const val REQUEST_PICK = 1001
     const val REQUEST_PERM = 1002
+    const val REQUEST_NOTIFY = 1003
     private const val PREF = "notex_bridge"
     private const val KEY_PICK_CB = "pick_cb"
     private const val KEY_PERM_CB = "perm_cb"
@@ -52,6 +53,25 @@ object PickLauncher {
         }
     }
 
+    /**
+     * 申请通知权限（Android 13+ 的 POST_NOTIFICATIONS 是运行时权限）。
+     * 不申请的话系统会静默丢弃所有通知——备份完成提示、系统邮件提醒都会失效。
+     * 结果不回调前端：前端 notify 本身没有返回值语义，拿不到权限时静默降级即可。
+     */
+    fun requestNotificationPermission(activity: Activity) {
+        if (Build.VERSION.SDK_INT < 33) return
+        if (activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) return
+        try {
+            activity.requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_NOTIFY
+            )
+        } catch (_: Exception) {
+        }
+    }
+
     /** 由 MainActivity.onActivityResult 调用；把选中内容复制到应用外部目录并返回绝对路径 */
     fun handleResult(
         activity: Activity,
@@ -81,6 +101,10 @@ object PickLauncher {
         grantResults: IntArray,
         env: BridgeEnv
     ): Boolean {
+        if (requestCode == REQUEST_NOTIFY) {
+            // 通知权限结果无需回调前端，仅记录便于排查
+            return true
+        }
         if (requestCode != REQUEST_PERM) return false
         val sp = activity.getSharedPreferences(PREF, Activity.MODE_PRIVATE)
         val cb = sp.getString(KEY_PERM_CB, "") ?: ""

@@ -2,56 +2,91 @@
  * @file EdgeBridge.kt
  * @description 系统栏 / 边到边兼容实现，等价替代 bridge.js 的 JAVA_BARS 与 lock.html 的 _lkEdge 脚本。
  *              回调 window.__yunjiInsets(top,bottom,edge) 与前端 CSS 变量 --sat/--sab 语义一致。
- * @version 1.0.0
+ * @version 2.0.0
  */
 package com.baiyunstudio.notex.bridge
 
 import android.graphics.Color
 import android.os.Build
 import android.view.View
-import android.view.WindowManager
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 class EdgeBridge(private val env: BridgeEnv) {
 
+    /** 记录最近一次状态，供配置变更（深色/旋转）时重放 */
+    private var lastEnable = true
+    private var lastDark = false
+    private var lastBg = "#F7F5F0"
+    private var lastGesture = true
+
     /**
      * 等价 yunjiEdgeToEdge(enable,dark,bg,gesture) 与 _lkEdge(dark,bg)。
-     * 全在 Activity 主线程执行。
+     *
+     * 边到边的正确做法（Android 11+ 与旧版本统一走 AndroidX 兼容层）：
+     * 1. WindowCompat.setDecorFitsSystemWindows(false) —— 让内容真正延伸到系统栏下方，
+     *    这是消除底部黑条的关键；仅设 translucent 标志只会让导航栏半透明，内容区仍被限制。
+     * 2. 系统栏设为透明色。
+     * 3. 用 WindowInsetsControllerCompat 控制图标明暗（isAppearanceLightStatusBars）。
+     * 4. 把真实 insets 回调给前端，由前端决定是否留内边距（--sat/--sab）。
      */
     fun apply(enable: Boolean, dark: Boolean, bg: String, gesture: Boolean) {
+        lastEnable = enable
+        lastDark = dark
+        lastBg = bg
+        lastGesture = gesture
         env.activity.runOnUiThread {
             try {
-                val w = env.activity.window
-                val decor = w.decorView
-                var vis = decor.systemUiVisibility
-                vis = vis and View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN.inv()
-                vis = vis and View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION.inv()
-                vis = vis and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
-                vis = vis and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+                val act = env.activity
+                val w = act.window
+                val color = parseColor(bg)
+
+                // 内容是否延伸到系统栏下方：enable 时延伸，否则恢复系统默认
+                WindowCompat.setDecorFitsSystemWindows(w, !enable)
+
+                val ctrl = WindowCompat.getInsetsController(w, w.decorView)
+                ctrl.isAppearanceLightStatusBars = !dark
+                ctrl.isAppearanceLightNavigationBars = !dark
+
                 if (enable) {
-                    env.webView.fitsSystemWindows = false
-                    vis = vis or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    // 系统栏透明，内容从屏幕边缘开始绘制
+                    w.statusBarColor = Color.TRANSPARENT
+                    w.navigationBarColor = Color.TRANSPARENT
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        // 关闭导航栏对比度遮罩，否则手势条区域会出现一条灰/黑渐变
+                        w.isStatusBarContrastEnforced = false
+                        w.isNavigationBarContrastEnforced = false
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        w.attributes = w.attributes.apply {
+                            layoutInDisplayCutoutMode =
+                                android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                        }
+                    }
+                    // 旧式 flags 兜底：部分 ROM 的 WebView 需要它们才真正延伸
+                    @Suppress("DEPRECATION")
+                    w.decorView.systemUiVisibility =
+                        (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
                 } else {
-                    env.webView.fitsSystemWindows = true
+                    // 取消边到边：系统栏用页面背景色，内容回到系统栏之间
+                    animateBars(w.statusBarColor, color)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        w.isStatusBarContrastEnforced = true
+                        w.isNavigationBarContrastEnforced = true
+                    }
                 }
-                if (!dark && Build.VERSION.SDK_INT >= 23) {
-                    vis = vis or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                }
-                if (!dark && Build.VERSION.SDK_INT >= 26) {
-                    vis = vis or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                }
-                decor.systemUiVisibility = vis
-                val color = try {
-                    Color.parseColor(bg)
-                } catch (_: Exception) {
-                    Color.TRANSPARENT
-                }
-                val target = if (enable) Color.TRANSPARENT else color
-                // 等价 _yjAnimate：240ms DecelerateInterpolator 状态栏/导航栏色值过渡
-                animateBars(w.statusBarColor, target)
+
                 env.webView.overScrollMode = View.OVER_SCROLL_NEVER
-                pushInsets(enable, gesture)
+                env.webView.setBackgroundColor(if (enable) color else Color.TRANSPARENT)
+
+                // 布局完成后取真实 insets（立即取值在边到边刚切换时可能为旧值）
+                w.decorView.post { pushInsets(enable) }
             } catch (_: Exception) {
             }
         }
@@ -61,8 +96,7 @@ class EdgeBridge(private val env: BridgeEnv) {
     private fun animateBars(from: Int, to: Int) {
         anim?.cancel()
         if (from == to) {
-            env.activity.window.statusBarColor = to
-            env.activity.window.navigationBarColor = to
+            applyBarColor(to)
             return
         }
         val argb = android.animation.ArgbEvaluator()
@@ -71,44 +105,71 @@ class EdgeBridge(private val env: BridgeEnv) {
         a.interpolator = android.view.animation.DecelerateInterpolator()
         a.addUpdateListener { v ->
             val f = v.animatedValue as Float
-            val c = argb.evaluate(f, from, to) as Int
-            try {
-                env.activity.window.statusBarColor = c
-                env.activity.window.navigationBarColor = c
-            } catch (_: Exception) {
-            }
+            applyBarColor(argb.evaluate(f, from, to) as Int)
         }
         anim = a
         a.start()
     }
 
-    /** 等价 _yjPushInsets：把状态栏/导航栏像素高度回调给前端 */
-    private fun pushInsets(enable: Boolean, gesture: Boolean) {
+    private fun applyBarColor(c: Int) {
         try {
-            val c = env.activity
-            var top = 0
-            var nav = 0
-            val tid = c.resources.getIdentifier("status_bar_height", "dimen", "android")
-            if (tid > 0) top = c.resources.getDimensionPixelSize(tid)
-            val nid = c.resources.getIdentifier("navigation_bar_height", "dimen", "android")
-            if (nid > 0) nav = c.resources.getDimensionPixelSize(nid)
-            val bot = if (enable && !gesture) nav else 0
-            env.eval("window.__yunjiInsets&&window.__yunjiInsets($top,$bot,${enable});")
+            env.activity.window.statusBarColor = c
+            env.activity.window.navigationBarColor = c
         } catch (_: Exception) {
         }
+    }
+
+    /**
+     * 等价 _yjPushInsets：把状态栏/导航栏真实像素高度回调给前端。
+     *
+     * 重要：不再按 gesture 过滤底部高度。前端 bridge.js 已用 _navMode 自行决定
+     * 是否把 --sab 应用于布局（手势模式恒为 0px，三键模式才留白），
+     * 原生二次过滤会导致三键导航时底部内容被系统栏遮挡。
+     */
+    private fun pushInsets(enable: Boolean) {
+        try {
+            val decor = env.activity.window.decorView
+            val insets = ViewCompat.getRootWindowInsets(decor)
+            var top: Int
+            var bottom: Int
+            if (insets != null) {
+                top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+                // 部分 ROM 手势模式下 navigationBars 为 0，用系统栏合并值兜底
+                if (bottom == 0) {
+                    bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+                }
+            } else {
+                // 兜底：从资源读，兼容极旧系统
+                top = dimen("status_bar_height")
+                bottom = dimen("navigation_bar_height")
+            }
+            env.eval("window.__yunjiInsets&&window.__yunjiInsets($top,$bottom,${enable});")
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun dimen(name: String): Int {
+        val id = env.activity.resources.getIdentifier(name, "dimen", "android")
+        return if (id > 0) env.activity.resources.getDimensionPixelSize(id) else 0
     }
 
     /** webapp.color(hex) → 系统栏着色（锁定阶段只着色不改布局） */
     fun color(hex: String) {
         env.activity.runOnUiThread {
             try {
-                val c = Color.parseColor(hex)
+                val c = parseColor(hex)
+                lastBg = hex
                 env.activity.window.statusBarColor = c
                 env.activity.window.navigationBarColor = c
+                env.webView.setBackgroundColor(c)
             } catch (_: Exception) {
             }
         }
     }
+
+    /** 配置变更（深色切换/旋转）后重放，保持系统栏与内容区一致 */
+    fun replay() = apply(lastEnable, lastDark, lastBg, lastGesture)
 
     /** 全屏（webapp.json 脚本 webapp.renew(false) 平台的占位，空实现避免 TypeError） */
     fun noop(@Suppress("UNUSED_PARAMETER") arg: Boolean) = Unit
@@ -122,6 +183,12 @@ class EdgeBridge(private val env: BridgeEnv) {
             anim = null
         } catch (_: Exception) {
         }
+    }
+
+    private fun parseColor(hex: String): Int = try {
+        Color.parseColor(hex)
+    } catch (_: Exception) {
+        Color.TRANSPARENT
     }
 
     private var anim: android.animation.ValueAnimator? = null
