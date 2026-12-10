@@ -90,7 +90,7 @@ webview.evaluateJavascript("window.__yunjiInsets&&window.__yunjiInsets("+top+","
 /* @endregion */
 /* @region 边到边状态与同步 */
 let _barsDark=false,_barsBgColor='#F7F5F0';
-let _satPx=0,_sabPx=0,_edgeOn=true;
+let _satPx=0,_sabPx=0,_edgeOn=false;
 /* 导航模式由用户手动选择:gesture=全面屏手势,three=三键导航 */
 let _navMode='gesture';
 /* Java 方法驻留标记:首次全量下发 JAVA_BARS 完成驻留后置位,
@@ -142,8 +142,10 @@ try{webapp.color(_barsBgColor);}catch(e){}
 }
 /* 真正应用边到边并附带梯度补发,覆盖宿主窗口稳定时机差异 */
 function _applyBarsWithRetry(){
-_applyBars(true);
-[300,800,1500,2400,3600].forEach(function(ms){setTimeout(function(){_applyBars(true);},ms);});
+/* 应用统一为非边到边布局：这里只负责把系统栏刷成页面背景色，
+   不再开启边到边；多次重试用于覆盖宿主窗口稳定时机差异。 */
+_applyBars(false);
+[300,800,1500,2400,3600].forEach(function(ms){setTimeout(function(){_applyBars(false);},ms);});
 }
 /* 方法驻留调用:首次全量下发并置位标记,后续仅触发驻留方法;
 驻留调用异常时全量重发兜底,确保方法重新驻留并执行。
@@ -243,10 +245,10 @@ _applyBarsWithRetry();
 },
 setEdgeToEdge(enable){
 if(!hasWebapp)return;
-const on=!!enable;
-/* 幂等门:与当前边到边状态相同的调用直接短路,
-杜绝输入态快速切换时对原生桥的重复全量重编译;
-barsTransparent 有自身的重试时序,不经由此门,不受影响 */
+/* 已统一为非边到边布局：忽略任何"开启/恢复边到边"的请求。
+   输入态真正需要的是状态栏配色，由 setInputBarsColor 单独处理，
+   不再把 WebView 内容延伸到系统栏下。 */
+const on=false;
 if(_edgeOn===on)return;
 _applyBars(on);
 },

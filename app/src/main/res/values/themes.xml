@@ -16,5 +16,8 @@
         <item name="android:windowLightNavigationBar">true</item>
         <!-- 允许内容绘制到刘海区域，配合 EdgeBridge 的 LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES -->
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <!-- targetSdk 35 在 Android 15 上强制边到边；应用统一采用非边到边布局，
+             这里显式退出，保证状态栏/导航栏始终不透明、内容留在栏内。 -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
     </style>
 </resources>

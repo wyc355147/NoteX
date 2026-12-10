@@ -147,16 +147,25 @@ class MainActivity : ComponentActivity() {
      * 前端首次 runJava 前若已处于边到边状态，避免出现"黑条闪一下"。
      */
     private fun applyEdgeToEdgeWindow() {
-        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
+        // 统一采用非边到边布局：内容始终留在状态栏/导航栏之间。
+        // 此前为了追求沉浸式，把内容延伸到系统栏下，再用 --sat/--sab 给 WebView
+        // 打补丁；输入法弹出时又要临时取消边到边，两条链路互相干扰，出现顶部
+        // 被状态栏压住、底部露黑条。改用原生 adjustResize 后，IME 避让由系统
+        // 直接完成（AndroidManifest 已声明 windowSoftInputMode="adjustResize"），
+        // 不再需要任何 WebView 侧的系统栏补偿。
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, true)
+        val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        val bg = Color.parseColor(if (dark) "#0F110F" else "#F7F5F0")
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isStatusBarContrastEnforced = false
             window.isNavigationBarContrastEnforced = false
         }
         val ctrl = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
-        ctrl.isAppearanceLightStatusBars = true
-        ctrl.isAppearanceLightNavigationBars = true
+        ctrl.isAppearanceLightStatusBars = !dark
+        ctrl.isAppearanceLightNavigationBars = !dark
     }
 
     /**
