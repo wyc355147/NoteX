@@ -90,7 +90,10 @@ class MainActivity : ComponentActivity() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     // 页面切换（index → lock → privacy）后前端会重新下发系统栏状态；
-                    // 这里不主动干预，只保证原生侧不再残留上一页的着色
+                    // 这里不主动干预配色，只补推一次真实 insets：
+                    // 原生首次 apply 早于页面脚本注册 window.__yunjiInsets 时推送会被丢弃，
+                    // 导致 --sat 恒为 0px、顶部内容贴到状态栏下方。
+                    edgeBridge?.requestInsets()
                 }
 
                 /** 未捕获的前端脚本错误只记录，不弹系统对话框影响体验 */

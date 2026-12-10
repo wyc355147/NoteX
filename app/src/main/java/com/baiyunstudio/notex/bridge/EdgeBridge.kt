@@ -171,6 +171,23 @@ class EdgeBridge(private val env: BridgeEnv) {
     /** 配置变更（深色切换/旋转）后重放，保持系统栏与内容区一致 */
     fun replay() = apply(lastEnable, lastDark, lastBg, lastGesture)
 
+    /**
+     * 主动补推一次真实 insets。
+     *
+     * apply() 里的首次推送可能早于页面脚本注册 `window.__yunjiInsets`
+     * （WebView 加载顺序：原生 create → loadUrl → 页面 JS 执行），
+     * 推送被 `&&` 短路丢弃后 `--sat` 会恒为 0px，顶部内容贴到状态栏下方。
+     * 页面 JS 注册完回调后，或在 onPageFinished 时调用本方法补推，保证布局留白正确。
+     */
+    fun requestInsets() {
+        env.activity.runOnUiThread {
+            try {
+                pushInsets(lastEnable)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     /** 全屏（webapp.json 脚本 webapp.renew(false) 平台的占位，空实现避免 TypeError） */
     fun noop(@Suppress("UNUSED_PARAMETER") arg: Boolean) = Unit
 

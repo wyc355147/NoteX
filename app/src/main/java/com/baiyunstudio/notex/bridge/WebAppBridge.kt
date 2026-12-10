@@ -69,6 +69,9 @@ class WebAppBridge(
 
     @JavascriptInterface fun color(hex: String) = edge.color(hex)
 
+    /** 页面脚本注册完 window.__yunjiInsets 后主动请求一次真实 insets，避免首推丢失导致 --sat 为 0 */
+    @JavascriptInterface fun requestInsets() = edge.requestInsets()
+
     /** true=浅色 / false=深色（imageViewer.js 语义） */
     @JavascriptInterface fun night(): Boolean {
         val mask = ctx.resources.configuration.uiMode and 0x30 // UI_MODE_NIGHT_MASK

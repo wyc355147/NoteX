@@ -108,6 +108,12 @@ window.__yunjiInsets=function(top,bottom,edge){
 _satPx=top||0;_sabPx=bottom||0;_edgeOn=!!edge;
 _syncInsetsCss();
 };
+/* 注册完回调后主动向原生补要一次真实 insets:
+原生 apply() 的首次推送可能早于本脚本执行,被 "window.__yunjiInsets&&"
+短路丢弃,会让 --sat 恒为 0px,顶部内容贴到状态栏下方。 */
+if(hasWebapp&&typeof webapp.requestInsets==='function'){
+try{webapp.requestInsets();}catch(e){}
+}
 /* 设置导航模式并同步CSS变量与原生层 */
 function setNavMode(mode){
 _navMode=mode==='three'?'three':'gesture';
