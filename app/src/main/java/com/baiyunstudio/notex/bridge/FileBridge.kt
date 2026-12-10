@@ -3,10 +3,12 @@
  * @description webapp.* 文件 IO 组兼容实现：getdira/b/c、gainfile/getfile、savefile/addfile/awayfile、
  *              listfile、stayfile、gainsize、readfileChunk。路径与返回形态严格对齐前端契约
  *              （目录以 / 开头、listfile 用 \ 分隔且目录项 / 结尾、文件内容走 Base64）。
- * @version 1.0.0
+ * @version 1.2.0
  */
 package com.baiyunstudio.notex.bridge
 
+import android.os.Build
+import android.os.Environment
 import android.util.Base64
 import java.io.File
 import java.io.FileOutputStream
@@ -14,74 +16,159 @@ import java.io.RandomAccessFile
 
 class FileBridge(private val env: BridgeEnv) {
 
-    /** 外置公共存储根，对应旧 getdira() */
-    fun getdira(): String = ensureSlash(android.os.Environment.getExternalStorageDirectory().absolutePath)
+    /**
+     * 外置公共存储根，对应旧 getdira()。
+     *
+     * 关键：Android 11+ 强制分区存储，App 无法写入 /storage/emulated/0/ 下的自定义目录。
+     * 前端用 getdira() 拼出备份目录（BaiyunStudio.data/CloudNoteX/backup/）并直接写入，
+     * 若这里返回公共根，备份必然失败且只能降级到"浏览器下载"（WebView 里不会生效）。
+     * 因此返回应用专属外部目录，前端拼出的路径天然可写，且在文件管理器中仍可见。
+     */
+    fun getdira(): String = ensureSlash(
+        env.activity.getExternalFilesDir(null)?.absolutePath
+            ?: File(env.activity.filesDir, "external").absolutePath
+    )
 
     /** 应用专属外部目录，对应旧 getdirb() */
-    fun getdirb(): String = ensureSlash(env.activity.getExternalFilesDir(null)?.absolutePath
-        ?: File(env.activity.filesDir, "external").absolutePath)
+    fun getdirb(): String = ensureSlash(
+        env.activity.getExternalFilesDir(null)?.absolutePath
+            ?: File(env.activity.filesDir, "external").absolutePath
+    )
 
     /** 内部数据目录，对应旧 getdirc() */
     fun getdirc(): String = ensureSlash(env.activity.filesDir.absolutePath)
 
-    /** 读文件 Base64，对应 gainfile/getfile */
+    /**
+     * 分区存储路径重定向：Android 11+ 下把公共外部存储路径映射到应用专属外部目录，
+     * 使前端沿用的旧路径（/storage/emulated/0/BaiyunStudio.data/...）依然可写可读。
+     * Android 10 及以下不做映射，保持原语义。
+     */
+    private fun resolve(path: String): File {
+        val f = File(path)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return f
+        val pubRoot = Environment.getExternalStorageDirectory().absolutePath
+        if (!path.startsWith(pubRoot)) return f
+        val extRoot = env.activity.getExternalFilesDir(null)?.absolutePath ?: return f
+        // 已是应用专属目录则原样使用
+        if (path.startsWith(extRoot)) return f
+        val rel = path.removePrefix(pubRoot).trimStart('/')
+        if (rel.isEmpty()) return f
+        return File(extRoot, rel)
+    }
+
+    /**
+     * 读文件 Base64，对应 gainfile/getfile。
+     * 前端除绝对路径外，还会传入相对 assets 的路径（如 libs/markdown-it/LICENSE.txt、
+     * asset/font/lxgw-wenkai-v1.522/OFL.txt 供许可页展示），因此绝对路径失败时回退到 assets 读取。
+     */
     fun readBase64(path: String): String? = try {
-        val bytes = File(path).readBytes()
-        Base64.encodeToString(bytes, Base64.NO_WRAP)
+        val f = resolve(path)
+        if (f.exists() && f.isFile) {
+            Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
+        } else {
+            readAssetBase64(path)
+        }
+    } catch (e: Exception) {
+        readAssetBase64(path)
+    }
+
+    /** 从 assets 读取（去掉可能存在的 /android_asset/ 前缀与开头的 /） */
+    private fun readAssetBase64(path: String): String? = try {
+        var rel = path
+        val marker = "/android_asset/"
+        val idx = rel.indexOf(marker)
+        if (idx >= 0) rel = rel.substring(idx + marker.length)
+        rel = rel.trimStart('/')
+        if (rel.isEmpty()) {
+            null
+        } else {
+            env.activity.assets.open(rel).use { input ->
+                Base64.encodeToString(input.readBytes(), Base64.NO_WRAP)
+            }
+        }
     } catch (e: Exception) {
         null
     }
 
-    /** 写文件（b64 为空则建目录），对应 savefile */
-    fun savefile(path: String, b64: String?): Boolean = try {
+    /**
+     * 写文件（b64 为空则建目录），对应 savefile。
+     * 失败时抛出异常：前端 backupIO.extWrite 只捕获异常、不看返回值，
+     * 若仅返回 false，磁盘满或权限不足会被当成"备份成功"，直到恢复时才暴露损坏。
+     */
+    fun savefile(path: String, b64: String?): Boolean {
+        if (path.isEmpty()) throw IllegalArgumentException("savefile: empty path")
         if (b64.isNullOrEmpty()) {
-            File(path).mkdirs()
+            val dir = resolve(path)
+            if (!dir.exists() && !dir.mkdirs()) {
+                throw IllegalStateException("savefile: mkdirs failed: $path")
+            }
+            if (!dir.isDirectory) throw IllegalStateException("savefile: not a directory: $path")
         } else {
-            val f = File(path)
+            val f = resolve(path)
             f.parentFile?.mkdirs()
             val bytes = Base64.decode(b64, Base64.NO_WRAP)
             FileOutputStream(f, false).use { it.write(bytes) }
+            // 回读校验长度，确保没有静默截断（fuse 上写入可能延后生效）
+            if (f.length() < bytes.size) {
+                throw IllegalStateException("savefile: short write ${f.length()}/${bytes.size}: $path")
+            }
         }
-        true
-    } catch (e: Exception) {
-        false
+        return true
     }
 
-    /** 追加写文件，对应 addfile */
-    fun addfile(path: String, b64: String): Boolean = try {
-        val f = File(path)
+    /** 追加写文件，对应 addfile。失败抛异常，理由同 savefile */
+    fun addfile(path: String, b64: String): Boolean {
+        if (path.isEmpty()) throw IllegalArgumentException("addfile: empty path")
+        val f = resolve(path)
         f.parentFile?.mkdirs()
         val bytes = Base64.decode(b64, Base64.NO_WRAP)
+        val before = if (f.exists()) f.length() else 0L
         FileOutputStream(f, true).use { it.write(bytes) }
-        true
-    } catch (e: Exception) {
-        false
+        val after = f.length()
+        if (after < before + bytes.size) {
+            throw IllegalStateException("addfile: short write ${after - before}/${bytes.size}: $path")
+        }
+        return true
     }
 
-    /** 删除文件/目录（递归），对应 awayfile */
+    /** 删除文件/目录（递归），对应 awayfile。失败抛异常，避免半截文件被当成有效备份 */
     fun awayfile(path: String) {
-        try {
-            val f = File(path)
-            if (f.isDirectory) f.deleteRecursively() else f.delete()
-        } catch (_: Exception) {
+        if (path.isEmpty()) return
+        val f = resolve(path)
+        if (!f.exists()) return
+        val ok = if (f.isDirectory) f.deleteRecursively() else f.delete()
+        if (!ok && f.exists()) {
+            throw IllegalStateException("awayfile: delete failed: $path")
         }
     }
 
-    /** 列目录：子项以 \ 分隔，目录项以 / 结尾，对应 listfile */
-    fun listfile(path: String): String = try {
-        val dir = File(path)
-        val children = dir.listFiles() ?: return ""
-        children.joinToString("\\") { if (it.isDirectory) it.name + "/" else it.name }
+    /**
+     * 列目录：子项以 \ 分隔，目录项以 / 结尾，对应 listfile。
+     * 路径不存在或不可读时返回 null（前端据此区分"空目录"与"路径错误"）。
+     */
+    fun listfile(path: String): String? = try {
+        val dir = resolve(path)
+        if (!dir.exists() || !dir.isDirectory || !dir.canRead()) {
+            null
+        } else {
+            dir.listFiles()?.joinToString("\\") { if (it.isDirectory) it.name + "/" else it.name }
+                ?: "\\"
+        }
     } catch (_: Exception) {
-        ""
+        null
     }
 
-    /** 目录是否存在，对应 stayfile */
-    fun stayfile(path: String): Boolean = try { File(path).let { it.exists() && it.isDirectory } } catch (_: Exception) { false }
+    /** 路径存在（目录或文件）？对应 stayfile：前端用它判断目录是否已建好，也用于探测目录可遍历 */
+    fun stayfile(path: String): Boolean = try {
+        val f = resolve(path)
+        f.exists() && f.isDirectory
+    } catch (_: Exception) {
+        false
+    }
 
     /** 文件字节数，不存在返回 -1，对应 gainsize */
     fun gainsize(path: String): Long = try {
-        val f = File(path)
+        val f = resolve(path)
         if (f.exists() && f.isFile) f.length() else -1L
     } catch (_: Exception) {
         -1L
@@ -90,21 +177,35 @@ class FileBridge(private val env: BridgeEnv) {
     /** 分块读文件，回调 window[cb](base64, bytesRead, totalSize)，对应 readfileChunk */
     fun readfileChunk(path: String, offset: Int, length: Int, cbName: String) {
         try {
-            val raf = RandomAccessFile(File(path), "r")
-            raf.use { r ->
+            val f = resolve(path)
+            if (!f.exists() || !f.isFile) {
+                env.callback(cbName, env.jsStr(""), "0", "-1")
+                return
+            }
+            RandomAccessFile(f, "r").use { r ->
                 val total = r.length()
-                val len = minOf(length.toLong(), total - offset).toInt().coerceAtLeast(0)
+                if (offset < 0 || offset >= total) {
+                    env.callback(cbName, env.jsStr(""), "0", total.toString())
+                    return
+                }
+                val want = if (length <= 0) 64 * 1024 else length
+                val len = minOf(want.toLong(), total - offset).toInt().coerceAtLeast(0)
                 r.seek(offset.toLong())
                 val buf = ByteArray(len)
-                val read = r.read(buf)
-                val actual = if (read < 0) 0 else read
-                val b64 = Base64.encodeToString(buf.copyOf(actual), Base64.NO_WRAP)
-                env.callback(cbName, env.jsStr(b64), actual.toString(), total.toString())
+                var read = 0
+                while (read < len) {
+                    val n = r.read(buf, read, len - read)
+                    if (n <= 0) break
+                    read += n
+                }
+                val b64 = Base64.encodeToString(buf.copyOf(read), Base64.NO_WRAP)
+                env.callback(cbName, env.jsStr(b64), read.toString(), total.toString())
             }
         } catch (e: Exception) {
             env.callback(cbName, env.jsStr(""), "0", "-1")
         }
     }
 
-    private fun ensureSlash(path: String): String = if (path.endsWith("/")) path else "$path/"
+    private fun ensureSlash(path: String): String =
+        if (path.endsWith("/")) path else "$path/"
 }

@@ -2,7 +2,7 @@
  * @file BridgeEnv.kt
  * @description webapp.* 兼容层的运行环境：持有 Activity 与 WebView，提供主线程 JS 回调与字符串转义工具。
  *              @JavascriptInterface 方法运行在 JavaBridge 线程，所有 evaluateJavascript 必须切回主线程。
- * @version 1.0.0
+ * @version 1.1.0
  */
 package com.baiyunstudio.notex.bridge
 
@@ -15,6 +15,10 @@ class BridgeEnv(val activity: Activity, val webView: WebView) {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    /** 页面销毁后置位，所有后续回调与 eval 直接丢弃，避免 WebView 已销毁时崩溃 */
+    @Volatile
+    private var destroyed = false
+
     /** 前端注册的返回键拦截表达式（webapp.revert），空串表示未注册 */
     @Volatile
     var backJsExpr: String = ""
@@ -23,9 +27,20 @@ class BridgeEnv(val activity: Activity, val webView: WebView) {
     @Volatile
     var permCallbackName: String = ""
 
-    /** 在 WebView 主线程执行任意 JS */
+    fun markDestroyed() {
+        destroyed = true
+    }
+
+    /** 在 WebView 主线程执行任意 JS；页面已销毁时静默丢弃 */
     fun eval(js: String) {
-        mainHandler.post { webView.evaluateJavascript(js, null) }
+        if (destroyed) return
+        mainHandler.post {
+            if (destroyed) return@post
+            try {
+                webView.evaluateJavascript(js, null)
+            } catch (_: Exception) {
+            }
+        }
     }
 
     /**
@@ -33,8 +48,10 @@ class BridgeEnv(val activity: Activity, val webView: WebView) {
      * 用 try/catch 包裹，前端回调抛错不影响原生。
      */
     fun callback(cbName: String, vararg args: String) {
+        if (cbName.isEmpty()) return
         val joined = args.joinToString(",")
-        eval("try{var f=window['$cbName'];if(typeof f==='function'){f($joined);}}catch(e){console.error('[bridge]',e);}")
+        val safeName = cbName.replace("'", "")
+        eval("try{var f=window['$safeName'];if(typeof f==='function'){f($joined);}}catch(e){}")
     }
 
     /** 把普通字符串转成安全的 JS 字符串字面量（含引号） */
@@ -51,6 +68,7 @@ class BridgeEnv(val activity: Activity, val webView: WebView) {
                 '\t' -> sb.append("\\t")
                 '\u2028' -> sb.append("\\u2028")
                 '\u2029' -> sb.append("\\u2029")
+                '<' -> sb.append("\\u003c")   // 防止回调串里出现 </script 形态
                 else -> sb.append(c)
             }
         }

@@ -59,17 +59,18 @@ class EdgeBridge(private val env: BridgeEnv) {
 
     /** 等价 _yjAnimate：状态栏/导航栏颜色 240ms 过渡，避免边到边切换时色块跳变 */
     private fun animateBars(from: Int, to: Int) {
+        anim?.cancel()
         if (from == to) {
             env.activity.window.statusBarColor = to
             env.activity.window.navigationBarColor = to
             return
         }
         val argb = android.animation.ArgbEvaluator()
-        val anim = android.animation.ValueAnimator.ofFloat(0f, 1f)
-        anim.duration = 240
-        anim.interpolator = android.view.animation.DecelerateInterpolator()
-        anim.addUpdateListener { a ->
-            val f = a.animatedValue as Float
+        val a = android.animation.ValueAnimator.ofFloat(0f, 1f)
+        a.duration = 240
+        a.interpolator = android.view.animation.DecelerateInterpolator()
+        a.addUpdateListener { v ->
+            val f = v.animatedValue as Float
             val c = argb.evaluate(f, from, to) as Int
             try {
                 env.activity.window.statusBarColor = c
@@ -77,7 +78,8 @@ class EdgeBridge(private val env: BridgeEnv) {
             } catch (_: Exception) {
             }
         }
-        anim.start()
+        anim = a
+        a.start()
     }
 
     /** 等价 _yjPushInsets：把状态栏/导航栏像素高度回调给前端 */
@@ -110,4 +112,17 @@ class EdgeBridge(private val env: BridgeEnv) {
 
     /** 全屏（webapp.json 脚本 webapp.renew(false) 平台的占位，空实现避免 TypeError） */
     fun noop(@Suppress("UNUSED_PARAMETER") arg: Boolean) = Unit
+
+    /**
+     * 页面销毁前的收尾：取消进行中的色值动画，避免 ValueAnimator 持有已销毁 Window。
+     */
+    fun release() {
+        try {
+            anim?.cancel()
+            anim = null
+        } catch (_: Exception) {
+        }
+    }
+
+    private var anim: android.animation.ValueAnimator? = null
 }

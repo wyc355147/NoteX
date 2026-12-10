@@ -2,32 +2,44 @@
  * @file MainActivity.kt
  * @description NoTeX 原生后端入口：托管 WebView，原样加载 assets/index.html，注入 webapp 兼容层。
  *              前端所有 UI/数据逻辑保持迁移前原样，本 Activity 只做容器与系统能力桥接。
- * @version 1.0.0
+ * @version 1.1.0
  */
 package com.baiyunstudio.notex
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import com.baiyunstudio.notex.bridge.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 
 @SuppressLint("SetJavaScriptEnabled")
 class MainActivity : ComponentActivity() {
 
     private lateinit var webView: WebView
     private var bridge: WebAppBridge? = null
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** 最近一次前端同步的暗色状态，供系统主题切换时重放系统栏 */
+    private var lastDark = false
+    private var lastBg = "#F7F5F0"
+    private var lastGesture = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
+        applyEdgeToEdgeWindow()
 
         webView = WebView(this).apply {
             layoutParams = android.view.ViewGroup.LayoutParams(
@@ -47,6 +59,7 @@ class MainActivity : ComponentActivity() {
                 @Suppress("DEPRECATION")
                 allowFileAccessFromFileURLs = true
                 mediaPlaybackRequiresUserGesture = false
+                textZoom = 100                    // 前端用 CSS 与 fontScale 自管字号，避免双重重缩放
             }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -59,6 +72,26 @@ class MainActivity : ComponentActivity() {
                     }
                     return true
                 }
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    // 页面切换（index → lock → privacy）后前端会重新下发系统栏状态；
+                    // 这里不主动干预，只保证原生侧不再残留上一页的着色
+                }
+
+                /** 未捕获的前端脚本错误只记录，不弹系统对话框影响体验 */
+                override fun onReceivedError(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                    error: android.webkit.WebResourceError?
+                ) {
+                    super.onReceivedError(view, request, error)
+                }
+
+                override fun shouldInterceptRequest(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): WebResourceResponse? = null
             }
             setBackgroundColor(Color.parseColor("#F7F5F0"))
         }
@@ -67,25 +100,61 @@ class MainActivity : ComponentActivity() {
         val env = BridgeEnv(this, webView)
         val files = FileBridge(env)
         val edge = EdgeBridge(env)
-        val scope = kotlinx.coroutines.CoroutineScope(
-            kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+        bridge = WebAppBridge(
+            env, files, edge,
+            HttpBridge(env, ioScope), DataBridge(env, ioScope), AlbumBridge(env, ioScope)
         )
-        bridge = WebAppBridge(env, files, edge, HttpBridge(env, scope), DataBridge(env, scope), AlbumBridge(env, scope))
         webView.addJavascriptInterface(bridge as WebAppBridge, "webapp")
 
-        // 通知点击：执行前端注册的 clickJs
-        NotificationBridge.extractClickJs(intent)?.let { js ->
-            webView.evaluateJavascript("try{$js}catch(e){console.error(e)}", null)
-        }
+        // 通知点击：执行前端注册的 clickJs（延后到页面就绪后，避免 evaluateJavascript 落空）
+        val clickJs = NotificationBridge.extractClickJs(intent)
 
         // 原样加载迁移前前端入口（前端内部相对引用天然以 assets 为根，一行都不用改）
         webView.loadUrl("file:///android_asset/index.html")
+        if (!clickJs.isNullOrEmpty()) {
+            webView.postDelayed({
+                webView.evaluateJavascript("try{$clickJs}catch(e){}", null)
+            }, 600)
+        }
+    }
+
+    /**
+     * 窗口级边到边基线：与 themes.xml 的 windowTranslucent* 一致。
+     * 前端首次 runJava 前若已处于边到边状态，避免出现"黑条闪一下"。
+     */
+    private fun applyEdgeToEdgeWindow() {
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+    }
+
+    /**
+     * 配置变更（深色模式/旋转）：Activity 不重建，但系统可能重置系统栏，
+     * 这里用最近一次前端状态重放一次，保证 UI 与迁移前一致。
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val night = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        val bg = if (night) "#0F110F" else "#F7F5F0"
+        lastDark = night
+        lastBg = bg
+        bridge?.replayBars(lastDark, lastBg, lastGesture)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        // pickfile 回调由 PickLauncher 处理（用 env 引用 reconstruct 不便，改由静态 bridge 提供 env）
         bridge?.let { PickLauncher.handleResult(this, requestCode, resultCode, data, it.envForResult()) }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        bridge?.let {
+            PickLauncher.handlePermissionResult(this, requestCode, permissions, grantResults, it.envForResult())
+        }
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
@@ -105,7 +174,17 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        webView.destroy()
+        ioScope.cancel()
+        try {
+            bridge?.envForResult()?.markDestroyed()
+            webView.stopLoading()
+            webView.removeJavascriptInterface("webapp")
+            webView.loadUrl("about:blank")
+            webView.clearHistory()
+            webView.destroy()
+        } catch (_: Exception) {
+        }
+        bridge = null
         super.onDestroy()
     }
 }

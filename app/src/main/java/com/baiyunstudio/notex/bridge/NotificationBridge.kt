@@ -2,7 +2,7 @@
  * @file NotificationBridge.kt
  * @description 系统通知兼容实现，等价替代 webapp.notify(id,title,text,clickJs)/remove(id)。
  *              clickJs 存于 PendingIntent，点击时经 MainActivity 执行（规划 2.11 通知汇总）。
- * @version 1.0.0
+ * @version 1.1.0
  */
 package com.baiyunstudio.notex.bridge
 
@@ -23,7 +23,8 @@ object NotificationBridge {
 
     private fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ch = NotificationChannel(CHANNEL_ID, "NoTeX 通知", NotificationManager.IMPORTANCE_DEFAULT)
+            val ch = NotificationChannel(CHANNEL_ID, "应用通知", NotificationManager.IMPORTANCE_DEFAULT)
+            ch.description = "备份文件位置、系统消息等提示"
             manager(ctx).createNotificationChannel(ch)
         }
     }
@@ -48,9 +49,10 @@ object NotificationBridge {
                 android.app.Notification.Builder(ctx)
             }
             val n = builder
-                .setSmallIcon(android.R.drawable.stat_notify_chat)
+                .setSmallIcon(ctx.applicationInfo.icon)
                 .setContentTitle(title)
                 .setContentText(text)
+                .setStyle(android.app.Notification.BigTextStyle().bigText(text))
                 .setAutoCancel(true)
                 .setContentIntent(pi)
                 .build()
@@ -62,7 +64,10 @@ object NotificationBridge {
     }
 
     fun remove(ctx: Context, id: Int) {
-        try { manager(ctx).cancel(id) } catch (_: Exception) {}
+        try {
+            manager(ctx).cancel(id)
+        } catch (_: Exception) {
+        }
     }
 
     /** MainActivity 从 Intent 取出待执行的 JS 表达式 */
