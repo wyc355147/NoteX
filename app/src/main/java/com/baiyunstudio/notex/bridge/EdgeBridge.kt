@@ -48,10 +48,6 @@ class EdgeBridge(private val env: BridgeEnv) {
                 // 内容是否延伸到系统栏下方：enable 时延伸，否则恢复系统默认
                 WindowCompat.setDecorFitsSystemWindows(w, !enable)
 
-                val ctrl = WindowCompat.getInsetsController(w, w.decorView)
-                ctrl.isAppearanceLightStatusBars = !dark
-                ctrl.isAppearanceLightNavigationBars = !dark
-
                 if (enable) {
                     // 系统栏透明，内容从屏幕边缘开始绘制
                     w.statusBarColor = Color.TRANSPARENT
@@ -74,13 +70,25 @@ class EdgeBridge(private val env: BridgeEnv) {
                                 or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                                 or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
                 } else {
-                    // 取消边到边：系统栏用页面背景色，内容回到系统栏之间
-                    animateBars(w.statusBarColor, color)
+                    // 取消边到边：清除 apply(true) 时写入的旧式全屏 flags。
+                    // 不清除时系统栏仍透明、内容继续延伸，而前端此刻把 --sat/--sab
+                    // 归零，顶部会被状态栏盖住、底部露出黑条（输入态聚焦即触发）。
+                    @Suppress("DEPRECATION")
+                    w.decorView.systemUiVisibility = 0
+                    val fromBar = w.statusBarColor
+                    w.statusBarColor = color
+                    w.navigationBarColor = color
+                    animateBars(fromBar, color)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         w.isStatusBarContrastEnforced = true
                         w.isNavigationBarContrastEnforced = true
                     }
                 }
+
+                // 图标明暗放在 systemUiVisibility 之后设置，避免被清除
+                val ctrl = WindowCompat.getInsetsController(w, w.decorView)
+                ctrl.isAppearanceLightStatusBars = !dark
+                ctrl.isAppearanceLightNavigationBars = !dark
 
                 env.webView.overScrollMode = View.OVER_SCROLL_NEVER
                 env.webView.setBackgroundColor(if (enable) color else Color.TRANSPARENT)
