@@ -8,8 +8,6 @@
 [![许可](https://img.shields.io/badge/许可-GPL--3.0-orange)](LICENSE)
 [![构建](https://github.com/wyc355147/NoteX/actions/workflows/build.yml/badge.svg)](https://github.com/wyc355147/NoteX/actions/workflows/build.yml)
 
-简体中文 | [English](app/src/main/assets/README.en.md)
-
 ---
 
 > 本文件只描述**长期稳定**的信息：这是什么、从哪获取、如何构建、如何参与、许可与版权。
@@ -33,7 +31,7 @@ Note 𝗫 是一款面向个人的笔记应用，面向 Android 平台。
 
 **为什么这样设计**：前端保留了自 1.0 版本以来的全部界面与交互实现，原生层只负责提供系统能力（文件 IO、通知、相册、边到边、更新检查等）。这样既保证了 UI 的一致性，也让系统能力的实现彻底脱离 Web App 平台私有函数的限制，不再受其 SDK 版本与私有 API 稳定性约束。
 
-详细设计见 [`docs/架构方案.md`](docs/架构方案.md)。
+详细设计见 [`docs/架构方案.md`](docs/架构方案.md)，原生层与前端之间的方法契约见 [`docs/webapp接口契约.md`](docs/webapp接口契约.md)，代码与提交规范见 [`docs/开发规范.md`](docs/开发规范.md)。
 
 ## 获取与更新
 
