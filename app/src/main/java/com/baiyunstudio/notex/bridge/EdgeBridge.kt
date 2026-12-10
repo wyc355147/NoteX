@@ -130,8 +130,8 @@ class EdgeBridge(private val env: BridgeEnv) {
         try {
             val decor = env.activity.window.decorView
             val insets = ViewCompat.getRootWindowInsets(decor)
-            var top: Int
-            var bottom: Int
+            var top = 0
+            var bottom = 0
             if (insets != null) {
                 top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
                 bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
@@ -139,11 +139,13 @@ class EdgeBridge(private val env: BridgeEnv) {
                 if (bottom == 0) {
                     bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
                 }
-            } else {
-                // 兜底：从资源读，兼容极旧系统
-                top = dimen("status_bar_height")
-                bottom = dimen("navigation_bar_height")
             }
+            // 兜底：部分 ROM 在 setDecorFitsSystemWindows(false) 后把 statusBars() 报成 0，
+            // 但状态栏仍然可见，前端 --sat 就会是 0px 导致顶部内容被盖住。
+            // 资源值在绝大多数设备上准确，取不到 insets 时用它保证至少不遮挡。
+            if (top <= 0) top = dimen("status_bar_height")
+            if (bottom <= 0) bottom = dimen("navigation_bar_height")
+            android.util.Log.i("NotexInsets", "push top=$top bottom=$bottom enable=$enable")
             env.eval("window.__yunjiInsets&&window.__yunjiInsets($top,$bottom,${enable});")
         } catch (_: Exception) {
         }
