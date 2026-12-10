@@ -62,35 +62,28 @@ return document.documentElement.dataset.theme==='dark'?'dark':'light';
 /* 着色:只碰根元素与 theme-color 元信息,不依赖任何样式表是否已加载。
    animate=false(首帧、静默修正):挂 theme-booting 冻结过渡,让主题修正
      表现为同一帧内的直接跳变,避免"先浅后深"的可见闪烁;
-   animate=true(用户主动切换、系统主题切换):挂 theme-anim 临时启用
-     颜色过渡,让换色是渐变而不是闪现。 */
+   animate=true(用户主动切换、系统主题切换):不冻结,由 base.css 里
+     <html> 常驻的变量过渡自动完成渐变。 */
 function paint(eff,animate){
 var d=document.documentElement;
 var changed=d.dataset.theme!==eff;
-/* 仅"确实换色"时才动过渡标记:
-   同值重复绘制(如每次回前台的校验)不应打扰遮罩层、面板等
-   自身正在进行的动画(应用锁遮罩的淡入、Morph 展开等) */
-if(changed)d.classList.add(animate?'theme-anim':'theme-booting');
-/* 过渡模式下先强制一次样式计算,确保 theme-anim 的 transition 规则
-   在换色之前已经生效;否则同一帧内"加类 + 改色"可能被合并,过渡不触发 */
-if(changed&&animate)void d.offsetHeight;
+/* 变量过渡常驻在 <html> 上(见 base.css 的 @property 与 html transition):
+   换色本身就会平滑。只有"首帧/静默修正"才挂 theme-booting 冻结过渡,
+   避免把修正过程演变成可见的渐变、以及"先浅后深"的闪烁。 */
+if(changed&&!animate)d.classList.add('theme-booting');
+if(animate){
+/* 兜底:若上一轮 theme-booting 尚未按预期移除(页面早期 rAF 被推迟等),
+   用户切换时先清掉并强制一次样式计算,确保常驻的变量过渡已恢复生效,
+   否则残留的 transition:none!important 会把本次切换也变成闪现 */
+d.classList.remove('theme-booting');
+void d.offsetHeight;
+}
 d.dataset.theme=eff;
 try{d.style.colorScheme=eff;}catch(e){}
 var mt=document.getElementById('metaTheme');
 if(mt)mt.setAttribute('content',BG[eff]||BG.light);
-if(!changed)return;
-var knee=function(){
-try{
-d.classList.remove('theme-booting');
-d.classList.remove('theme-anim');
-}catch(e){}
-};
-if(animate){
-/* 与 base.css 的 theme-anim 过渡时长保持一致;结束后移除标记,
-   避免长驻的全局 transition 拖累拖拽、滚动等高频交互 */
-setTimeout(knee,320);
-return;
-}
+if(!changed||animate)return;
+var knee=function(){try{d.classList.remove('theme-booting');}catch(e){}};
 if(typeof requestAnimationFrame==='function'){
 requestAnimationFrame(function(){
 requestAnimationFrame(knee);

@@ -29,6 +29,26 @@ font-weight:700;
 font-display:swap;
 }
 /* @endregion */
+/* @region 主题色过渡:注册为可插值属性 */
+/* 把主题色注册成 <color> 类型、可继承的自定义属性后,在 <html> 上常驻
+   transition,切换 data-theme 时变量本身在 0.3s 内插值,所有 var(--xxx)
+   的使用者自动继承中间值,整页平滑换色。
+   为什么不用 "html * {transition:background-color}":自定义属性变化引起的
+   属性重算在部分 WebView 上不会启动 transition(变量替换发生在计算值之后),
+   实测切换仍是瞬间跳变;注册属性过渡是 Chromium 的可靠路径。
+   首帧与静默修正仍由 html.theme-booting 冻结,避免"先浅后深"的闪烁。 */
+@property --bg { syntax:'<color>'; inherits:true; initial-value:#F7F5F0; }
+@property --bg2 { syntax:'<color>'; inherits:true; initial-value:#EFECE4; }
+@property --surface { syntax:'<color>'; inherits:true; initial-value:#FCFBF7; }
+@property --ink { syntax:'<color>'; inherits:true; initial-value:#1C1E19; }
+@property --ink2 { syntax:'<color>'; inherits:true; initial-value:#6F7367; }
+@property --line { syntax:'<color>'; inherits:true; initial-value:#E1DDD2; }
+@property --line2 { syntax:'<color>'; inherits:true; initial-value:#C8C4B6; }
+@property --accent { syntax:'<color>'; inherits:true; initial-value:#FF4A17; }
+@property --accent-deep { syntax:'<color>'; inherits:true; initial-value:#E33B0C; }
+@property --good { syntax:'<color>'; inherits:true; initial-value:#1E9E5A; }
+@property --warn { syntax:'<color>'; inherits:true; initial-value:#E0A100; }
+/* @endregion */
 /* @region 设计令牌 */
 :root{
 --bg:#F7F5F0; --bg2:#EFECE4; --surface:#FCFBF7;
@@ -65,12 +85,15 @@ color-scheme:dark;
    否则 body 上 .35s 的背景/前景过渡会把"主题修正"演变成可见的渐变过程,
    用户感知就是"主题要等一会儿才生效" */
 html.theme-booting,html.theme-booting *{transition:none!important}
-/* 用户主动切换主题、系统深浅色变化时,themeBoot.paint(eff,true) 会临时给
-   <html> 挂 theme-anim:此时全局启用颜色过渡,把"闪现换色"变成平滑渐变。
-   脚本在 320ms 后移除该类,避免长驻的全局 transition 拖累拖拽、滚动等高频交互。
-   规则必须写在 theme-booting 之后:两者特异性相同,后定义者覆盖前者。 */
-html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{
-transition:background-color .3s ease,color .3s ease,border-color .3s ease,fill .3s ease,stroke .3s ease !important}
+/* 主题色变量在 <html> 上常驻 0.3s 过渡:
+   用户主动切换与系统深浅色变化都会平滑换色,不需要额外加类;
+   首帧/静默修正由上面的 theme-booting 规则冻结(带 !important,优先级更高)。
+   过渡只作用于主题色变量,未使用变量的固定色不会被拖入过渡,开销可忽略。 */
+html{
+transition:--bg .3s ease,--bg2 .3s ease,--surface .3s ease,
+--ink .3s ease,--ink2 .3s ease,--line .3s ease,--line2 .3s ease,
+--accent .3s ease,--accent-deep .3s ease,--good .3s ease,--warn .3s ease;
+}
 /* 根元素显式着色:深色模式下页面画布先于 body 样式就位,
    避免首帧露出默认白色底 */
 html{background-color:var(--bg)}
