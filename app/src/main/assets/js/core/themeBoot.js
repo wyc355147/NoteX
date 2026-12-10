@@ -11,7 +11,8 @@
    2) 首帧着色:脚本以普通 <script> 置于 <head> 中,在所有 CSS 之前同步执行,
       浏览器尚未产生任何一帧,因此不存在"先浅后深"的闪烁;
    3) 即时修正:改主题、系统切换、从后台返回(pageshow/visibilitychange)
-      都会走同一套修正路径,且修正期间禁用 CSS 过渡,不做渐变动画;
+      都会走同一套修正路径;首帧着色与静默修正禁用过渡避免闪烁,
+      用户主动切换与系统主题变化则做平滑过渡(见 paint 的 animate 参数);
    4) 零依赖:只用 localStorage 与 matchMedia,不依赖 storage.js 的加密通道,
       也不依赖任何业务模块的加载顺序。 */
 (function(){
@@ -21,7 +22,21 @@ var BG={dark:'#0F110F',light:'#F7F5F0'};
 var mq=null;
 try{mq=window.matchMedia('(prefers-color-scheme: dark)');}catch(e){mq=null;}
 var listeners=[];
-function sysTheme(){return mq&&mq.matches?'dark':'light';}
+/* 系统是否深色:原生优先。
+   Android WebView 的 prefers-color-scheme 在部分 ROM、以及 Activity 声明了
+   configChanges="uiMode"(系统切换深色时 Activity 不重建)的路径下,
+   不会随系统深色实时更新,导致"自动"偏好看起来永远停在浅色。
+   原生 resources.configuration.uiMode 恒为系统当前值,且 addJavascriptInterface
+   在 loadUrl 之前注入,首帧脚本即可取到,因此作为首选来源;
+   matchMedia 保留为浏览器调试环境的兜底。 */
+function sysTheme(){
+try{
+if(typeof webapp==='object'&&webapp!==null&&typeof webapp.night==='function'){
+return webapp.night()?'light':'dark';
+}
+}catch(e){}
+return mq&&mq.matches?'dark':'light';
+}
 function normPref(v){return v==='dark'||v==='light'||v==='auto'?v:null;}
 function normEff(v){return v==='dark'||v==='light'?v:null;}
 function readRaw(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -44,22 +59,38 @@ return p==='auto'?sysTheme():p;
 function applied(){
 return document.documentElement.dataset.theme==='dark'?'dark':'light';
 }
-/* 首帧着色:只碰根元素与 theme-color 元信息,不依赖任何样式表是否已加载;
-   theme-booting 抑制过渡,双 rAF 后移除,
-   使"主题修正"表现为同一帧内的直接跳变而非可见的渐变过程 */
-function paint(eff){
+/* 着色:只碰根元素与 theme-color 元信息,不依赖任何样式表是否已加载。
+   animate=false(首帧、静默修正):挂 theme-booting 冻结过渡,让主题修正
+     表现为同一帧内的直接跳变,避免"先浅后深"的可见闪烁;
+   animate=true(用户主动切换、系统主题切换):挂 theme-anim 临时启用
+     颜色过渡,让换色是渐变而不是闪现。 */
+function paint(eff,animate){
 var d=document.documentElement;
 var changed=d.dataset.theme!==eff;
-/* 仅"确实换色"时才冻结过渡:
+/* 仅"确实换色"时才动过渡标记:
    同值重复绘制(如每次回前台的校验)不应打扰遮罩层、面板等
    自身正在进行的动画(应用锁遮罩的淡入、Morph 展开等) */
-if(changed)d.classList.add('theme-booting');
+if(changed)d.classList.add(animate?'theme-anim':'theme-booting');
+/* 过渡模式下先强制一次样式计算,确保 theme-anim 的 transition 规则
+   在换色之前已经生效;否则同一帧内"加类 + 改色"可能被合并,过渡不触发 */
+if(changed&&animate)void d.offsetHeight;
 d.dataset.theme=eff;
 try{d.style.colorScheme=eff;}catch(e){}
 var mt=document.getElementById('metaTheme');
 if(mt)mt.setAttribute('content',BG[eff]||BG.light);
 if(!changed)return;
-var knee=function(){try{d.classList.remove('theme-booting');}catch(e){}};
+var knee=function(){
+try{
+d.classList.remove('theme-booting');
+d.classList.remove('theme-anim');
+}catch(e){}
+};
+if(animate){
+/* 与 base.css 的 theme-anim 过渡时长保持一致;结束后移除标记,
+   避免长驻的全局 transition 拖累拖拽、滚动等高频交互 */
+setTimeout(knee,320);
+return;
+}
 if(typeof requestAnimationFrame==='function'){
 requestAnimationFrame(function(){
 requestAnimationFrame(knee);
@@ -77,11 +108,12 @@ try{listeners[i](eff);}catch(e){}
 }
 }
 /* 权威提交:业务侧(settings.js 的 applyTheme)算出结果后回写,
-   同时落盘偏好与生效值,供独立入口(lock.html / privacy.html)首帧直读 */
-function commit(eff,pref){
+   同时落盘偏好与生效值,供独立入口(lock.html / privacy.html)首帧直读。
+   animate=true 表示由用户主动切换触发,换色走平滑过渡;初始化等静默回写不传 */
+function commit(eff,pref,animate){
 var e=normEff(eff)||sysTheme();
 var p=normPref(pref)||'auto';
-paint(e);
+paint(e,!!animate);
 writeRaw(KEY_EFF,e);
 writeRaw(KEY_PREF,p);
 return e;
@@ -102,14 +134,15 @@ if(!hasPref&&!hasEff)writeRaw(KEY_PREF,'auto');
 return eff;
 }
 /* 主动校验:仅在生效值确实变化时重绘并广播,
-   用于系统主题切换、页面从后台恢复等"外部状态可能已变"的场景 */
+   用于系统主题切换、页面从后台恢复等"外部状态可能已变"的场景;
+   外部变化同样按平滑过渡处理,与用户手动切换观感一致 */
 function recheck(){
 var eff=resolve();
 if(eff===applied()){
 writeRaw(KEY_EFF,eff);
 return eff;
 }
-paint(eff);
+paint(eff,true);
 writeRaw(KEY_EFF,eff);
 notify(eff);
 return eff;
@@ -144,6 +177,7 @@ window.addEventListener('pageshow',onPageShow);
 document.addEventListener('visibilitychange',onVisible);
 window.ThemeBoot={
 prefer:prefer,
+sys:sysTheme,
 resolve:resolve,
 current:applied,
 commit:commit,

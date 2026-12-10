@@ -117,7 +117,7 @@ setOverlay.addEventListener('click',e=>{if(e.target===setOverlay)closeSettings()
    另外补上 toast,让主题与字号、面板位置三个分段的反馈一致 */
 const _themeSeg=$('#themeSeg');
 if(_themeSeg&&typeof _themeSeg.setByValue!=='function'){
-makeSeg(_themeSeg,v=>{settings.theme=v;saveSettings();applyTheme();toast('主题已切换');});
+makeSeg(_themeSeg,v=>{settings.theme=v;saveSettings();applyTheme(true);toast('主题已切换');});
 }
 makeSeg($('#sideSeg'),v=>{settings.side=v;saveSettings();applySide();toast('功能面板已切换到'+(v==='left'?'左侧':'右侧'));});
 makeSeg($('#fontSeg'),v=>{settings.font=v;saveSettings();applyFont();toast('字号已调整');});
@@ -547,11 +547,19 @@ const mq=matchMedia('(prefers-color-scheme: dark)');
       lock.html / privacy.html 首帧即可取到,无需解密 settings;
    3) 系统主题监听、从后台返回的重新校验由模块统一持有(单点订阅),
       不再各处维护一份 matchMedia 监听,避免重复与遗漏。 */
-function applyTheme(){
-const eff=settings.theme==='auto'?(mq.matches?'dark':'light'):settings.theme;
+function applyTheme(animate){
+/* 生效值统一交给 ThemeBoot 解析:它内部优先取原生 uiMode,
+   matchMedia 只作兜底——否则 auto 在 WebView 里永远停在浅色。
+   显式选择(dark/light)时不依赖系统,直接采用设置值。 */
+const eff=settings.theme!=='auto'?settings.theme
+:(typeof ThemeBoot!=='undefined'&&ThemeBoot&&typeof ThemeBoot.sys==='function'
+?ThemeBoot.sys()
+:(mq.matches?'dark':'light'));
 const bgColor=eff==='dark'?'#0F110F':'#F7F5F0';
 if(typeof ThemeBoot!=='undefined'&&ThemeBoot&&typeof ThemeBoot.commit==='function'){
-ThemeBoot.commit(eff,settings.theme);
+/* animate=true 仅用于用户主动切换:换色走平滑过渡,而不是瞬间闪现。
+   系统主题变化走 onChange 回调,此处传 false——recheck 已经带过渡重绘过。 */
+ThemeBoot.commit(eff,settings.theme,animate===true);
 }else{
 /* 引导模块缺失时的最小兜底:保持与旧版一致的外观行为 */
 document.documentElement.dataset.theme=eff;

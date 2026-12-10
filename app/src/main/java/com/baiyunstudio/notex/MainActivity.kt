@@ -39,8 +39,20 @@ class MainActivity : ComponentActivity() {
     private var lastBg = "#F7F5F0"
     private var lastGesture = true
 
+    /** 最近一次系统深色状态：Activity 声明了 configChanges="uiMode" 不会重建，
+     *  需要自己比较前后值，系统深浅色切换时主动通知前端重新校验主题 */
+    private var lastSystemNight = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lastSystemNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        // debug 包开启 WebView 远程调试，便于真机用 chrome://inspect 核对
+        // prefers-color-scheme / webapp.night() / ThemeBoot 的实际状态。
+        // 用 FLAG_DEBUGGABLE 判断而非 BuildConfig：AGP 8 默认不生成 BuildConfig。
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            WebView.setWebContentsDebuggingEnabled(true)
+        }
         applyEdgeToEdgeWindow()
 
         webView = WebView(this).apply {
@@ -145,18 +157,26 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * 配置变更（深色模式/旋转）：Activity 不重建，但系统可能重置系统栏，
-     * 这里用最近一次前端状态重放一次，保证 UI 与迁移前一致。
+     * 配置变更（深色模式/旋转）：Activity 不重建。
+     * 系统深浅色切换时，WebView 的 prefers-color-scheme 不保证实时更新，
+     * 因此主动调用前端的 ThemeBoot.recheck()，让 auto 偏好立即跟随到新值；
+     * 显式选择 dark/light 的用户由 recheck 内部判定为"不必变化"，不会被打扰。
      */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         val night = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES
-        val bg = if (night) "#0F110F" else "#F7F5F0"
-        lastDark = night
-        lastBg = bg
+        if (night != lastSystemNight) {
+            lastSystemNight = night
+            webView.evaluateJavascript(
+                "(function(){try{window.ThemeBoot&&ThemeBoot.recheck&&ThemeBoot.recheck();}catch(e){}})()",
+                null
+            )
+        }
+        /* 系统栏的取色交给前端：auto 偏好下 recheck 之后前端会调用
+           native.barsTransparent 回写 lastDark/lastBg；显式选择时不应跟随系统，
+           所以这里只用前端最近一次上报的状态重放，不按系统值改写。 */
         bridge?.replayBars(lastDark, lastBg, lastGesture)
-        // 系统栏重放：EdgeBridge 内部保存了完整的边到边状态，直接回放即可
         edgeBridge?.replay()
     }
 

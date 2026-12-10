@@ -65,6 +65,12 @@ color-scheme:dark;
    否则 body 上 .35s 的背景/前景过渡会把"主题修正"演变成可见的渐变过程,
    用户感知就是"主题要等一会儿才生效" */
 html.theme-booting,html.theme-booting *{transition:none!important}
+/* 用户主动切换主题、系统深浅色变化时,themeBoot.paint(eff,true) 会临时给
+   <html> 挂 theme-anim:此时全局启用颜色过渡,把"闪现换色"变成平滑渐变。
+   脚本在 320ms 后移除该类,避免长驻的全局 transition 拖累拖拽、滚动等高频交互。
+   规则必须写在 theme-booting 之后:两者特异性相同,后定义者覆盖前者。 */
+html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{
+transition:background-color .3s ease,color .3s ease,border-color .3s ease,fill .3s ease,stroke .3s ease !important}
 /* 根元素显式着色:深色模式下页面画布先于 body 样式就位,
    避免首帧露出默认白色底 */
 html{background-color:var(--bg)}

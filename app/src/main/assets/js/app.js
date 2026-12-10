@@ -44,7 +44,7 @@ if(typeof bindMail==='function')bindMail();
 if(typeof bindLicenses==='function')bindLicenses();
 const ts=$('#themeSeg');
 if(ts){
-if(typeof ts.setByValue !== 'function') makeSeg(ts, v=>{settings.theme=v;saveSettings();applyTheme();});
+if(typeof ts.setByValue !== 'function') makeSeg(ts, v=>{settings.theme=v;saveSettings();applyTheme(true);});
 ts.setByValue(settings.theme);
 }
 const fs=$('#fontSeg');
