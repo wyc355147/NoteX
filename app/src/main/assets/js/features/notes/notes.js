@@ -74,6 +74,14 @@ async function delForever(id){
 const n=find(id);if(!n)return;
 const ok=await confirmDlg({title:'彻底删除',msg:`「${n.title||'未命名笔记'}」将被永久删除,无法恢复。`,ok:'永久删除',danger:true});
 if(!ok)return;
+/* 链系统一致性:笔记正文里的内嵌图片以 asset:<id> 引用资源库,
+   owner 记为 note:<id>。彻底删除笔记时必须一并回收这些资源,
+   否则图片会永久滞留在 IndexedDB,只增不减(用户看不到,但占用持续上涨) */
+try{
+if(typeof assetRemoveByOwner==='function'){
+await assetRemoveByOwner('note:'+id);
+}
+}catch(e){}
 notes=notes.filter(x=>x.id!==id);persist();
 _flipUpdate(function(){renderAll();});
 toast('已彻底删除');
@@ -195,7 +203,7 @@ if(e&&e.name==='AbortError')return true;
 }
 }
 /* 方案三:当前设备不支持文件分享,降级为文本分享以保证功能可用 */
-toast('当前设备不支持文件分享,已改为分享文本');
+toast('当前设备不支持文件分享，已改为分享文本');
 return false;
 }
 /* 分享笔记:
@@ -231,7 +239,7 @@ try{await navigator.clipboard.writeText(packedText);toast('已复制含图片的
 catch(e){toast('分享失败');}
 return;
 }
-}catch(e){toast('图片打包失败,将分享纯文本');}
+}catch(e){toast('图片打包失败，将分享纯文本');}
 }
 const text=(n.title||'未命名笔记')+'\n'+n.body;
 if(mode==='threshold'){

@@ -333,13 +333,16 @@ function _notifyBackupPath(action){
 if(typeof webapp.notify!=='function')return;
 var hint=action==='export'
 ?'可在文件管理器中查看已导出的备份文件。'
-:'请在文件管理器中打开该路径,选择 .nox 文件。';
+:'请在文件管理器中打开该路径，选择 .nox 文件。';
 try{
+/* 路径文案跟随实际目录动态生成:
+   Android 11+ 分区存储下公共目录不可写,原生 getdira() 已返回应用专属外部目录,
+   硬编码旧路径会让用户按提示去文件管理器里找一个不存在的文件夹 */
 webapp.notify(
 _NOTIFY_ID_PATH,
 'Note 𝗫 · 备份文件位置',
-'备份文件位于:内部存储/BaiyunStudio.data/CloudNoteX/backup/。'+hint,
-"webapp.toast('备份文件位于 BaiyunStudio.data/CloudNoteX/backup/');"
+'备份文件位于:'+EXT_BACKUP_DIR+'。'+hint,
+"webapp.toast('备份文件位于 '+EXT_BACKUP_DIR);"
 );
 }catch(e){}
 }

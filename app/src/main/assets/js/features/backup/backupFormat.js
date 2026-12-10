@@ -592,7 +592,7 @@ if(typeof cipher!=='string'||!cipher)return null;
    这一层只做结构校验(前缀 + iv/ct 都在),真正的解密交给 privacyDB:
    它拿不到/拿错 DEK 时会判 corrupt 并不覆盖写入,不会把解不开当空数据。
    此前这里只认旧格式 privacyDecrypt,新版密文一律被判非法并静默跳过——
-   结果是"导出的备份恢复了,隐私笔记却没回来",属于发行级数据丢失。
+   结果是"导出的备份恢复了，隐私笔记却没回来",属于发行级数据丢失。
    旧格式继续走隐私密码派生算法校验,保证旧备份仍可恢复。 */
 if(cipher.indexOf('ZK1.')===0){
 var body=null;
@@ -789,7 +789,7 @@ return {mails:out,add:add,upd:upd};
    返回值 true 表示应用锁状态被应用,false 表示未应用或不需应用 */
 /* _applyRestoredSettings() 内部的 _appLockSyncUI() 读的是 localStorage,
    而应用锁是在它之后才写进去的(_applyBackupAppLock 调用点更靠后),
-   于是"恢复完备份,应用锁已经生效,但设置里开关还是关着",要退出设置再进才对。
+   于是"恢复完备份，应用锁已经生效，但设置里开关还是关着",要退出设置再进才对。
    恢复成功后在这里补一次同步;并把本次会话标记为已解锁——刚恢复出来的锁
    不该立刻把用户挡在门外(他可能根本不记得备份里的密码)。 */
 function _afterAppLockRestored(applied){
@@ -850,7 +850,7 @@ var mr=_mergeMails(parsed.mails);
 notes=nr.notes;
 mails=mr.mails;
 persist();persistMail();
-/* 合并模式的语义是"笔记/邮件按新旧合并,设置与外观直接采用备份值":
+/* 合并模式的语义是"笔记/邮件按新旧合并，设置与外观直接采用备份值":
    历史实现把 cfgApplied 写死为 0、从不处理 parsed.configs,
    用户选「合并」后设置与外观静默丢失,而导出侧却确实写了 cfg 记录,
    属于导入与导出不对称;此处与覆盖模式共用同一白名单写入入口 */
@@ -1042,7 +1042,7 @@ try{if(typeof _appLockSyncUI==='function')_appLockSyncUI();}catch(e){}
 /* 分段控件与排序的视觉状态必须跟着恢复出来的值走。
    启动路径(js/app.js)对 themeSeg/fontSeg/sideSeg/viewSeg 都调了 setByValue,
    但恢复路径此前只改了内存里的 settings 与 ui,控件仍停在下标 0 或旧值,
-   用户看到的是"恢复完成了,可是外观/排序一点没变" */
+   用户看到的是"恢复完成了，可是外观/排序一点没变" */
 try{
 if(typeof setSort==='function')setSort(sort);
 }catch(e){}
@@ -1162,7 +1162,7 @@ if(!zkResult){
    主系统无密码(无 applock 记录)时 allowMain 保持 true,直接恢复。 */
 if(hasMainData&&bakLock&&bakLock.enabled){
 if(typeof _appLockPromptBackupVerify!=='function'){
-toast('缺少应用锁模块,无法验证主系统密码');
+toast('缺少应用锁模块，无法验证主系统密码');
 allowMain=false;
 }else{
 allowMain=await _appLockPromptBackupVerify(
@@ -1176,7 +1176,7 @@ bakLock.hash,bakLock.salt,
    隐私无密码(无 privacycred 记录)时直接恢复,只做一次明确告知。 */
 if(privCount&&pcred&&pcred.enabled){
 if(typeof _privacyPromptBackupVerify!=='function'){
-toast('缺少隐私模块,无法验证隐私密码');
+toast('缺少隐私模块，无法验证隐私密码');
 allowPrivacy=false;
 }else{
 allowPrivacy=await _privacyPromptBackupVerify(

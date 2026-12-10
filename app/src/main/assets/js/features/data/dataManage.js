@@ -1182,14 +1182,25 @@ if(!ok)return;
 var arr=_dmNotesList();
 var backup=arr.slice();
 var kept=[];
+/* 链系统一致性(规划 2.12-6):回收站清空是"永久删除",必须同步回收内嵌图片资源,
+   否则 assetDB 里的图片会永久滞留、只增不减。
+   先收集待删笔记的 id,写盘成功后再删资源(写盘失败会回滚,此时不能删资源) */
+var purgedIds=[];
 for(var j=0;j<arr.length;j++){
-if(arr[j]&&arr[j].trashed)continue;
+if(arr[j]&&arr[j].trashed){purgedIds.push(String(arr[j].id||''));continue;}
 kept.push(arr[j]);
 }
 var removed=arr.length-kept.length;
 arr.length=0;
 for(var k=0;k<kept.length;k++)arr.push(kept[k]);
 _dmSaveNotes().then(function(){
+try{
+if(typeof assetRemoveByOwner==='function'){
+for(var q=0;q<purgedIds.length;q++){
+if(purgedIds[q])assetRemoveByOwner('note:'+purgedIds[q]);
+}
+}
+}catch(e){}
 toast('已永久删除 '+removed+' 篇笔记');
 try{
 if(typeof renderAll==='function')renderAll();

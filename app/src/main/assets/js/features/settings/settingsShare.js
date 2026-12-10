@@ -65,7 +65,7 @@ m.innerHTML=
 '<input type="text" class="sm-threshold-input" id="shareThresholdInput" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" spellcheck="false" enterkeyhint="done">'+
 '<span class="sm-threshold-unit">字</span>'+
 '</div>'+
-'<div class="sm-threshold-tip">低于阈值分享文本,达到或超过阈值分享文件</div>'+
+'<div class="sm-threshold-tip">低于阈值分享文本，达到或超过阈值分享文件</div>'+
 '<div class="sm-threshold-formats">'+
 '<button class="sm-format-btn" type="button" data-share-format-th="txt">TXT</button>'+
 '<button class="sm-format-btn" type="button" data-share-format-th="md">MD</button>'+

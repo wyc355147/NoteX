@@ -172,7 +172,7 @@ return chain.then(function(){
 if(!list.length){toast('图片读取失败');return;}
 var ov=document.getElementById('overlay');
 if(editing!==_imgOwner||!ov||!ov.classList.contains('open')){
-toast('已切换笔记,图片未插入');
+toast('已切换笔记，图片未插入');
 return;
 }
 restoreSel();

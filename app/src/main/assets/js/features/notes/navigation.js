@@ -11,6 +11,17 @@ if(!trashed.length){toast('回收站已经是空的');return;}
 confirmDlg({title:'清空回收站',msg:`将永久删除回收站中的 ${trashed.length} 篇笔记,此操作无法撤销。`,ok:'清空',danger:true}).then(ok=>{
 if(!ok)return;
 trashBackup=trashed;
+/* 链系统一致性:与 delForever 同理,清空回收站也要回收这些笔记的内嵌图片资源。
+   注意撤销只恢复笔记数据,已回收的图片资源无法还原——
+   这是有意的取舍:资源长期滞留的代价(只增不减的占用)远大于"清空后撤销丢图",
+   且撤销窗口仅 6 秒,用户极少在此时依赖图片仍在。 */
+try{
+if(typeof assetRemoveByOwner==='function'){
+trashed.forEach(function(n){
+try{assetRemoveByOwner('note:'+(n.id||''));}catch(e){}
+});
+}
+}catch(e){}
 notes=notes.filter(n=>!n.trashed);persist();renderAll();
 /* 「清空提醒」只约束启动时的自动清空(见 js/features/settings/settingsSwitches.js);
    手动清空始终保留撤销,文案带上篇数,和自动清空的提醒口径一致 */

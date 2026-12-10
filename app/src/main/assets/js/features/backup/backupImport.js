@@ -165,7 +165,7 @@ multiple:false,
 /* global:全局检录所有含 .nox 的目录,不再要求用户逐层翻找 */
 scope:'global',
 extensions:['.nox'],
-hint:'只显示包含 .nox 备份文件的文件夹。备份默认在 BaiyunStudio.data/CloudNoteX/backup/;' +
+hint:'只显示包含 .nox 备份文件的文件夹。备份默认在 '+EXT_BACKUP_DIR+';' +
   '想找具体文件可用顶部放大镜搜索，或点路径栏直接粘贴完整路径跳转。'
 }).then(function(result){
 if(!result||!result.length){toast('已取消导入');return;}
@@ -205,7 +205,7 @@ _fallbackImport();
 }
 function _fallbackImport(){
 _notifyBackupPath('import');
-toast('备份文件位于 BaiyunStudio.data/CloudNoteX/backup/');
+toast('备份文件位于 '+EXT_BACKUP_DIR);
 setTimeout(_importFromInput,300);
 }
 let _importingInput=null;

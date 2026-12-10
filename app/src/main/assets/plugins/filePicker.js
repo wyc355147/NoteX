@@ -1323,7 +1323,12 @@
      */
     function _appDataDir() {
         var given = _normalizeDir(_safeCall('getdira', [], ''));
-        if (given && /BaiyunStudio\.data|CloudNoteX/.test(given)) return given;
+        /* 原生 getdira() 就是"应用数据目录"的权威来源，直接采信即可。
+           旧实现要求返回值匹配 BaiyunStudio.data|CloudNoteX 正则才认可，
+           但 Android 11+ 分区存储下原生已改为返回应用专属外部目录
+           （/storage/emulated/0/Android/data/<包名>/files/），
+           不匹配该正则会被丢弃，转而猜测一个在 10+ 上不可写的旧公共路径。 */
+        if (given) return given;
         var guess = _normalizeDir(_storageRoot() + 'BaiyunStudio.data/CloudNoteX/');
         return _dirReadable(guess) ? guess : '';
     }

@@ -219,10 +219,10 @@ var s=_updState;
 if(!s||!s.release)return;
 if(s.release.apk&&s.release.apk.url){
 var ok=updOpenUrl(s.release.apk.url);
-toast(ok?'已交给系统下载':'无法调起下载,请稍后重试');
+toast(ok?'已交给系统下载':'无法调起下载，请稍后重试');
 return;
 }
-toast('该版本未附带安装包,已为你打开 Release 页面');
+toast('该版本未附带安装包，已为你打开 Release 页面');
 updOpenUrl(s.release.htmlUrl||UPD_PAGE);
 }
 /* @endregion */
@@ -259,10 +259,10 @@ var c=s.charAt(0);
 return c==='{'||c==='[';
 }
 function _updFailText(code,text){
-if(code===0)return '网络不可用,检查更新失败';
-if(_updOffline())return '当前无网络连接,请检查网络后重试';
-if(code===404)return _updLooksJson(text)?'暂无可用的发行版':'网络异常,无法获取发行版信息,请检查网络后重试';
-return '检查更新失败,请检查网络后重试';
+if(code===0)return '网络不可用，检查更新失败';
+if(_updOffline())return '当前无网络连接，请检查网络后重试';
+if(code===404)return _updLooksJson(text)?'暂无可用的发行版':'网络异常，无法获取发行版信息，请检查网络后重试';
+return '检查更新失败，请检查网络后重试';
 }
 function _updCurrentVersion(){
 try{
@@ -307,7 +307,7 @@ _updSetBtn('检查中…','is-busy',true);
 if(!silent&&_updOffline()){
 s.status='error';
 _updSetBtn('检查更新','',false);
-toast('当前无网络连接,请检查网络后重试');
+toast('当前无网络连接，请检查网络后重试');
 _updResetLater(2400);
 return;
 }
@@ -323,7 +323,7 @@ if(!(typeof confirmDlg==='function')){toast('发现新版本 '+relS.version.labe
 var okS=relS.apk?'立即下载':'打开 Release 页面';
 confirmDlg({
 title:'发现新版本 '+relS.version.label,
-msg:'当前版本 '+curS+'。'+(relS.apk?'可下载新的安装包。':'该版本未附带安装包,可前往 Release 页面查看。'),
+msg:'当前版本 '+curS+'。'+(relS.apk?'可下载新的安装包。':'该版本未附带安装包，可前往 Release 页面查看。'),
 ok:okS,
 cancel:'稍后',
 }).then(function(v){
@@ -345,7 +345,7 @@ var rel=updParseRelease(res.text);
 if(!rel||!rel.version){
 s.status='error';
 _updSetBtn('检查更新','',false);
-toast(_updLooksJson(res.text)?'发行版信息无法识别':'网络异常,无法获取发行版信息,请检查网络后重试');
+toast(_updLooksJson(res.text)?'发行版信息无法识别':'网络异常，无法获取发行版信息，请检查网络后重试');
 _updResetLater(2400);
 return;
 }
@@ -372,7 +372,7 @@ _updSetBtn('发现新版本','is-new',false);
 var okTxt=rel.apk?'立即下载':'打开 Release 页面';
 confirmDlg({
 title:'发现新版本 '+rel.version.label,
-msg:'当前版本 '+s.current+'。'+(rel.apk?'可下载新的安装包。':'该版本未附带安装包,可前往 Release 页面查看。'),
+msg:'当前版本 '+s.current+'。'+(rel.apk?'可下载新的安装包。':'该版本未附带安装包，可前往 Release 页面查看。'),
 ok:okTxt,
 cancel:'稍后',
 }).then(function(v){
@@ -385,7 +385,7 @@ else _updResetLater(0);
 if(silent)return;
 s.status='error';
 _updSetBtn('检查更新','',false);
-toast(_updOffline()?'当前无网络连接,请检查网络后重试':'网络不可用,检查更新失败');
+toast(_updOffline()?'当前无网络连接，请检查网络后重试':'网络不可用，检查更新失败');
 _updResetLater(2400);
 });
 }

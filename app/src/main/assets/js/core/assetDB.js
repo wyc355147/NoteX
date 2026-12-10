@@ -196,7 +196,7 @@ _assetMem.set(rec.id,rec);
 if(!_assetWarned){
 _assetWarned=true;
 if(typeof console!=='undefined'&&console.warn)console.warn('[assetDB] 图片写入失败,仅本次会话可见');
-if(typeof toast==='function')toast('图片未能保存到本地,重启应用后将无法显示');
+if(typeof toast==='function')toast('图片未能保存到本地，重启应用后将无法显示');
 }
 return {id:rec.id,mime:rec.mime,bytes:rec.bytes,w:rec.w,h:rec.h,owner:rec.owner};
 });

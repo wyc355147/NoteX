@@ -20,7 +20,7 @@ function renderSp(){
 if(!spQuery){
 spBody.classList.toggle('sp-edit',false);
 if(!searchHistory.length){
-spBody.innerHTML='<div class="sp-hint">暂无搜索历史,输入关键词后点击搜索。</div>';return;
+spBody.innerHTML='<div class="sp-hint">暂无搜索历史，输入关键词后点击搜索。</div>';return;
 }
 spBody.innerHTML=
 `<div class="sp-lab"><b>${ICON.clock}搜索历史</b>

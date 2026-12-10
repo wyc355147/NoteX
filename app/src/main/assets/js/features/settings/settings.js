@@ -226,7 +226,7 @@ smartScrollSwitch.addEventListener('click',()=>{
 settings.smartScroll=!(settings.smartScroll!==false);
 saveSettings();
 syncSmartScrollUI();
-toast(settings.smartScroll!==false?'已开启智能滚动':'已关闭智能滚动,改为仅在光标出界时校正');
+toast(settings.smartScroll!==false?'已开启智能滚动':'已关闭智能滚动，改为仅在光标出界时校正');
 });
 }
 syncSmartScrollUI();

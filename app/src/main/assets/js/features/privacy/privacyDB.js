@@ -92,7 +92,7 @@ return arr;
 });
 }).catch(function(){return [];});
 }
-/* 损坏状态对外可见:供上层提示用户"数据异常,已暂停写入" */
+/* 损坏状态对外可见:供上层提示用户"数据异常，已暂停写入" */
 function isCorrupt(){return _corrupt;}
 function save(arr){
 /* 损坏时拒绝写入:这是防止一次瞬时解密失败把历史隐私笔记覆盖成空数组的最后一道闸 */

@@ -106,7 +106,7 @@ function renderColorManagerList(){
   var list=$('#cmList');
   if(!list)return;
   if(!noteColors.length){
-    list.innerHTML='<div class="cm-empty">暂无自定义颜色,请在下方添加</div>';
+    list.innerHTML='<div class="cm-empty">暂无自定义颜色，请在下方添加</div>';
     return;
   }
   list.innerHTML=noteColors.map(function(c){
