@@ -149,7 +149,11 @@ transition:border-color .18s var(--ease),color .18s var(--ease),transform .2s va
 .ed-divider:hover i,.ed-divider.drag i{background:var(--accent);height:70px}
 .ed-main{
 display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface);height:100%;position:relative;
-padding-top:var(--sat, env(safe-area-inset-top));
+/* 状态栏安全区留白不放在这里:.ed-main 是 flex 容器而不是滚动容器,
+   在这里留白会把整个滚动区(.ed-body)连同内容一起压到状态栏下方,
+   滚到顶就是硬边界,内容永远穿不进状态栏——这正是"被限制在固定区域"的成因。
+   留白改为加在滚动容器 .ed-body 上:首行同样不被状态栏压住,
+   但滚动时内容可以继续向上穿到 transparent 状态栏下方。 */
 }
 .ed-mhead{
 display:flex;align-items:center;gap:8px;padding:8px 12px;
@@ -178,6 +182,10 @@ overflow-wrap:anywhere;
 /* ed-body 使用 block 文档流作为滚动容器,标题与内容作为普通块级元素垂直堆叠;
 标题可随内容一起被滚走(融合设计理念);严禁使用 flex 布局以避免引擎干扰 */
 .ed-body{flex:1;min-height:0;display:block;overflow-y:auto;overscroll-behavior:contain;
+/* 状态栏安全区留白加在滚动容器自身:scrollTop=0 时首行落在状态栏下方,
+   往下滚之后这块留白被内容覆盖,正文可以继续穿到 transparent 状态栏底部,
+   形成 iOS 那种"内容从状态栏下穿过"的沉浸感,而不是被一刀切在栏下。 */
+padding-top:var(--sat, env(safe-area-inset-top));
 /* 禁用浏览器 scroll anchoring:fitTitle 在自适应高度时先设 height='auto' 再设
    scrollHeight,中间一帧标题会塌缩到 1 行高,edBody 内容总高度骤降;此时浏览器
    默认的 overflow-anchor:auto 会选正文做锚点、保持正文位置不动,把标题推到上方,
