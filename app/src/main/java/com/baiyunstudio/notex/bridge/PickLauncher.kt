@@ -20,9 +20,11 @@ object PickLauncher {
     const val REQUEST_PICK = 1001
     const val REQUEST_PERM = 1002
     const val REQUEST_NOTIFY = 1003
+    const val REQUEST_MEDIA = 1004
     private const val PREF = "notex_bridge"
     private const val KEY_PICK_CB = "pick_cb"
     private const val KEY_PERM_CB = "perm_cb"
+    private const val KEY_MEDIA_ASKED = "media_asked"
 
     /** 记录本次选择请求的回调名并调起系统选择器 */
     fun pick(activity: Activity, intent: Intent, cbName: String, env: BridgeEnv, initialDir: String) {
@@ -39,17 +41,76 @@ object PickLauncher {
         }
     }
 
-    /** 申请存储权限（仅 Android 9 及以下有意义） */
+    /** 申请存储权限（按系统版本映射到真正需要的权限，不再固定申请已废弃的 WRITE_EXTERNAL_STORAGE） */
     fun requestPermission(activity: Activity, cbName: String, env: BridgeEnv) {
         activity.getSharedPreferences(PREF, Activity.MODE_PRIVATE)
             .edit().putString(KEY_PERM_CB, cbName).apply()
+        val missing = mediaPermissions().filter {
+            activity.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isEmpty()) {
+            // 已全部具备：直接回调"允许"，不弹多余的系统窗
+            env.callback(cbName, "0")
+            return
+        }
         try {
-            activity.requestPermissions(
-                arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE),
-                REQUEST_PERM
-            )
+            activity.requestPermissions(missing.toTypedArray(), REQUEST_PERM)
         } catch (_: Exception) {
             env.callback(cbName, "-1")
+        }
+    }
+
+    /**
+     * 相册/外部媒体读取权限集，按系统版本分档：
+     * Android 13+ 用细分的 READ_MEDIA_IMAGES/READ_MEDIA_VIDEO，
+     * Android 10–12 用 READ_EXTERNAL_STORAGE，
+     * Android 9 及以下额外需要 WRITE_EXTERNAL_STORAGE 才能直接读写文件系统路径。
+     *
+     * 原实现固定申请 WRITE_EXTERNAL_STORAGE——该权限在 Android 10+ 已被系统忽略，
+     * 请求会立刻被拒，导致前端 rights() 永远拿到"拒绝"并引导用户去设置页，
+     * 而设置页里根本没有这个开关可开。
+     */
+    fun mediaPermissions(): Array<String> = when {
+        Build.VERSION.SDK_INT >= 33 -> arrayOf(
+            Manifest.permission.READ_MEDIA_IMAGES,
+            Manifest.permission.READ_MEDIA_VIDEO
+        )
+        Build.VERSION.SDK_INT >= 29 -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+        else -> arrayOf(
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
+        )
+    }
+
+    /** 是否已具备相册读取能力（全部子权限齐备才算通过） */
+    fun hasMediaPermission(activity: Activity): Boolean =
+        mediaPermissions().all {
+            activity.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
+        }
+
+    /**
+     * 发起相册读取权限申请。
+     * @return true = 已弹出系统授权窗（结果走 REQUEST_MEDIA 回调）；
+     *         false = 无法申请（权限已齐备，或用户此前已选"不再询问"），调用方应直接降级处理。
+     *
+     * 判断"不再询问"必须结合"是否问过"：首次申请前 shouldShowRequestPermissionRationale
+     * 同样返回 false，只看它会把第一次申请误判成永久拒绝，永远弹不出窗口。
+     */
+    fun requestMediaPermission(activity: Activity): Boolean {
+        val missing = mediaPermissions().filter {
+            activity.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isEmpty()) return false
+        val sp = activity.getSharedPreferences(PREF, Activity.MODE_PRIVATE)
+        val asked = sp.getBoolean(KEY_MEDIA_ASKED, false)
+        val neverAsk = asked && missing.all { !activity.shouldShowRequestPermissionRationale(it) }
+        if (neverAsk) return false
+        sp.edit().putBoolean(KEY_MEDIA_ASKED, true).apply()
+        return try {
+            activity.requestPermissions(missing.toTypedArray(), REQUEST_MEDIA)
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -110,11 +171,16 @@ object PickLauncher {
         val cb = sp.getString(KEY_PERM_CB, "") ?: ""
         sp.edit().remove(KEY_PERM_CB).apply()
         if (cb.isEmpty()) return true
+        // 申请的是权限组而非单个权限：任一授予即可用（如只给图片不给视频），
+        // 原实现只看 grantResults[0]，在缺失集合顺序变化时会误判为拒绝
         var result = 1
-        if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+        if (grantResults.isNotEmpty() &&
+            grantResults.any { it == PackageManager.PERMISSION_GRANTED }
+        ) {
             result = 0
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-            permissions.isNotEmpty() && !activity.shouldShowRequestPermissionRationale(permissions[0])
+            permissions.isNotEmpty() &&
+            permissions.none { activity.shouldShowRequestPermissionRationale(it) }
         ) {
             result = 2   // 拒绝且不再询问
         }

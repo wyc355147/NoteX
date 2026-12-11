@@ -10,11 +10,25 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 通知系统邮件/备份完成提示（规划 2.11） -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- 相册扫描 / 外部文件读取（Android 9 及以下需要；10+ 走 MediaStore/SAF） -->
+    <!--
+      媒体/存储读取：相册选择器（AlbumBridge）走 MediaStore 查询，按版本分档：
+        Android 13+ (API 33)  → READ_MEDIA_IMAGES / READ_MEDIA_VIDEO（细分权限）
+        Android 10–12 (29–32) → READ_EXTERNAL_STORAGE（读其他应用创建的媒体）
+        Android 9 及以下 (≤28) → READ_EXTERNAL_STORAGE + WRITE_EXTERNAL_STORAGE（直接文件读写）
+      原清单只给了 maxSdkVersion=28，导致 Android 10–12 上相册完全查不到图片。
+    -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="28" />
+        android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!--
+      内置下载器安装更新包（规划 2.9）：Android 8+ 安装 APK 需要声明此权限，
+      且必须由用户在本应用的「安装未知应用」设置页手动授予（不是运行时弹窗）。
+      未声明时系统安装器会直接拒绝，用户看不到任何可操作入口。
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="true"

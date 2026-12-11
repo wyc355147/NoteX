@@ -54,6 +54,10 @@ class WebAppBridge(
     @JavascriptInterface fun gainfile(path: String): String = files.readBase64(path) ?: ""
     @JavascriptInterface fun getfile(path: String): String = files.readBase64(path) ?: ""
     @JavascriptInterface fun savefile(path: String, b64: String?): Boolean = files.savefile(path, b64)
+
+    /** 把应用内文件复制到系统公共「下载」目录（Download/NoTeX/），返回展示用路径，失败返回空串 */
+    @JavascriptInterface fun exportPublic(path: String, displayName: String): String =
+        files.exportPublic(path, displayName)
     @JavascriptInterface fun addfile(path: String, b64: String): Boolean = files.addfile(path, b64)
     @JavascriptInterface fun awayfile(path: String) = files.awayfile(path)
 
@@ -71,6 +75,9 @@ class WebAppBridge(
 
     /** 页面脚本注册完 window.__yunjiInsets 后主动请求一次真实 insets，避免首推丢失导致 --sat 为 0 */
     @JavascriptInterface fun requestInsets() = edge.requestInsets()
+
+    /** 供 MainActivity.onRequestPermissionsResult(REQUEST_MEDIA) 驱动相册续扫 */
+    fun onMediaPermissionResult(granted: Boolean) = album.onPermissionResult(granted)
 
     /** true=浅色 / false=深色（imageViewer.js 语义） */
     @JavascriptInterface fun night(): Boolean {

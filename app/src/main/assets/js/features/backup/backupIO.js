@@ -487,9 +487,35 @@ var perm=await requestStoragePermIfNeeded();
 if(perm.granted&&extEnsureRoot()){
 var name=_backupFileName();
 if(await _writeChunked(EXT_BACKUP_DIR+name,text)){
+/* 关键一步:再把同一份备份镜像到系统公共「下载」目录。
+   Android 11+ 起 Android/data/ 对第三方文件管理器整体隐藏,
+   备份写在应用专属目录里用户根本取不出来,卸载应用时还会被系统一并删除——
+   不导出到公共目录就等于"备份了但拿不到"。
+   Android 10+ 走 MediaStore 写自己创建的文件,不需要任何权限。 */
+var pub='';
+try{
+if(typeof webapp==='object'&&webapp&&typeof webapp.exportPublic==='function'){
+pub=webapp.exportPublic(EXT_BACKUP_DIR+name,name)||'';
+}
+}catch(e){pub='';}
+if(pub){
+toast('已导出：'+pub);
+try{
+if(typeof webapp.notify==='function'){
+/* 通知的点击动作必须是可独立求值的 JS 片段:不能引用此函数作用域里的局部变量,
+   所以把路径直接内联进字符串字面量 */
+var jsTip='webapp.toast('+JSON.stringify('备份位于 '+pub)+');';
+webapp.notify(
+_NOTIFY_ID_PATH,
+'Note 𝗫 · 备份已导出',
+'备份文件已保存到「'+pub+'」\n可用任意文件管理器打开或转存，卸载应用也不会丢失。',
+jsTip
+);
+}
+}catch(e){}
+}else{
 toast('已导出至 '+name);
-/* 导出成功不再发系统通知:文件名已随 toast 展示,
-   用户如需定位可直接进文件管理器;通知栏留着一条常驻提示反而打扰 */
+}
 return;
 }
 }

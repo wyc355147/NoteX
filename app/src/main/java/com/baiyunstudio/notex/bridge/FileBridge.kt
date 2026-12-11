@@ -22,7 +22,11 @@ class FileBridge(private val env: BridgeEnv) {
      * 关键：Android 11+ 强制分区存储，App 无法写入 /storage/emulated/0/ 下的自定义目录。
      * 前端用 getdira() 拼出备份目录（BaiyunStudio.data/CloudNoteX/backup/）并直接写入，
      * 若这里返回公共根，备份必然失败且只能降级到"浏览器下载"（WebView 里不会生效）。
-     * 因此返回应用专属外部目录，前端拼出的路径天然可写，且在文件管理器中仍可见。
+     * 因此返回应用专属外部目录，前端拼出的路径天然可写。
+     *
+     * 注意：Android 11+ 起 `Android/data/` 对第三方文件管理器整体隐藏，
+     * 用户既看不到也拿不出这里的备份；卸载应用时该目录会被系统一并删除。
+     * 因此需要给用户取回副本的能力，见 [exportPublic]。
      */
     fun getdira(): String = ensureSlash(
         env.activity.getExternalFilesDir(null)?.absolutePath
@@ -204,6 +208,78 @@ class FileBridge(private val env: BridgeEnv) {
         } catch (e: Exception) {
             env.callback(cbName, env.jsStr(""), "0", "-1")
         }
+    }
+
+    /**
+     * 把应用内文件导出到系统公共「下载」目录，返回可用路径；失败返回空串。
+     *
+     * 为什么必须有这个能力：
+     * 备份写在应用专属外部目录（getExternalFilesDir），而 Android 11+ 起
+     * `Android/data/` 整体对第三方文件管理器隐藏，用户既看不到也拿不出备份文件；
+     * 一旦卸载应用，该目录连同全部备份一起被系统删除。
+     * 也就是说"已导出备份"过去实际上是**用户无法取回的**。
+     *
+     * Android 10+ 走 MediaStore.Downloads（写自己创建的文件不需要任何权限），
+     * 落点 Download/NoTeX/；Android 9 及以下直接写公共 Downloads（WRITE_EXTERNAL_STORAGE 已在清单声明）。
+     */
+    fun exportPublic(path: String, displayName: String): String = try {
+        val src = resolve(path)
+        if (!src.exists() || !src.isFile || src.length() <= 0L) {
+            ""
+        } else {
+            val name = (displayName.ifEmpty { src.name })
+                .replace(Regex("[\\\\/:*?\"<>|]"), "_")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                exportViaMediaStore(src, name)
+            } else {
+                exportViaFile(src, name)
+            }
+        }
+    } catch (_: Exception) {
+        ""
+    }
+
+    private fun exportViaMediaStore(src: File, name: String): String {
+        val cr = env.activity.contentResolver
+        val values = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name)
+            put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
+            put(
+                android.provider.MediaStore.Downloads.RELATIVE_PATH,
+                Environment.DIRECTORY_DOWNLOADS + "/NoTeX"
+            )
+            put(android.provider.MediaStore.Downloads.IS_PENDING, 1)
+        }
+        val uri = cr.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+            ?: return ""
+        return try {
+            cr.openOutputStream(uri)?.use { out ->
+                src.inputStream().use { it.copyTo(out) }
+            } ?: throw IllegalStateException("openOutputStream null")
+            values.clear()
+            values.put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
+            cr.update(uri, values, null, null)
+            "Download/NoTeX/$name"
+        } catch (e: Exception) {
+            // 半成品必须删除，否则公共目录会留下一个长度为 0 的假备份
+            try {
+                cr.delete(uri, null, null)
+            } catch (_: Exception) {
+            }
+            throw e
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun exportViaFile(src: File, name: String): String {
+        val dir = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+            "NoTeX"
+        )
+        if (!dir.exists() && !dir.mkdirs()) return ""
+        val out = File(dir, name)
+        src.inputStream().use { i -> FileOutputStream(out).use { o -> i.copyTo(o) } }
+        return if (out.length() > 0L) out.absolutePath else ""
     }
 
     private fun ensureSlash(path: String): String =

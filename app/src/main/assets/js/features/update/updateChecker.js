@@ -212,18 +212,93 @@ try{webapp.browse(url);return true;}catch(e){}
 try{window.open(url,'_blank');return true;}catch(e){}
 return false;
 }
-/* 下载安装包:优先 APK 直链(系统下载器接管),
+/* @region 内置下载器（规划 2.9） */
+/* 规划 2.9 明确要求:更新包必须在应用内部完成下载,不再把 APK 直链交给浏览器/第三方下载器。
+   原生 webapp.download / downloadProgress / installApk 已就绪,这里负责把前端接上去。
+   下载状态码沿用系统 DownloadManager: 1=排队 2=进行中 4=等待网络 8=成功 16=失败 */
+var _updDlTimer=null;
+/* 最近一次下载完成的应用内绝对路径，用于「安装被拦后重试」时免二次下载 */
+var _updDlPath='';
+function _updPollStop(){
+if(_updDlTimer){clearInterval(_updDlTimer);_updDlTimer=null;}
+}
+function _updPollStart(id){
+_updPollStop();
+_updDlTimer=setInterval(function(){
+try{
+var raw=webapp.downloadProgress(id);
+if(!raw){_updPollStop();return;}
+var p=String(raw).split(',');
+var done=Number(p[0])||0, total=Number(p[1])||0, status=Number(p[2])||0;
+if(status===8||status===16){_updPollStop();return;}
+if(status===4){_updSetBtn('等待网络','',true);return;}
+if(total>0){
+var pct=Math.max(0,Math.min(100,Math.round(done*100/total)));
+_updSetBtn('下载中 '+pct+'%','',true);
+}else{
+_updSetBtn('下载中','',true);
+}
+}catch(e){_updPollStop();}
+},600);
+}
+/* 是否具备内置下载能力:三个方法缺一不可,否则退回系统下载 */
+function _updHasBuiltinDl(){
+return typeof webapp==='object'&&webapp!==null
+&&typeof webapp.download==='function'
+&&typeof webapp.installApk==='function';
+}
+/* @endregion */
+/* 下载安装包:优先应用内下载并直接调起安装器,
    该发行版没传安装包时退回 Release 页面,由用户自行取 */
 function updDownload(){
 var s=_updState;
 if(!s||!s.release)return;
-if(s.release.apk&&s.release.apk.url){
-var ok=updOpenUrl(s.release.apk.url);
-toast(ok?'已交给系统下载':'无法调起下载，请稍后重试');
-return;
-}
+if(!s.release.apk||!s.release.apk.url){
 toast('该版本未附带安装包，已为你打开 Release 页面');
 updOpenUrl(s.release.htmlUrl||UPD_PAGE);
+return;
+}
+var dl=s.release.apk;
+/* 上一轮已下载完成但安装被拦（例如还没允许「安装未知应用」）：
+   直接复用已下载文件，不重复消耗流量 */
+if(_updDlPath&&_updHasBuiltinDl()){
+var retry=false;
+try{retry=webapp.installApk(_updDlPath);}catch(e){retry=false;}
+if(retry)return;
+_updDlPath='';
+}
+if(_updHasBuiltinDl()){
+try{
+var cbName='__updDlDone';
+window[cbName]=function(ok,path){
+window[cbName]=null;
+_updPollStop();
+if(ok&&path){
+_updDlPath=path;
+toast('下载完成，正在调起安装器');
+var started=false;
+try{started=webapp.installApk(path);}catch(e){started=false;}
+_updSetBtn(started?'已调起安装':'安装已下载的更新','',false);
+if(!started){
+toast('请在系统设置中允许本应用安装应用，然后返回点击「安装已下载的更新」');
+}
+}else{
+toast('内置下载失败，可改用浏览器下载');
+_updSetBtn('下载更新','',false);
+}
+};
+var id=webapp.download(dl.url,dl.name||'notex-update.apk',cbName);
+if(id>0){
+_updPollStart(id);
+_updSetBtn('下载中 0%','',true);
+toast('已开始下载更新包');
+return;
+}
+}catch(e){}
+}
+/* 没有内置能力或启动失败：退回系统下载（旧行为，仅作兜底） */
+var ok=updOpenUrl(dl.url);
+toast(ok?'已交给系统下载':'无法调起下载，请稍后重试');
 }
 /* @endregion */
 /* @region 检查流程与按钮状态 */

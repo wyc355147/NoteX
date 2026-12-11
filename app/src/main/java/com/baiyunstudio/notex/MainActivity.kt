@@ -194,6 +194,13 @@ class MainActivity : ComponentActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // 相册媒体权限的结果要驱动 AlbumBridge 续扫，不能只走 PickLauncher 的通用前端回调
+        if (requestCode == PickLauncher.REQUEST_MEDIA) {
+            val granted = grantResults.isNotEmpty() &&
+                grantResults.all { it == android.content.pm.PackageManager.PERMISSION_GRANTED }
+            bridge?.onMediaPermissionResult(granted)
+            return
+        }
         bridge?.let {
             PickLauncher.handlePermissionResult(this, requestCode, permissions, grantResults, it.envForResult())
         }

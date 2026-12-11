@@ -2,7 +2,7 @@
  * @file DownloadBridge.kt
  * @description 内置下载器（规划 2.9）：在应用内部完成更新包下载，不再跳转第三方浏览器/下载器。
  *              下载完成回调前端，并可直接触发系统安装器。
- * @version 1.0.0
+ * @version 1.1.0
  */
 package com.baiyunstudio.notex.bridge
 
@@ -14,7 +14,8 @@ import android.content.IntentFilter
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
-import androidx.core.content.ContextCompat
+import android.provider.Settings
+import android.widget.Toast
 import androidx.core.content.FileProvider
 import java.io.File
 
@@ -34,6 +35,9 @@ class DownloadBridge(private val env: BridgeEnv) {
 
     private var lastId: Long = -1
     private var receiver: BroadcastReceiver? = null
+
+    /** 下载任务 id → 入队时确定的目标绝对路径；不依赖查询列，规避 COLUMN_LOCAL_URI 在 Q+ 的语义漂移 */
+    private val targets = HashMap<Long, String>()
 
     /**
      * 发起下载。返回下载任务 id，失败返回 -1。
@@ -60,6 +64,9 @@ class DownloadBridge(private val env: BridgeEnv) {
             }
             val id = dm.enqueue(req)
             lastId = id
+            ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)?.let {
+                targets[id] = File(it, safeName).absolutePath
+            }
             if (cbName.isNotEmpty()) {
                 registerCompleteReceiver(ctx, id, cbName)
             }
@@ -78,8 +85,9 @@ class DownloadBridge(private val env: BridgeEnv) {
             val dm = ctx.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
             dm.query(DownloadManager.Query().setFilterById(real)).use { c ->
                 if (c == null || !c.moveToFirst()) return "0,0,0"
-                val done = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-                val total = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                // 用 getLong 读字节数：更新包可能超过 2GB，getInt 会溢出成负数
+                val done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+                val total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
                 val status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
                 "$done,$total,$status"
             }
@@ -88,12 +96,25 @@ class DownloadBridge(private val env: BridgeEnv) {
         }
     }
 
-    /** 下载完成后拉起系统安装器 */
+    /**
+     * 下载完成后拉起系统安装器。
+     *
+     * Android 8.0+ 安装 APK 是「特殊权限」而非运行时弹窗：必须在清单声明
+     * REQUEST_INSTALL_PACKAGES，并由用户在本应用的「安装未知应用」设置页手动开启。
+     * 未开启时 startActivity 会被系统静默拦下，用户只看到"什么都没发生"，
+     * 因此这里先探测授权状态，未授权直接跳设置页并给出明确提示。
+     */
     fun install(path: String): Boolean {
         return try {
             val ctx = env.activity
             val f = File(path)
             if (!f.exists()) return false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                !ctx.packageManager.canRequestPackageInstalls()
+            ) {
+                openInstallPermissionSettings(ctx)
+                return false
+            }
             val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f)
             val i = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
@@ -102,8 +123,49 @@ class DownloadBridge(private val env: BridgeEnv) {
             }
             ctx.startActivity(i)
             true
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            toast("无法调起安装器：" + (e.message ?: "未知错误"))
             false
+        }
+    }
+
+    /** 是否有权安装未知来源应用 */
+    fun canInstall(): Boolean = try {
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            env.activity.packageManager.canRequestPackageInstalls()
+    } catch (_: Exception) {
+        false
+    }
+
+    /** 跳转本应用的「安装未知应用」授权页 */
+    private fun openInstallPermissionSettings(ctx: Context) {
+        try {
+            val i = Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:${ctx.packageName}")
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ctx.startActivity(i)
+            toast("请允许本应用安装应用，然后返回重试")
+        } catch (_: Exception) {
+            // 少数 ROM 没有该设置页，退回到应用详情页
+            try {
+                ctx.startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:${ctx.packageName}")
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+                toast("请在本应用设置中允许安装应用")
+            } catch (_: Exception) {
+                toast("请到系统设置中允许本应用安装应用")
+            }
+        }
+    }
+
+    private fun toast(msg: String) {
+        try {
+            Toast.makeText(env.activity, msg, Toast.LENGTH_LONG).show()
+        } catch (_: Exception) {
         }
     }
 
@@ -129,6 +191,9 @@ class DownloadBridge(private val env: BridgeEnv) {
     }
 
     private fun queryLocalPath(ctx: Context, id: Long): String? = try {
+        // 优先用入队时记下的目标路径：DownloadManager 查回来的 COLUMN_LOCAL_URI
+        // 在 Android Q+ 对应用专属目录可能给 content:// 形态，直接当文件路径用会失败
+        targets[id]?.let { p -> if (File(p).exists()) return p }
         val dm = ctx.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         dm.query(DownloadManager.Query().setFilterById(id)).use { c ->
             if (c == null || !c.moveToFirst()) null
