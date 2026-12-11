@@ -15,7 +15,7 @@
 .sec-label i{flex:1;height:1px;background:var(--line)}
 .sec-act{
 border:1px solid var(--line);background:var(--surface);color:var(--danger);
-font:600 11px var(--font-b);padding:5px 13px;border-radius:99px;cursor:pointer;transition:.2s var(--ease);
+font:600 11px var(--font-b);padding:5px 13px;border-radius:var(--r-pill);cursor:pointer;transition:.2s var(--ease);
 }
 .sec-act:hover{border-color:var(--danger);transform:translateY(-1px)}
 .sec-act:active{transform:scale(.94)}

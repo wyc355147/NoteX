@@ -104,7 +104,7 @@ padding:2px 0;
 .ed-tags::-webkit-scrollbar{display:none}
 .chip{
 display:inline-flex;align-items:center;gap:5px;
-background:var(--surface);border:1px solid var(--line);border-radius:99px;
+background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);
 padding:4px 7px 4px 11px;font:500 11.5px var(--font-b);
 animation:rise .25s both;flex:none;white-space:nowrap;
 }
@@ -145,7 +145,7 @@ transition:border-color .18s var(--ease),color .18s var(--ease),transform .2s va
 .chip-opt:active{transform:scale(.95)}
 /* @endregion */
 .ed-divider{display:none;cursor:col-resize;touch-action:none;position:relative;align-items:center;justify-content:center;background:transparent}
-.ed-divider i{width:3px;height:46px;border-radius:99px;background:var(--line2);transition:.25s var(--ease)}
+.ed-divider i{width:3px;height:46px;border-radius:var(--r-pill);background:var(--line2);transition:.25s var(--ease)}
 .ed-divider:hover i,.ed-divider.drag i{background:var(--accent);height:70px}
 .ed-main{
 display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface);height:100%;position:relative;

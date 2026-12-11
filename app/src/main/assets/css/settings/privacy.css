@@ -214,7 +214,7 @@ transform:translateY(10px) scale(.97);
 /* 只读预览:选择器里"看全文"不该等于"改状态",预览独立成层 */
 .pick-view-wrap .pick-view-box{
 width:min(680px,100%);max-height:min(82vh,760px);display:flex;flex-direction:column;
-background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;
 box-shadow:0 28px 70px rgba(0,0,0,.34);
 transform:scale(.95) translateY(10px);transition:transform .34s var(--spring);
 }

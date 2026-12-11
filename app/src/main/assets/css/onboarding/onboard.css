@@ -42,7 +42,7 @@ body.ob-pick .onboard{z-index:1090}
    - 重新同意协议时整条隐藏(见下方 reconsent 规则),那一步没有进度可言 */
 .ob-progress{display:flex;align-items:center;justify-content:center;gap:8px}
 .ob-progress i{
-width:6px;height:6px;border-radius:99px;background:var(--line2);opacity:.5;
+width:6px;height:6px;border-radius:var(--r-pill);background:var(--line2);opacity:.5;
 transition:width .38s var(--md-emphasized-decel),background .3s var(--ease),opacity .3s var(--ease);
 }
 .ob-progress i.is-on{width:20px;background:var(--accent);opacity:1}

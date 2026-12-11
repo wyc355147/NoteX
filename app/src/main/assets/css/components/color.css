@@ -46,7 +46,7 @@ border:1px dashed var(--line);border-radius:10px;
 .cm-item{
 display:inline-flex;align-items:center;gap:8px;
 padding:7px 12px 7px 9px;
-border:1px solid var(--line);border-radius:99px;
+border:1px solid var(--line);border-radius:var(--r-pill);
 background:var(--surface);color:var(--ink);
 cursor:pointer;transition:.2s var(--ease);
 font:600 11.5px var(--font-m);letter-spacing:.04em;
@@ -122,7 +122,7 @@ letter-spacing:.06em;
 }
 .cp-light-range{
 flex:1;-webkit-appearance:none;appearance:none;
-height:8px;border-radius:99px;
+height:8px;border-radius:var(--r-pill);
 background:linear-gradient(90deg,#000 0%,#808080 50%,#fff 100%);
 outline:0;cursor:pointer;
 }

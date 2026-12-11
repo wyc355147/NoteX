@@ -75,7 +75,7 @@ scrollbar-color:color-mix(in srgb,var(--line2) 55%,transparent) transparent;
 .me-cols::-webkit-scrollbar-track,.me-left::-webkit-scrollbar-track,.me-right-body::-webkit-scrollbar-track{background:transparent}
 .me-cols::-webkit-scrollbar-thumb,.me-left::-webkit-scrollbar-thumb,.me-right-body::-webkit-scrollbar-thumb{
 background:color-mix(in srgb,var(--line2) 55%,transparent);
-border:0;border-radius:99px;
+border:0;border-radius:var(--r-pill);
 }
 .me-cols::-webkit-scrollbar-thumb:hover,.me-left::-webkit-scrollbar-thumb:hover,.me-right-body::-webkit-scrollbar-thumb:hover{background:var(--line2)}
 /* @endregion */
@@ -158,7 +158,7 @@ display:flex;flex-direction:column;gap:10px;
 padding:18px 18px calc(var(--sab, env(safe-area-inset-bottom)) + 18px);
 background:var(--me-card);
 border-top:1px solid var(--line);
-border-radius:20px 20px 0 0;
+border-radius:var(--r-lg) var(--r-lg) 0 0;
 transform:translateY(102%);
 /* 关闭态额外收掉可见性:手机端只靠位移移出屏幕,一旦滚动容器或合成出错就会露出半个面板,
    而 sheet 内部按钮在没有 pointer-events 约束时还能被点到;visibility 等位移播完再切换,
@@ -299,7 +299,7 @@ padding:18px 26px calc(var(--sab, env(safe-area-inset-bottom)) + clamp(120px, 22
 .me-sheet{
 left:50%;right:auto;bottom:auto;top:50%;
 width:min(420px,92vw);
-border:1px solid var(--line);border-radius:20px;
+border:1px solid var(--line);border-radius:var(--r-lg);
 transform:translate(-50%,-46%) scale(.96);
 box-shadow:0 30px 80px rgba(0,0,0,.32);
 transition:transform .26s var(--md-emphasized-accel),opacity .2s var(--ease);

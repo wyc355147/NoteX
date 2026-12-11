@@ -65,7 +65,7 @@ box-shadow:4px 4px 12px rgba(0,0,0,.06);
 }
 .quick-scroll-btn.qs-dragging{
 width:26px;height:52px;
-border-radius:99px;
+border-radius:var(--r-pill);
 border:1px solid var(--qs-bd);
 box-shadow:0 10px 28px rgba(0,0,0,.2);
 }

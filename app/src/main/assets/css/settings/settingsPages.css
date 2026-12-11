@@ -100,7 +100,7 @@ opacity:1;
 .switch{
 appearance:none;-webkit-appearance:none;
 width:48px;height:27px;min-width:48px;min-height:27px;flex:none;
-border-radius:99px;border:0;background:var(--line);
+border-radius:var(--r-pill);border:0;background:var(--line);
 position:relative;cursor:pointer;
 transition:background-color .3s var(--ease);padding:0;
 }

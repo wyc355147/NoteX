@@ -18,7 +18,7 @@ padding:14px 0 10px;background:var(--bg2);cursor:grab;touch-action:none;
 border-radius:22px 22px 0 0;
 }
 .ed-handle:active{cursor:grabbing}
-.ed-handle i{width:32px;height:4px;border-radius:99px;background:var(--line2);transition:background-color .2s}
+.ed-handle i{width:32px;height:4px;border-radius:var(--r-pill);background:var(--line2);transition:background-color .2s}
 .ed-handle:active i{background:var(--ink2)}
 .ed-mhead{
 position:absolute;top:calc(10px + var(--sat, env(safe-area-inset-top)));right:12px;left:auto;z-index:20;

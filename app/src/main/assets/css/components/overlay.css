@@ -19,7 +19,7 @@ opacity:0;transform:translateY(8px) scale(.97);pointer-events:none;
 transition:opacity .22s var(--ease),transform .28s var(--spring);
 }
 .fmenu::-webkit-scrollbar{width:5px;height:5px}
-.fmenu::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px}
+.fmenu::-webkit-scrollbar-thumb{background:var(--line2);border-radius:var(--r-pill)}
 .fmenu::-webkit-scrollbar-track{background:transparent}
 .fmenu.open{opacity:1;transform:none;pointer-events:auto}
 /* 窄屏把格式菜单改成底部面板:这里必须用 !important,
@@ -129,7 +129,7 @@ body.ob-perm-gate .dlg-wrap{z-index:2100}
 /* max-height + 内部滚动:键盘顶上来后可用高度可能不够,
    弹窗自身收缩滚动,而不是被裁掉下半截 */
 width:min(420px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;
-background:var(--surface);border:1px solid var(--line);border-radius:20px;
+background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
 padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.28);
 transform:scale(.92) translateY(12px);transition:transform .35s var(--spring);
 }
@@ -150,7 +150,7 @@ transform:scale(.92) translateY(12px);transition:transform .35s var(--spring);
 .toasts{position:fixed;bottom:calc(26px + var(--sab, env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:2600;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
 .toast{
 background:var(--ink);color:var(--bg);font:500 12.5px var(--font-b);
-padding:10px 18px;border-radius:99px;box-shadow:0 10px 26px rgba(0,0,0,.24);
+padding:10px 18px;border-radius:var(--r-pill);box-shadow:0 10px 26px rgba(0,0,0,.24);
 animation:toastIn .4s var(--spring);display:flex;align-items:center;
 pointer-events:auto;touch-action:none;cursor:grab;
 }

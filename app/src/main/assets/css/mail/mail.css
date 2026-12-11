@@ -17,7 +17,7 @@ html[data-theme="dark"]{
 /* @endregion */
 /* @region 侧栏未读角标 */
 .nav-item .mail-count{
-min-width:18px;height:18px;padding:0 5px;border-radius:99px;
+min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);
 background:var(--accent);color:#fff;text-align:center;
 font:700 10px/18px var(--font-m);
 }
