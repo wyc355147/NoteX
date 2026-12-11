@@ -171,12 +171,13 @@ if(typeof window.webapp!=='object'||!window.webapp)return undefined;
 if(kind==='notif')return typeof webapp.hasNotificationPermission==='function'?!!webapp.hasNotificationPermission():undefined;
 if(kind==='allfiles')return typeof webapp.hasAllFilesAccess==='function'?!!webapp.hasAllFilesAccess():undefined;
 if(kind==='install')return typeof webapp.hasInstallPermission==='function'?!!webapp.hasInstallPermission():undefined;
+if(kind==='media')return typeof webapp.hasMediaPermission==='function'?!!webapp.hasMediaPermission():undefined;
 }catch(e){}
 return undefined;
 }
 function permRevokedList(){
 var out=[];
-var kinds=['notif','allfiles','install'];
+var kinds=['notif','allfiles','install','media'];
 for(var i=0;i<kinds.length;i++){
 var k=kinds[i];
 var cur=permNow(k);
@@ -189,13 +190,18 @@ if(ever)out.push(k);
 }
 return out;
 }
-window.PERM_NAMES={notif:'通知',allfiles:'所有文件访问',install:'安装未知应用'};
+window.PERM_NAMES={notif:'通知',allfiles:'所有文件访问',install:'安装未知应用',media:'照片与视频'};
 /* 重新申请:notif 走运行时弹窗,allfiles/install 只能跳系统设置页,
    两者都通过原生回调告知结果;成功则刷新"曾授权"记录 */
 function permRepair(kind,cb){
 if(typeof window.webapp!=='object'||!window.webapp){if(cb)cb(false);return;}
 window.__yunjiPermRepairCb=function(v){
 if(v==='0')permMarkGranted(kind);
+/* -1 = 系统已禁止（用户此前选了"不再询问"）：运行时弹窗弹不出来，
+   必须给一句去系统设置的指引，否则用户点"开启"没有任何反应 */
+if(v==='-1'&&kind==='media'&&typeof toast==='function'){
+toast('照片与视频权限已在系统中被禁止，请到系统设置开启');
+}
 if(typeof cb==='function')cb(v==='0');
 };
 try{
@@ -206,6 +212,8 @@ webapp.requestAllFilesAccess('__yunjiPermRepairCb');
 }else if(kind==='install'&&typeof webapp.openInstallPermissionSettings==='function'){
 webapp.openInstallPermissionSettings();
 if(typeof cb==='function')setTimeout(function(){cb(!!permNow('install'));},600);
+}else if(kind==='media'&&typeof webapp.requestMediaPermission==='function'){
+webapp.requestMediaPermission('__yunjiPermRepairCb');
 }
 }catch(e){if(typeof cb==='function')cb(false);}
 }

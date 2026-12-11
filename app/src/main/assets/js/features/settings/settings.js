@@ -385,6 +385,7 @@ if(!box)return;
 var rows=[
 {kind:'notif',ico:'bell',label:'通知',desc:'备份完成、版本更新等提醒'},
 {kind:'allfiles',ico:'folder',label:'所有文件访问',desc:'把备份保存到公共存储'},
+{kind:'media',ico:'image',label:'照片与视频',desc:'从相册选择图片作为封面与插图'},
 {kind:'install',ico:'dl',label:'安装未知应用',desc:'应用内直接更新版本'}
 ];
 var html='';

@@ -28,6 +28,7 @@ object PickLauncher {
     private const val KEY_PERM_CB = "perm_cb"
     private const val KEY_NOTIFY_CB = "notify_cb"
     private const val KEY_MEDIA_ASKED = "media_asked"
+    private const val KEY_MEDIA_CB = "media_cb"
 
     /** 记录本次选择请求的回调名并调起系统选择器 */
     fun pick(activity: Activity, intent: Intent, cbName: String, env: BridgeEnv, initialDir: String) {
@@ -144,6 +145,34 @@ object PickLauncher {
         } catch (_: Exception) {
             false
         }
+    }
+
+    /**
+     * 带前端回调的媒体权限申请（引导页/设置页权限清单用）。
+     * 回调：0=已授权 / 1=被拒绝 / -1=无法申请（永久拒绝，需引导用户去系统设置）。
+     * 与无回调版共用 REQUEST_MEDIA 弹窗通道；结果由 MainActivity 分发：
+     * AlbumBridge 续扫 + 这里记录的回调名。
+     */
+    fun requestMediaPermission(activity: Activity, cbName: String, env: BridgeEnv) {
+        if (hasMediaPermission(activity)) {
+            env.callback(cbName, "0")
+            return
+        }
+        activity.getSharedPreferences(PREF, Activity.MODE_PRIVATE)
+            .edit().putString(KEY_MEDIA_CB, cbName).apply()
+        if (!requestMediaPermission(activity)) {
+            activity.getSharedPreferences(PREF, Activity.MODE_PRIVATE)
+                .edit().remove(KEY_MEDIA_CB).apply()
+            env.callback(cbName, "-1")
+        }
+    }
+
+    /** 取出并清除本次媒体权限申请的前端回调名（MainActivity 结果分发用） */
+    fun takeMediaCb(activity: Activity): String? {
+        val sp = activity.getSharedPreferences(PREF, Activity.MODE_PRIVATE)
+        val cb = sp.getString(KEY_MEDIA_CB, null)
+        if (cb != null) sp.edit().remove(KEY_MEDIA_CB).apply()
+        return cb
     }
 
     /** 是否已具备通知权限：Android 13+ 查 POST_NOTIFICATIONS，更早版本恒为 true */

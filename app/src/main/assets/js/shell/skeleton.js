@@ -354,7 +354,7 @@ document.body.insertAdjacentHTML('beforeend',
 '</button>'+
 '</div>'+
 '<div class="ob-perm-group">'+
-'<div class="ob-perm-group-h"><span data-ico="folder"></span>存储与安装</div>'+
+'<div class="ob-perm-group-h"><span data-ico="folder"></span>存储与媒体</div>'+
 '<button class="ob-perm" data-perm="allfiles" type="button">'+
 '<span class="ob-perm-ico"><span data-ico="folder"></span></span>'+
 '<span class="ob-perm-txt"><b>所有文件访问</b><i>把备份保存到公共存储</i></span>'+
@@ -364,6 +364,11 @@ document.body.insertAdjacentHTML('beforeend',
 '<span class="ob-perm-ico"><span data-ico="dl"></span></span>'+
 '<span class="ob-perm-txt"><b>安装未知应用</b><i>应用内直接更新版本</i></span>'+
 '<span class="ob-perm-state" data-state="install">开启</span>'+
+'</button>'+
+'<button class="ob-perm" data-perm="media" type="button">'+
+'<span class="ob-perm-ico"><span data-ico="image"></span></span>'+
+'<span class="ob-perm-txt"><b>照片与视频</b><i>从相册选择图片作为封面与插图</i></span>'+
+'<span class="ob-perm-state" data-state="media">开启</span>'+
 '</button>'+
 '</div>'+
 '</div>'+

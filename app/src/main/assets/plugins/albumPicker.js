@@ -1172,6 +1172,33 @@
             _renderGrid();
             return;
         }
+        /* 权限预检:Android 13+ 的 READ_MEDIA_* / 10–12 的 READ_EXTERNAL_STORAGE 缺失时,
+           MediaStore 查询静默返回空游标——用户会误以为相册为空。这里先检查并主动申请一次,
+           拒绝后给出明确去设置开启的指引,而不是把"无权"伪装成"没有照片"。 */
+        if (_isWebapp() && typeof global.webapp.hasMediaPermission === 'function') {
+            var _mediaOk = false;
+            try { _mediaOk = !!global.webapp.hasMediaPermission(); } catch (e) {}
+            if (!_mediaOk) {
+                _showStatus('loading', '正在申请照片与视频权限…');
+                var _permCb = 'perm' + (++_javaSeq) + '_' + String(Date.now()).slice(-4);
+                var _permDone = false;
+                AP._cb[_permCb] = function (v) {
+                    if (_permDone) return;
+                    _permDone = true;
+                    delete AP._cb[_permCb];
+                    if (v === '0') { _load(force); }
+                    else {
+                        _showStatus('empty', '需要「照片与视频」权限才能读取相册，请到「设置 → 安全 → 应用权限」中开启后重试。');
+                    }
+                };
+                try {
+                    global.webapp.requestMediaPermission(_permCb);
+                } catch (e) {
+                    _showStatus('empty', '无法申请权限，请到「设置 → 安全 → 应用权限」中开启。');
+                }
+                return;
+            }
+        }
         _showStatus('loading', '正在读取系统相册…');
 
         _scanMediaStore().then(function (payload) {

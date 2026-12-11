@@ -64,7 +64,9 @@ font-display:swap;
 --md-emphasized:cubic-bezier(.2,0,0,1);
 --md-emphasized-decel:cubic-bezier(.05,.7,.1,1);
 --md-emphasized-accel:cubic-bezier(.3,0,.8,.15);
---ed-fs:15px; --ed-lh:1.8; --ed-pad:18px;
+/* 个性化倍率（设置-个性化写入），编辑器字号与左右留白据此缩放 */
+--fs-scale:1; --gap-scale:1;
+--ed-fs:calc(15px * var(--fs-scale)); --ed-lh:1.8; --ed-pad:calc(18px * var(--gap-scale));
 --font-d:'MiSans VF',sans-serif;
 --font-b:'MiSans VF',sans-serif;
 --font-m:'MiSans VF',sans-serif;

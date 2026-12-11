@@ -75,6 +75,14 @@ class WebAppBridge(
     @JavascriptInterface fun hasNotificationPermission(): Boolean =
         PickLauncher.hasNotificationPermission(env.activity)
 
+    /** 相册读取（照片与视频）权限：按系统版本检查 READ_MEDIA_* 或 READ_EXTERNAL_STORAGE */
+    @JavascriptInterface fun hasMediaPermission(): Boolean =
+        PickLauncher.hasMediaPermission(env.activity)
+
+    /** 申请照片与视频权限：0=允许 1=拒绝 -1=无法申请（引导页/设置页权限清单用） */
+    @JavascriptInterface fun requestMediaPermission(cbName: String) =
+        PickLauncher.requestMediaPermission(env.activity, cbName, env)
+
     /** 申请通知权限；回调 0=允许 1=拒绝 -1=异常 */
     @JavascriptInterface fun requestNotificationPermission(cbName: String) =
         PickLauncher.requestNotificationPermission(env.activity, cbName, env)
@@ -100,7 +108,12 @@ class WebAppBridge(
     @JavascriptInterface fun requestInsets() = edge.requestInsets()
 
     /** 供 MainActivity.onRequestPermissionsResult(REQUEST_MEDIA) 驱动相册续扫 */
-    fun onMediaPermissionResult(granted: Boolean) = album.onPermissionResult(granted)
+    fun onMediaPermissionResult(granted: Boolean) {
+        album.onPermissionResult(granted)
+        PickLauncher.takeMediaCb(env.activity)?.let { cb ->
+            env.callback(cb, if (granted) "0" else "1")
+        }
+    }
 
     /** 原生解码 + 等比压缩，回调 data:image/jpeg;base64,…；前端插入图片走这条快路 */
     @JavascriptInterface fun readImageScaled(path: String, edge: Int, quality: Int, cbName: String) =
