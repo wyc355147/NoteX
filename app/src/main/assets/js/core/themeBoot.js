@@ -180,21 +180,31 @@ onChange:onChange
 };
 sync();
 
-/* @region 应用个性化：圆角风格（设置-外观与布局-应用个性化） */
-var KEY_RADII='yunji.radius';
-var RADII={
-standard:{xs:'6px',sm:'10px',md:'14px',lg:'20px',pill:'99px'},
-round:{xs:'8px',sm:'12px',md:'16px',lg:'24px',pill:'999px'},
-rounder:{xs:'10px',sm:'14px',md:'20px',lg:'28px',pill:'999px'}
-};
-function applyRadius(mode){
-var r=RADII[mode]||RADII.round;
-for(var k in r){try{document.documentElement.style.setProperty('--r-'+k,r[k]);}catch(e){}}
+/* @region 个性化：首帧应用（圆角/过渡速度） */
+var PZ_KEY='yunji.personalize';
+var PZ_DEF={radius:12,motion:'normal'};
+var PZ_MOTION_MAP={instant:{fast:0,base:0,slow:0,xslow:0},fast:{fast:90,base:140,slow:220,xslow:320},normal:{fast:120,base:200,slow:320,xslow:480},slow:{fast:240,base:360,slow:520,xslow:760}};
+function pzRead(){try{var o=JSON.parse(readRaw(PZ_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+function pzNum(v,d,min,max){var n=parseFloat(v);if(isNaN(n))n=d;return Math.max(min,Math.min(max,n));}
+function applyPersonalize(){
+var o=pzRead();
+var r=pzNum(o.radius,PZ_DEF.radius,0,28);
+var mo=PZ_MOTION_MAP[o.motion]||PZ_MOTION_MAP.normal;
+var st=document.documentElement.style;
+st.setProperty('--r-xs',Math.round(r*0.5)+'px');
+st.setProperty('--r-sm',Math.round(r*0.75)+'px');
+st.setProperty('--r-md',Math.round(r)+'px');
+st.setProperty('--r-lg',Math.round(r*1.5)+'px');
+st.setProperty('--dur-fast',mo.fast+'ms');
+st.setProperty('--dur-base',mo.base+'ms');
+st.setProperty('--dur-slow',mo.slow+'ms');
+st.setProperty('--dur-xslow',mo.xslow+'ms');
 }
-function radiusPref(){return readRaw(KEY_RADII)||'round';}
-function setRadius(mode){if(!RADII[mode])mode='round';writeRaw(KEY_RADII,mode);applyRadius(mode);return mode;}
-applyRadius(radiusPref());
-window.__yunjiRadius={apply:applyRadius,set:setRadius,get:radiusPref,modes:RADII};
+applyPersonalize();
+window.__yunjiPersonalize={apply:applyPersonalize,read:pzRead,defs:PZ_DEF};
+/* @endregion */
+/* @endregion */
+/* @endregion */
 /* @endregion */
 /* @endregion */
 })();

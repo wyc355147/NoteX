@@ -115,16 +115,9 @@ setOverlay.addEventListener('click',e=>{if(e.target===setOverlay)closeSettings()
    这里再 makeSeg 一次会在同一元素上叠第二套 click 监听,
    每次点主题都会把 saveSettings/applyTheme 各跑两遍。
    另外补上 toast,让主题与字号、面板位置三个分段的反馈一致 */
-/* 应用个性化：圆角风格 */
-const _radiusSeg=$('#radiusSeg');
-if(_radiusSeg){
-if(typeof _radiusSeg.setByValue!=='function'){
-makeSeg(_radiusSeg,v=>{if(window.__yunjiRadius)window.__yunjiRadius.set(v);toast('圆角风格已切换');});
-}
-_radiusSeg.setByValue(window.__yunjiRadius?window.__yunjiRadius.get():'round');
-}
-const _radiusReset=$('#radiusResetBtn');
-if(_radiusReset)_radiusReset.addEventListener('click',()=>{if(window.__yunjiRadius)window.__yunjiRadius.set('round');if(_radiusSeg)_radiusSeg.setByValue('round');toast('已恢复默认圆角');});
+/* 应用个性化：入口打开子页 */
+const _pzEntry=$('#pzEntryRow');
+if(_pzEntry)_on(_pzEntry,'click',function(){spGoTo('personalize');});
 const _themeSeg=$('#themeSeg');
 if(_themeSeg&&typeof _themeSeg.setByValue!=='function'){
 makeSeg(_themeSeg,v=>{settings.theme=v;saveSettings();applyTheme(true);toast('主题已切换');});
@@ -293,6 +286,14 @@ var licPage=$('#spPageLic');
 if(licPage)licPage.scrollTop=0;
 overlay.classList.add('sp-show-lic','sp-sub-active');
 spSubPage='lic';
+}else if(page==='personalize'){
+$('#spSubTitle').textContent='个性化';
+var pzPage=$('#spPagePersonalize');
+if(pzPage)pzPage.scrollTop=0;
+if(typeof fillIcons==='function')fillIcons(pzPage||overlay);
+if(typeof initPersonalize==='function')initPersonalize();
+overlay.classList.add('sp-sub-active');
+spSubPage='personalize';
 }else if(page==='backup'){
 $('#spSubTitle').textContent='选择备份文件';
 if(typeof enterBackupPage==='function')enterBackupPage();
@@ -323,11 +324,11 @@ _spSyncHeadBtn();
    其余层保持原样不动——这样"进入"是左移出+右滑入,"返回"是右滑出+左滑回,
    两个方向不会再共用同一套方向 */
 function _spSubEl(id){
-var map={nav:'spPageNav',lic:'spPageLic',backup:'spPageBackup',backupset:'spPageBackupSet',dm:'spPageDataManage'};
+var map={nav:'spPageNav',lic:'spPageLic',personalize:'spPagePersonalize',backup:'spPageBackup',backupset:'spPageBackupSet',dm:'spPageDataManage'};
 return map[id]?document.getElementById(map[id]):null;
 }
 function _spResetSubLayers(){
-['nav','lic','backup','backupset','dm'].forEach(function(k){
+['nav','lic','personalize','backup','backupset','dm'].forEach(function(k){
 var el=_spSubEl(k);
 if(el)el.classList.remove('is-on','is-back');
 });

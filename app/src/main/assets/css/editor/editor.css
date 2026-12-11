@@ -206,7 +206,7 @@ display:block;width:100%;border:0;background:none;resize:none;outline:0;overflow
 /* 尾部留白由 .ed-body::after 的 spacer 承担(见下),不放在 padding 里:
    padding 计入镜像测量,短文本时会和"textarea 至少一屏高"的下限互相抵消,
    反而不产生可滚余量(实测短文本 padding 362px 时 scrollHeight 仍等于视口) */
-padding:20px 22px 46px;font:400 var(--ed-fs)/1.9 var(--font-note);color:var(--ink);caret-color:var(--accent);
+padding:var(--ed-pad) var(--ed-pad) 46px;font:400 var(--ed-fs)/var(--ed-lh) var(--font-note);color:var(--ink);caret-color:var(--accent);
 overflow-wrap:anywhere;min-height:200px;
 }
 #edContent::placeholder{color:var(--ink2);opacity:.6}

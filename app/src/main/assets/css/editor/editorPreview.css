@@ -4,7 +4,7 @@
 * @version     1.1.0
 */
 /* @region 编辑器预览样式 */
-.md-view{width:100%;padding:20px 22px 50px;font-size:var(--ed-fs);line-height:1.9;font-family:var(--font-note)}
+.md-view{width:100%;padding:var(--ed-pad) var(--ed-pad) 50px;font-size:var(--ed-fs);line-height:var(--ed-lh);font-family:var(--font-note)}
 .md-view h1{font:800 24px/1.3 var(--font-d);margin:18px 0 10px}
 .md-view h2{font:800 20px/1.3 var(--font-d);margin:16px 0 9px}
 .md-view h3{font:700 17px var(--font-d);margin:14px 0 7px}
