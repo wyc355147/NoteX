@@ -26,6 +26,7 @@ object PickLauncher {
     private const val PREF = "notex_bridge"
     private const val KEY_PICK_CB = "pick_cb"
     private const val KEY_PERM_CB = "perm_cb"
+    private const val KEY_NOTIFY_CB = "notify_cb"
     private const val KEY_MEDIA_ASKED = "media_asked"
 
     /** 记录本次选择请求的回调名并调起系统选择器 */
@@ -145,23 +146,56 @@ object PickLauncher {
         }
     }
 
+    /** 是否已具备通知权限：Android 13+ 查 POST_NOTIFICATIONS，更早版本恒为 true */
+    fun hasNotificationPermission(activity: Activity): Boolean =
+        Build.VERSION.SDK_INT < 33 || activity.checkSelfPermission(
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+
     /**
      * 申请通知权限（Android 13+ 的 POST_NOTIFICATIONS 是运行时权限）。
      * 不申请的话系统会静默丢弃所有通知——备份完成提示、系统邮件提醒都会失效。
-     * 结果不回调前端：前端 notify 本身没有返回值语义，拿不到权限时静默降级即可。
+     * 回调结果：0=允许 1=拒绝（Android 13 以下恒 0，不弹窗）。
+     * 引导页与设置页都用它，回调后由前端刷新权限状态徽标。
      */
-    fun requestNotificationPermission(activity: Activity) {
-        if (Build.VERSION.SDK_INT < 33) return
-        if (activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-        ) return
+    fun requestNotificationPermission(activity: Activity, cbName: String, env: BridgeEnv) {
+        if (hasNotificationPermission(activity)) {
+            env.callback(cbName, "0")
+            return
+        }
+        if (Build.VERSION.SDK_INT < 33) {
+            env.callback(cbName, "0")
+            return
+        }
+        activity.getSharedPreferences(PREF, Activity.MODE_PRIVATE)
+            .edit().putString(KEY_NOTIFY_CB, cbName).apply()
         try {
             activity.requestPermissions(
                 arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                 REQUEST_NOTIFY
             )
         } catch (_: Exception) {
+            env.callback(cbName, "-1")
         }
+    }
+
+    /** 是否允许安装未知应用（应用内更新安装的前提） */
+    fun hasInstallPermission(activity: Activity): Boolean =
+        Build.VERSION.SDK_INT < 26 || activity.packageManager.canRequestPackageInstalls()
+
+    /** 跳「安装未知应用」授权页（Android 8+ 需用户手动开启，无运行时弹窗） */
+    fun openInstallPermissionSettings(activity: Activity): Boolean = try {
+        if (Build.VERSION.SDK_INT >= 26 && !activity.packageManager.canRequestPackageInstalls()) {
+            activity.startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + activity.packageName)
+                )
+            )
+        }
+        true
+    } catch (_: Exception) {
+        false
     }
 
 
@@ -212,7 +246,14 @@ object PickLauncher {
         env: BridgeEnv
     ): Boolean {
         if (requestCode == REQUEST_NOTIFY) {
-            // 通知权限结果无需回调前端，仅记录便于排查
+            val sp = activity.getSharedPreferences(PREF, Activity.MODE_PRIVATE)
+            val cb = sp.getString(KEY_NOTIFY_CB, "") ?: ""
+            sp.edit().remove(KEY_NOTIFY_CB).apply()
+            if (cb.isNotEmpty()) {
+                val granted = grantResults.isNotEmpty() &&
+                        grantResults[0] == PackageManager.PERMISSION_GRANTED
+                env.callback(cb, if (granted) "0" else "1")
+            }
             return true
         }
         if (requestCode != REQUEST_PERM) return false

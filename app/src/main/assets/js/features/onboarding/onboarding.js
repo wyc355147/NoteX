@@ -27,10 +27,10 @@ return true;
 }
 window.__yunjiOnboarding=!_obReadFlag('onboarded')||!_obReadFlag('agreed');
 let _obReconsent=false;
-/* 三步总数:导航方式 → 账户信息 → 协议。
-   重新同意协议(仅协议变更)只走第 3 步,进度条由 CSS 隐藏,
+/* 四步总数:导航方式 → 账户信息 → 权限统一申请 → 协议。
+   重新同意协议(仅协议变更)只走协议步(第 4 步),进度条由 CSS 隐藏,
    所以下面的步数只用于完整引导的进度指示 */
-const OB_TOTAL=3;
+const OB_TOTAL=4;
 let _obStep=1;
 /* 第 2 步输入框的内存值:用户来回切步时输入内容不丢;
    不逐字写库,只在离开该步时提交一次(见 _obCommitProfile) */
@@ -87,7 +87,7 @@ _on($('#obSheetOverlay'),'click',e=>{if(e.target===$('#obSheetOverlay'))closeObS
    - 已经处于 active 的步不重复添加,避免初次进入时把入场动画打断重播;
    顶部三点进度同步更新:is-on 标当前步,is-done 标走过的步 */
 function _obSteps(){
-return [$('.ob-step-1'),$('.ob-step-2'),$('.ob-step-3')];
+return [$('.ob-step-1'),$('.ob-step-2'),$('.ob-step-2b'),$('.ob-step-3')];
 }
 function _obSyncProgress(){
 var p=$('#obProgress');
@@ -263,7 +263,15 @@ blurActive();
 _obCommitProfile();
 _obShowStep(3,false);
 });
-/* 第 3 步:协议确认 */
+/* 第 2b 步:权限统一申请(只列清单,点哪项申请哪项) */
+_on($('#obPerms'),'click',e=>{
+const btn=e.target.closest('.ob-perm');
+if(!btn)return;
+_obRequestPerm(btn.getAttribute('data-perm')||'');
+});
+_on($('#obNext3'),'click',()=>{_obShowStep(4,false);});
+_on($('#obSkipPerm'),'click',()=>{_obShowStep(4,false);});
+/* 第 3 步(协议):确认 */
 const agreeCheck=$('#obAgreeCheck');
 const confirmBtn=$('#obConfirm');
 _on(agreeCheck,'change',()=>{confirmBtn.disabled=!agreeCheck.checked;});
@@ -281,11 +289,55 @@ _on(ob,'click',e=>{
 if(e.target.closest('[data-ob-back]'))obStepBack();
 });
 /* 重新同意协议:直接落在协议步,不经过前两步 */
-_obShowStep(_obReconsent?3:1,false);
+_obShowStep(_obReconsent?4:1,false);
 _obSyncHello();
 _obSyncAvatar();
+_obSyncPerms();
 if(typeof native!=='undefined'&&native.bindBack)native.bindBack();
 }
+/* @region 权限统一申请步骤 */
+/* 设计约束:引导页不主动弹任何系统窗口。
+   这一页只是清单——用户点哪一项,才申请哪一项;不点、点"稍后再说"都能进入协议。
+   状态徽标读系统真实状态(桥接层),从系统设置返回时由 visibilitychange 复查;
+   Android 11+ 的"所有文件访问"与"安装未知应用"只能跳设置页,用户返回后补一次刷新。 */
+function _obPermReady(kind){
+try{
+if(typeof window.webapp!=='object'||!window.webapp)return false;
+if(kind==='notif')return typeof webapp.hasNotificationPermission==='function'?!!webapp.hasNotificationPermission():true;
+if(kind==='allfiles')return typeof webapp.hasAllFilesAccess==='function'?!!webapp.hasAllFilesAccess():true;
+if(kind==='install')return typeof webapp.hasInstallPermission==='function'?!!webapp.hasInstallPermission():true;
+}catch(e){}
+return false;
+}
+function _obSyncPerms(){
+var rows=document.querySelectorAll('.ob-perm');
+for(var i=0;i<rows.length;i++){
+var btn=rows[i];
+var kind=btn.getAttribute('data-perm')||'';
+var ok=_obPermReady(kind);
+btn.classList.toggle('is-on',ok);
+var st=btn.querySelector('.ob-perm-state');
+if(st)st.textContent=ok?'已开启':'未开启';
+}
+}
+function _obRequestPerm(kind){
+try{
+if(kind==='notif'&&typeof webapp.requestNotificationPermission==='function'){
+webapp.requestNotificationPermission('__obPermRefresh');
+}else if(kind==='allfiles'&&typeof webapp.requestAllFilesAccess==='function'){
+webapp.requestAllFilesAccess('__obPermRefresh');
+}else if(kind==='install'&&typeof webapp.openInstallPermissionSettings==='function'){
+webapp.openInstallPermissionSettings();
+}
+}catch(e){}
+setTimeout(_obSyncPerms,700);
+}
+window.__obPermRefresh=function(){setTimeout(_obSyncPerms,150);};
+/* 从系统设置返回:补一次状态刷新(权限可能刚被打开) */
+document.addEventListener('visibilitychange',function(){
+if(document.visibilityState==='visible'&&window.__yunjiOnboarding)_obSyncPerms();
+});
+/* @endregion */
 /* 系统返回键与页面返回按钮共用:
    - 重新同意协议:没有可回退的步,返回 false 交给 nativeBack 吞键;
    - 第 1 步:同样返回 false,由 nativeBack 提示"请先完成初始设置";
@@ -317,6 +369,10 @@ ob.classList.add('ob-leave');
 setTimeout(()=>{
 ob.remove();document.body.classList.remove('boot');
 if(typeof native!=='undefined'&&native.unlockSplash)native.unlockSplash();
+/* 引导期间 body.locked 会让启动问候主动放弃,这里补一次:
+   首次进入完成引导后才算"真正进入应用",此时问候一次是自然时机;
+   careWelcome 内部自己判断总开关是否打开,关闭时直接返回 */
+if(typeof careWelcome==='function')setTimeout(function(){try{careWelcome();}catch(e){}},200);
 },820);
 }
 /* @endregion */

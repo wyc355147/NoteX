@@ -90,8 +90,23 @@ if(typeof opts.onClose==='function'){try{opts.onClose('action');}catch(e){}}
 };
 t.appendChild(b);
 }
+/* 次要动作(action2):与主动作并排、弱样式。
+   用于"今天不再提示"这类非破坏性的当天静音,让用户在通知里就能控制,
+   不必进设置、也不必等下次打开——这是通知"不打扰"设计的一部分 */
+var act2=(opts.action2&&opts.action2.label)?opts.action2:null;
+if(act2){
+var b2=document.createElement('button');b2.type='button';b2.className='toast-btn-alt';
+b2.textContent=String(act2.label);
+b2.onclick=function(){
+try{if(typeof act2.run==='function')act2.run();}catch(e){}
+dismissToast();
+if(typeof opts.onClose==='function'){try{opts.onClose('action2');}catch(e){}}
+};
+t.appendChild(b2);
+}
 if(typeof fillIcons==='function'){try{fillIcons(t);}catch(e){}}
-mountToast(t,opts.timeout||(act?9000:6000),!!act);
+var hasAct=!!act||!!act2;
+mountToast(t,opts.timeout||(hasAct?9000:6000),hasAct);
 }
 /* @endregion */
 /* @region 滑动划走 */

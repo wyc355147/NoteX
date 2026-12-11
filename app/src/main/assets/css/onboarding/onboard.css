@@ -76,7 +76,8 @@ color:var(--accent);font:600 13.5px var(--font-b);cursor:pointer;transition:var(
 /* 重新同意协议时只走第 3 步(协议),第 1、2 步与进度条、返回按钮一并隐藏:
    这类用户资料早已填过,不应该让他们再走一遍账户步骤 */
 html[data-ob="reconsent"] .ob-step-1,
-html[data-ob="reconsent"] .ob-step-2{display:none}
+html[data-ob="reconsent"] .ob-step-2,
+html[data-ob="reconsent"] .ob-step-2b{display:none}
 html[data-ob="reconsent"] .ob-step-3{display:flex}
 html[data-ob="reconsent"] .ob-back,
 html[data-ob="reconsent"] .ob-progress{display:none}
@@ -128,7 +129,30 @@ box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent);
 /* 欢迎语随昵称实时变化:只换 <b> 内文本,下划线是"这是一个名字"的轻标记 */
 .ob-hello{font:500 13px/1.5 var(--font-b);color:var(--ink2);margin-top:-14px}
 .ob-hello b{color:var(--ink);font-weight:700;border-bottom:2px solid color-mix(in srgb,var(--accent) 42%,transparent);padding-bottom:1px}
-.ob-skip{
+/* @region 权限统一申请步骤(v1.8.0)
+   列表行 = 图标 + 名称/说明 + 状态徽标;
+   行本身是按钮,点一下才申请对应权限(不主动弹窗);
+   已开启时整行淡强调底、徽标换强调色,未开启保持中性 */
+.ob-perms{display:flex;flex-direction:column;gap:10px}
+.ob-perm{
+display:flex;align-items:center;gap:12px;width:100%;
+padding:var(--sp-3) var(--sp-4);border:1px solid var(--line2);border-radius:var(--r-lg);
+background:var(--surface);text-align:left;cursor:pointer;
+transition:background var(--dur-base) var(--ease),border-color var(--dur-base) var(--ease);
+}
+.ob-perm:hover{border-color:var(--line)}
+.ob-perm:active{transform:scale(.985)}
+.ob-perm.is-on{background:var(--accent-soft,color-mix(in srgb,var(--accent) 8%,var(--surface)));border-color:color-mix(in srgb,var(--accent) 34%,var(--line2))}
+.ob-perm-ico{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--fill);color:var(--ink2)}
+.ob-perm.is-on .ob-perm-ico{background:color-mix(in srgb,var(--accent) 16%,var(--fill));color:var(--accent)}
+.ob-perm-ico svg{width:19px;height:19px}
+.ob-perm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ob-perm-txt b{font:600 14px var(--font-b);color:var(--ink)}
+.ob-perm-txt i{font:400 11.5px var(--font-b);color:var(--ink2);font-style:normal}
+.ob-perm-state{flex:0 0 auto;font:500 11.5px var(--font-b);color:var(--ink2);padding:4px 10px;border-radius:999px;background:var(--fill)}
+.ob-perm.is-on .ob-perm-state{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--fill))}
+/* @endregion */
+.ob-skip{.ob-skip{
 align-self:center;padding:0;border:0;background:none;
 font:500 12.5px var(--font-b);color:var(--ink2);cursor:pointer;
 transition:color var(--dur-base) var(--ease),transform var(--dur-base) var(--ease);

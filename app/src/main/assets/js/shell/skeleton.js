@@ -248,15 +248,17 @@ document.body.insertAdjacentHTML('beforeend',
    引导期导航选择卡片(#obOptions)与设置面板中的导航卡片结构一致,
    但独立存在——引导期设置面板尚未交互,两份结构不能复用
 
-   v1.7.0 引导拆为三步(原为"导航 → 协议"两步):
-   ├ ob-step-1 导航方式(原有结构,未改);
-   ├ ob-step-2 账户信息(新增):昵称 + 头像,写入「我的」页同一份 profile 资料,
-   │            可整步跳过(跳过即沿用默认「笔记用户」与默认头像);
-   └ ob-step-3 协议确认(即原 ob-step-2 的内容,顺序与 class 同步后移一位)。
-   三处 id 的语义要一起读:
+   v1.8.0(当前)引导为四步:
+   ├ ob-step-1   导航方式(原有结构,未改);
+   ├ ob-step-2   账户信息:昵称 + 头像,可整步跳过;
+   ├ ob-step-2b  权限统一申请(新增):通知/所有文件访问/安装未知应用,
+   │             只列清单不主动弹窗,用户点哪项申请哪项,可全部跳过;
+   └ ob-step-3   协议确认(同意即进入应用)。
+   四处 id 的语义要一起读:
    - #obNext  第 1 步的"下一步";
    - #obNext2 第 2 步的"继续";
-   - #obConfirm 第 3 步的"同意并进入"(点击即 finishOnboarding)。
+   - #obNext3 权限步骤的"下一步";
+   - #obConfirm 协议步骤的"同意并进入"(点击即 finishOnboarding)。
    步骤切换的显隐、方向动画与进度同步统一由 onboarding.js 的 _obShowStep 驱动,
    本文件只提供静态骨架,不写任何内联事件。
    #obProgress 只在完整引导中显示:重新同意协议(data-ob="reconsent")时,
@@ -267,12 +269,12 @@ document.body.insertAdjacentHTML('beforeend',
 document.body.insertAdjacentHTML('beforeend',
 '<div class="onboard" id="onboard">'+
 '<div class="ob-inner">'+
-/* 进度指示:三个圆点,当前步拉成胶囊(规则见 onboard.css)。
-   不附带 "1 / 3" 之类的数字计数——三步的短流程里,点的位置已经表达了"走到哪",
+/* 进度指示:四个圆点,当前步拉成胶囊(规则见 onboard.css)。
+   不附带 "1 / 4" 之类的数字计数——短流程里,点的位置已经表达了"走到哪",
    再叠一个数字只是把同一个信息说两遍,还会把视线从标题上拉走。
    aria-hidden:进度是纯装饰,步骤语义由各步标题承载,不该被读屏重复播报 */
 '<div class="ob-progress" id="obProgress" aria-hidden="true">'+
-'<i class="is-on"></i><i></i><i></i>'+
+'<i class="is-on"></i><i></i><i></i><i></i>'+
 '</div>'+
 '<div class="ob-step ob-step-1 is-active">'+
 '<div class="ob-options" id="obOptions">'+
@@ -327,6 +329,36 @@ document.body.insertAdjacentHTML('beforeend',
 '<p class="ob-hello" id="obHello">你好，<b>笔记用户</b></p>'+
 '<button class="btn btn-accent ripple ob-next" id="obNext2">继续</button>'+
 '<button class="ob-skip" id="obSkip" type="button">稍后再说</button>'+
+'</div>'+
+/* 第 2b 步(新增):权限统一申请。
+   设计取舍:不在这里主动弹任何系统窗口——引导页只列清单,
+   用户点哪一项才申请哪一项,不点也能继续("稍后再说")。
+   每项右侧状态徽标实时反映系统真实状态;从系统设置返回时由
+   onboarding.js 的 visibilitychange 复查刷新。
+   三项都是"提升体验"权限,不影响写笔记本身,所以允许全部跳过。 */
+'<div class="ob-step ob-step-2b">'+
+'<button class="ibtn ripple ob-back" data-ob-back title="返回上一步" aria-label="返回上一步"><span data-ico="back"></span></button>'+
+'<h2 class="ob-title">需要一点权限</h2>'+
+'<p class="ob-desc">按需开启，不开启也能正常写笔记；用到对应功能时再申请也可以。</p>'+
+'<div class="ob-perms" id="obPerms">'+
+'<button class="ob-perm" data-perm="notif" type="button">'+
+'<span class="ob-perm-ico"><span data-ico="bell"></span></span>'+
+'<span class="ob-perm-txt"><b>通知</b><i>备份完成与更新提醒</i></span>'+
+'<span class="ob-perm-state" data-state="notif">未开启</span>'+
+'</button>'+
+'<button class="ob-perm" data-perm="allfiles" type="button">'+
+'<span class="ob-perm-ico"><span data-ico="folder"></span></span>'+
+'<span class="ob-perm-txt"><b>所有文件访问</b><i>把备份保存到公共存储</i></span>'+
+'<span class="ob-perm-state" data-state="allfiles">未开启</span>'+
+'</button>'+
+'<button class="ob-perm" data-perm="install" type="button">'+
+'<span class="ob-perm-ico"><span data-ico="dl"></span></span>'+
+'<span class="ob-perm-txt"><b>安装未知应用</b><i>应用内直接更新版本</i></span>'+
+'<span class="ob-perm-state" data-state="install">未开启</span>'+
+'</button>'+
+'</div>'+
+'<button class="btn btn-accent ripple ob-next" id="obNext3">下一步</button>'+
+'<button class="ob-skip" id="obSkipPerm" type="button">稍后再说</button>'+
 '</div>'+
 /* 第 3 步:协议(即原第 2 步,class 与顺序后移一位) */
 '<div class="ob-step ob-step-3">'+

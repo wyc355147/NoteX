@@ -71,6 +71,22 @@ class WebAppBridge(
     @JavascriptInterface fun requestAllFilesAccess(cbName: String) =
         PickLauncher.requestAllFilesAccess(env.activity, cbName, env)
 
+    /** 是否已具备通知权限（Android 13+ POST_NOTIFICATIONS；更早版本恒 true） */
+    @JavascriptInterface fun hasNotificationPermission(): Boolean =
+        PickLauncher.hasNotificationPermission(env.activity)
+
+    /** 申请通知权限；回调 0=允许 1=拒绝 -1=异常 */
+    @JavascriptInterface fun requestNotificationPermission(cbName: String) =
+        PickLauncher.requestNotificationPermission(env.activity, cbName, env)
+
+    /** 是否允许安装未知应用（应用内更新安装的前提） */
+    @JavascriptInterface fun hasInstallPermission(): Boolean =
+        PickLauncher.hasInstallPermission(env.activity)
+
+    /** 跳「安装未知应用」授权页；返回 false 表示跳转失败 */
+    @JavascriptInterface fun openInstallPermissionSettings(): Boolean =
+        PickLauncher.openInstallPermissionSettings(env.activity)
+
     @JavascriptInterface fun stayfile(path: String): Boolean = files.stayfile(path)
     @JavascriptInterface fun gainsize(path: String): Long = files.gainsize(path)
     @JavascriptInterface fun readfileChunk(path: String, offset: Int, length: Int, cbName: String) =

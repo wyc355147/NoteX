@@ -165,7 +165,7 @@ if(typeof CareData!=='undefined'){
 try{CareData.trackLaunch();}catch(e){}
 try{CareData.snapshotPrefs();}catch(e){}
 }
-/* 人性化关注(设置→行为,默认开):这里只把时机交出去,
+/* 人性化关注(设置→行为,默认关闭):这里只把时机交出去,
    "要不要问候、说什么、几点算深夜"全部由 js/features/care/care.js 自己判断——
    启动装配不该知道文案与频率这些细节;
    放在图片迁移之后:迁移是低优先级的后台活,不该插在问候与首屏之间 */
@@ -364,5 +364,35 @@ _bgLeftAt=0;
 }catch(e){}
 });
 window.addEventListener('pagehide',function(){try{releaseIfInput();}catch(e){}});
+})();
+/* @endregion */
+
+/* @region 权限丢失检查(v1.8.0)
+   回到前台时对比"曾授权"记录:被用户/系统撤销的权限(通知/所有文件访问/
+   安装未知应用)用应用内通知提示一次,可一键去重开;从未开过的不打扰。
+   扫描本身会把仍有效的权限记为"曾授权",因此任何路径开权限都会被自动记住。 */
+(function(){
+var _permNoticed=false;
+function _permScan(){
+if(_permNoticed)return;
+try{
+if(typeof permRevokedList!=='function')return;
+var revoked=permRevokedList();
+if(!revoked.length)return;
+_permNoticed=true;
+var NAMES=window.PERM_NAMES||{},parts=[];
+for(var i=0;i<revoked.length;i++)parts.push(NAMES[revoked[i]]||revoked[i]);
+if(typeof notice==='function'){
+notice({
+title:'权限已被关闭',
+text:parts.join('、')+' 已被系统关闭，重新开启后对应功能会恢复。',
+action:{label:'去开启',run:function(){if(typeof permRepair==='function')permRepair(revoked[0],function(){});}}
+});
+}
+}catch(e){}
+}
+document.addEventListener('visibilitychange',function(){
+if(document.visibilityState==='visible')setTimeout(_permScan,600);
+});
 })();
 /* @endregion */

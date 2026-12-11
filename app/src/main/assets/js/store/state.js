@@ -158,15 +158,16 @@ const notesReady=_notesReadyPromise;
    trashExpireWarn:回收站临期提醒开关,默认 false;
    trashClearNotice:自动清空后的"已清空 N 篇"提醒(含撤回)开关,默认 false;
    autoCheckUpdate:每次启动应用时静默检查一次新版本(发现更新才提示),默认 true;
-   humanCare:人性化关注总开关,默认启用;启用后在进入应用时按当下时段问候,
+   humanCare:人性化关注总开关,默认关闭;启用后在进入应用时按当下时段问候,
    并按记录状况给一句贴合当下的提示(实现见 js/features/care/care.js)。
    关闭后所有子项一并失效,子项不再单独生效——避免"总开关关了子项还在跑"的困惑。
+   老用户已显式打开过的保持原值;新装用户默认不打扰,需要时自己去设置里打开。
+   呈现渠道统一走应用内通知(notify.js 的 notice),不再有浮窗卡片、
+   也不再提供"应用内通知"独立开关;careToast/careInbox 均为已废弃字段,
+   仅在下方的 careVer 迁移中清理,不参与新默认值与运行时判断;
    启动问候、状态洞察、继续上次入口与问候频率(v3 前为独立开关/分段)现已恒开,
    不再有对应设置字段;careGreeting/careInsight/careResume/careFreq 仅在迁移中
    被删除,不参与新默认值与运行时判断;
-   careToast:应用内通知,默认 false(走卡片式浮窗);开启后用底部通知条代替浮窗;
-    careInbox:关注中心字段已随该功能移除而废弃,仅在下方的 careVer 迁移中读取旧值
-   以正确继承 careToast,不再是有效设置项;
    careNight:深夜轻语,默认 true;23:00–04:59 换成更轻的语气,不催促用户在深夜写长文;
    careNightEdit:深夜连续编辑提醒,默认 true;是 careNight 的二级子项,
    深夜连续编辑达到阈值时提示休息,每晚至多一次
@@ -177,13 +178,15 @@ quickScroll:true,quickScrollReverse:false,smartScroll:true,indentFirst:true,inde
 shareMode:'text',shareFormat:'auto',shareThreshold:200,privacyQuickIn:false,
 trashDays:'30',trashExpireWarn:false,trashClearNotice:false,
 autoCheckUpdate:true,
-humanCare:true,careToast:false,careInbox:true,careNight:true,careNightEdit:true},store.get('settings',{}));
+humanCare:false,careInbox:true,careNight:true,careNightEdit:true},store.get('settings',{}));
 /* careVer 迁移到 3:旧的 careInbox 语义是"使用内部通知",旧 true 表示
-   只收进关注入口、不弹浮窗——对应新的 careToast=true(应用内通知);
+   只收进关注入口、不弹浮窗——新版本渠道统一为应用内通知(固定渠道),
+   careToast 不再存在,历史值直接删除;
    新的 careInbox 表示"关注中心留档",默认常开,所以无条件置 true;
    已删除的四个旧字段从持久化对象里清掉,避免备份/导出继续携带死设置 */
 if(settings.careVer!==3){
-if(settings.careToast==null)settings.careToast=(settings.careInbox===true);
+/* careToast 已废弃(统一应用内通知),历史值不继承,直接删除 */
+delete settings.careToast;
 settings.careInbox=true;
 delete settings.careGreeting;
 delete settings.careInsight;

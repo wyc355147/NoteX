@@ -269,8 +269,9 @@ document.body.insertAdjacentHTML('beforeend',
    总开关关闭时子项整体收起,避免"总开关关了子项还亮着"的割裂感。
    v3.0.0 精简:问候语、状态洞察、继续上次入口、问候频率不再给开关,
    这些是"应用怎么对待我"的底色,行为恒开——给了开关只会让人反复纠结
-   要不要关掉一句问候;留下的开关只回答三个现实问题:
-   提示从哪儿出来(应用内通知)、要不要留一份底(关注中心)、
+   要不要关掉一句问候。
+   v5.0 变更:呈现渠道统一为应用内通知,不再提供"应用内通知"开关;
+   关怀默认关闭,设置里只留两个现实问题——总开关(要不要问候)、
    深夜要不要轻(深夜轻语,其下再细分连续编辑提醒)。
    深夜轻语的细分项收进内层 .set-sub(id=careNightDetail),它是深夜模式
    的一个子行为,与"深夜轻语"平铺会抢同一层语义 */
@@ -280,16 +281,10 @@ document.body.insertAdjacentHTML('beforeend',
 '<span class="lab-ico" data-ico="care"></span>'+
 '<div><div class="lab">人性化关注</div><div class="sub">按进入时间问候，并提示记录状态</div></div>'+
 '</div>'+
-'<button class="switch" id="humanCareSwitch" role="switch" aria-checked="true"><i></i></button>'+
+'<button class="switch" id="humanCareSwitch" role="switch" aria-checked="false"><i></i></button>'+
 '</div>'+
 '<div class="set-sub" id="humanCareDetail">'+
 '<div class="set-sub-inner">'+
-'<div class="set-row">'+
-'<div class="set-row-main">'+
-'<div><div class="lab">应用内通知</div><div class="sub">用底部通知条代替浮窗</div></div>'+
-'</div>'+
-'<button class="switch" id="careToastSwitch" role="switch" aria-checked="false"><i></i></button>'+
-'</div>'+
 '<div class="set-row">'+
 '<div class="set-row-main">'+
 '<div><div class="lab">深夜轻语</div><div class="sub">23:00–04:59 使用更轻的提示语</div></div>'+

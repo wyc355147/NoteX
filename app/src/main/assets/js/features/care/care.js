@@ -5,22 +5,22 @@
 */
 'use strict';
 /* @region 模块说明 */
-/* "人性化关注"是应用对用户的说话方式,不是功能入口。设计约束:
-   1) 两个呈现渠道,由"应用内通知"开关决定,默认走浮窗:
-      - 浮窗卡片(默认):启动后出现一次,6 秒自动退场,可上滑/左右滑动、可点击外部收起;
-      - 应用内通知条(打开开关后):不再弹浮窗,改用应用通用通知系统(notify.js 的 notice),
-        内容更短、不遮挡内容,可滑动收起;
-   2) 关注中心是独立的档案层:无论走浮窗还是通知条,只要关注中心开着就留一份,
-      记录通知的渠道(channel)与当时的记录状态,供用户主动回看,默认开启;
-   3) 触发场景:首次启动、常规启动问候、里程碑、深夜连续编辑提醒;
-   4) 文案全部本地生成,不联网、不调模型;
-   5) 每一层信息只承担一件事,不重复:标题=问候,meta=客观计数,
+/* "人性化关注"是应用对用户的说话方式,不是功能入口。设计约束(v5.0):
+   1) 单一呈现渠道:应用内通知(notify.js 的 notice)。不再有浮窗卡片,
+      也不再提供"应用内通知"独立开关——全应用通知只有一处队列、一处层级,
+      避免与"已保存"等其它提示打架;
+   2) 默认关闭:新装用户不被打扰,需要时自己在设置里打开;
+      总开关关闭时,不提示、不采集编辑分钟、不写任何状态;
+   3) 用户控制:通知上恒有"今天不再提示"次要动作,当天静音;
+   4) 触发场景:首次启动、常规启动问候、里程碑、深夜连续编辑提醒;
+   5) 文案全部本地生成,不联网、不调模型;
+   6) 每一层信息只承担一件事,不重复:标题=问候,meta=客观计数,
       正文=一句提示或建议,按钮=动作;正文已提到的信息不再进 meta;
-   6) 文案按"候选池 + 打分 + 近期去重"选取,同一场景换着说;
-   7) 深夜(23:00–04:59)降调;连续编辑达到阈值再提醒一次(每晚至多一次);
+   7) 文案按"候选池 + 打分 + 近期去重"选取,同一场景换着说;
+   8) 深夜(23:00–04:59)降调;连续编辑达到阈值再提醒一次(每晚至多一次);
       深夜语气由"深夜轻语"控制,深夜连续编辑提醒是该子项下的独立开关;
-   8) 隐私空间(privacy.html)完全不出现,也不写入任何数据;
-   9) 只读 settings 与 notes,写操作仅限 careState(去重、关注中心列表)。 */
+   9) 隐私空间(privacy.html)完全不出现,也不写入任何数据;
+  10) 只读 settings 与 notes,写操作仅限 careState(去重、静音日)。 */
 /* @endregion */
 
 /* @region 时段与问候 */
@@ -421,19 +421,14 @@ return s||'未命名笔记';
 }
 /* @endregion */
 
-/* @region 通知渠道 */
-/* 关注中心抽屉已移除,问候卡/应用内通知/深夜轻语照常保留。
-   careToast 决定呈现形态:true=应用内通知条,false=浮窗问候卡。 */
-function careToastOn(){
-return settings.careToast===true;
-}
-/* 兼容旧调用点(探针/外部):关注中心移除后恒为 false,不再留档 */
+/* @region 通知渠道（统一应用内通知，无渠道开关） */
+/* 浮窗卡片与关注中心抽屉都已移除:人性化关注只有一种呈现——应用内通知。
+   以下兼容函数保留给旧探针/外部脚本调用,语义固定为"不留档、无渠道切换" */
 function careInboxOn(){
 return false;
 }
-/* 兼容旧调用点(探针/外部):历史语义是"开了内部通知就不弹卡" */
 function careInboxMode(){
-return careInboxOn()&&careToastOn();
+return false;
 }
 /* 关注中心的列表/红点/归档已随抽屉一并移除,仅保留上面的渠道判定兼容函数 */
 /* 关注中心抽屉相关函数已移除;下方 careActRun 保留供卡片/通知动作复用 */
@@ -448,230 +443,41 @@ else if(typeof act.run==='function'){act.run();}
 }
 /* @endregion */
 
-/* @region 问候卡渲染 */
-/* 卡片直接注入 body,不进任何既有容器:看板/侧栏/顶栏都会被 renderAll 整体重绘,
-   塞进去可能在某次重绘后消失;fixed 定位也没有别的模块会把它挤走。
-   排版回到两段式:图标 + 标题/正文,数据行,动作行。
-   顶部那道短横不是装饰,是"可以推走"的手势提示 */
-const CARE_CARD_HTML=
-'<div class="care-card" id="careCard" role="status" aria-live="polite">'+
-'<i class="care-grip"></i>'+
-'<div class="care-main">'+
-'<span class="care-ico" id="careIco"></span>'+
-'<div class="care-text">'+
-'<b class="care-title" id="careTitle"></b>'+
-'<div class="care-meta" id="careMeta" hidden></div>'+
-'<p class="care-sub" id="careSub"></p>'+
-'</div>'+
-'</div>'+
-'<div class="care-foot">'+
-'<button class="care-btn" id="careAction" type="button" hidden></button>'+
-'<button class="care-quiet" id="careQuiet" type="button">今天不再提示</button>'+
-'<button class="care-x" id="careClose" type="button" aria-label="关闭"><span data-ico="x"></span></button>'+
-'</div>'+
-'</div>';
-var careTimer=null;
-var CARE_AUTO_MS=6000;
-function careCardEl(){
-var el=document.getElementById('careCard');
-if(el)return el;
-var host=document.body;
-if(!host)return null;
-host.insertAdjacentHTML('beforeend',CARE_CARD_HTML);
-el=document.getElementById('careCard');
-if(el&&typeof fillIcons==='function')fillIcons(el);
-return el;
-}
-function careArmAutoHide(ms){
-if(careTimer){clearTimeout(careTimer);careTimer=null;}
-careTimer=setTimeout(function(){careHideCard();},ms||CARE_AUTO_MS);
-}
-function careDragReset(el){
-if(!el)return;
-el.classList.remove('is-drag');
-el.style.transform='';
-el.style.opacity='';
-}
-function careHideCard(){
-var el=document.getElementById('careCard');
-if(!el)return;
-if(careTimer){clearTimeout(careTimer);careTimer=null;}
-el.classList.remove('is-drag');
-el.style.transform='';
-el.style.opacity='';
-el.classList.remove('is-on');
-}
-/* 数据行:客观计数,与正文去重(正文提过"今天/连续/字"就不再重复),
-   至多三条,拼成一行——放回正文下面,不做成标签块 */
-function careSetMeta(arr){
-var host=document.getElementById('careMeta');
-if(!host)return;
-var parts=(arr||[]).slice(0,3);
-host.textContent=parts.join(' · ');
-host.hidden=!parts.length;
-}
-function careShowCard(hi,line,meta,ico,action){
-var el=careCardEl();
-if(!el)return;
-var tEl=document.getElementById('careTitle');
-var sEl=document.getElementById('careSub');
-var iEl=document.getElementById('careIco');
-if(tEl)tEl.textContent=hi;
-if(sEl)sEl.textContent=line||'';
-careSetMeta(meta);
-if(iEl)iEl.innerHTML=ICON[ico]||ICON.care||'';
-el.classList.toggle('is-night',careNightOn(Date.now()));
-var btn=document.getElementById('careAction');
-if(btn){
-/* 按钮用 onclick 覆盖而不是 addEventListener:卡片是单例节点,
-   重复展示时不应累积监听器 */
-if(action&&action.label){
-btn.hidden=false;
-btn.textContent=action.label;
-btn.onclick=function(){
-careHideCard();
-try{action.run();}catch(e){}
-};
-}else{
-btn.hidden=true;
-btn.onclick=null;
-}
-}
-var quiet=document.getElementById('careQuiet');
-if(quiet){
-quiet.hidden=false;
-quiet.onclick=function(){
-careSaveState({quietDay:careDayKey(Date.now())});
-careHideCard();
-toast('今天不再提示');
-};
-}
-careDragReset(el);
-el.classList.add('is-on');
-careArmAutoHide(CARE_AUTO_MS);
-}
-/* @endregion */
-
-/* @region 滑动与点击收起 */
-/* 手势与系统通知一致:左右滑或上滑把卡片带走,松手前跟随手指并淡出。
-   位移用内联 transform 覆盖(基础位移仍是 translateX(-50%),否则卡片会跳位);
-   判定阈值按卡片宽度比例而不是固定像素,窄屏与平板手感一致;
-   按钮区域不接管手势,避免"想点继续上次却把卡片滑走";
-   点击卡片以外的任何位置也收起——这是浮层最基本的礼貌 */
-function careDragTo(el,dx,dy){
-el.style.transform='translateX(calc(-50% + '+dx+'px)) translateY('+dy+'px)';
-var p=Math.min(1,Math.max(Math.abs(dx)/260,Math.abs(dy)/200));
-el.style.opacity=String(Math.max(.15,1-p*.9));
-}
-function careDismiss(el,dx,dy){
-var w=el.offsetWidth||360;
-var tx=dx,ty=dy;
-if(Math.abs(dx)>=Math.abs(dy)){
-tx=dx>=0?w+60:-(w+60);
-}else{
-ty=dy<0?-160:160;
-tx=dx;
-}
-el.classList.add('is-drag');
-el.style.transform='translateX(calc(-50% + '+tx+'px)) translateY('+ty+'px)';
-el.style.opacity='0';
-el.classList.remove('is-on');
-if(careTimer){clearTimeout(careTimer);careTimer=null;}
-setTimeout(function(){careDragReset(el);},300);
-}
-function careBindCardOnce(){
-var el=careCardEl();
-if(!el||el.__careBound)return;
-el.__careBound=true;
-var x=document.getElementById('careClose');
-if(x){
-x.addEventListener('click',function(e){
-e.stopPropagation();
-careHideCard();
-});
-}
-var sx=0,sy=0,dx=0,dy=0,active=false,axis='';
-el.addEventListener('pointerdown',function(e){
-if(e.pointerType==='mouse'&&e.button!==0)return;
-if(e.target&&e.target.closest&&e.target.closest('.care-btn,.care-x,.care-quiet'))return;
-active=true;axis='';
-sx=e.clientX;sy=e.clientY;dx=0;dy=0;
-if(careTimer){clearTimeout(careTimer);careTimer=null;}
-try{el.setPointerCapture(e.pointerId);}catch(err){}
-});
-el.addEventListener('pointermove',function(e){
-if(!active)return;
-dx=e.clientX-sx;dy=e.clientY-sy;
-if(!axis&&(Math.abs(dx)>7||Math.abs(dy)>7))axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
-if(!axis)return;
-el.classList.add('is-drag');
-if(axis==='x'){careDragTo(el,dx,0);}
-else if(dy<0){careDragTo(el,0,dy);}
-else{careDragTo(el,0,dy*.18);}
-});
-function end(){
-if(!active)return;
-active=false;
-var w=el.offsetWidth||360;
-var outX=Math.abs(dx)>w*.3;
-var outUp=axis==='y'&&dy<-56;
-var outDown=axis==='y'&&dy>130;
-if(outX||outUp||outDown){careDismiss(el,dx,dy);}
-else{careDragReset(el);careArmAutoHide(CARE_AUTO_MS);}
-axis='';dx=0;dy=0;
-}
-el.addEventListener('pointerup',end);
-el.addEventListener('pointercancel',end);
-}
-/* 全局只装一次:卡片不在显示状态时直接返回,不做多余判断 */
-function careBindAnyDismiss(){
-if(window.__careAnyBound)return;
-window.__careAnyBound=true;
-document.addEventListener('pointerdown',function(e){
-var el=document.getElementById('careCard');
-if(el&&el.classList.contains('is-on')){
-if(!el.contains(e.target))careHideCard();
-}
-},true);
-}
+/* @region 问候卡渲染（v5.0 已整体移除） */
+/* 浮窗问候卡（CARE_CARD_HTML / careShowCard / 拖动 / 自动退场 / 点击外部收起）
+   全部移除:人性化关注统一走应用内通知,不再自建浮窗。
+   用户控制收敛为:设置总开关 + 通知自身滑动收起 + 通知上的"今天不再提示"。 */
 /* @endregion */
 
 /* @region 投递 */
-/* 唯一出口。两件事分开做,不再二选一:
-   1) 归档:关注中心开着就留一份(默认开),并记下这次的渠道(channel),
-      用户回看有据可查,也能分清哪些弹过、哪些只是留档;
-   2) 呈现:careToast 开着交给应用通用通知系统(notify.js 的 notice)出条,
-      否则走浮窗卡片。care 不再自建通知通道,渠道只是通用系统的一种形态。
-   文案与动作两边完全一致,区别只在"以什么形态出现" */
+/* 唯一出口：应用内通知（notify.js 的 notice）。
+   care 不再有浮窗、不再有私有通知通道、不再有渠道开关——
+   全应用通知只有一处队列、一处层级、一处手势，避免与其它提示打架。
+   动作优先级：业务动作（继续上次/休息一下）为主；
+   "今天不再提示"作为次要动作恒在，用户随时可以当天静音。
+   文案与动作两边完全一致，不再存在"以什么形态出现"的选择。 */
 function careDeliver(kind,hi,line,meta,ico,action){
 var chips=meta||[];
-if(careToastOn()){
 var label=action&&action.label;
 var runAct=action?function(){careActRun(action);}:null;
+var opts={title:hi||'',text:line||'',icon:ico||'',tone:'care'};
+if(label)opts.action={label:label,run:runAct};
+opts.action2={label:'今天不再提示',run:function(){careQuietToday();}};
 try{
-if(typeof notice==='function'){
-notice({
-title:hi||'',
-text:line,
-icon:ico||'',
-action:label?{label:label,run:runAct}:null,
-tone:'care'
-});
-}else if(label&&typeof toastAct==='function'){
-toastAct(hi?(hi+'，'+line):line,label,runAct);
-}else if(typeof toast==='function'){
-toast(hi?(hi+'，'+line):line);
-}
+if(typeof notice==='function')notice(opts);
+else if(typeof toast==='function')toast(hi?(hi+'，'+line):line);
 }catch(e){}
 if(typeof CareData!=='undefined'&&CareData.trackFeature)CareData.trackFeature('care');
 return 'notice';
 }
-careBindCardOnce();
-careShowCard(hi,line,chips,ico,action);
-if(typeof CareData!=='undefined'&&CareData.trackFeature)CareData.trackFeature('care');
-return 'card';
-}
-/* @endregion */
+/* 当天静音:写入 careState.quietDay,当天所有启动问候不再出现(里程碑/深夜提醒不受影响,
+   那些是行为触发、不是打扰性问候) */
+function careQuietToday(){
+try{
+careSaveState({quietDay:careDayKey(Date.now())});
+}catch(e){}
+if(typeof toast==='function')toast('今天不再提示问候');
+}/* @endregion */
 
 /* @region 深夜编辑提醒 */
 /* 不监听"键盘",只监听编辑内容变化(input):
@@ -686,6 +492,8 @@ return 'card';
 var _careMin={key:'',pending:0,night:0,lastAt:0,session:false};
 function careLogEditMinute(){
 if(typeof window!=='undefined'&&window.__PRIVACY_MODE__)return;
+/* 总开关关闭时不采集:此前只拦了提示、没拦采集,关了关怀仍在后台记分钟 */
+if(typeof settings==='undefined'||!settings||settings.humanCare===false)return;
 var now=Date.now(),d=new Date(now),mi=d.getMinutes();
 var key=careDayKey(now)+'#'+d.getHours()+':'+mi;
 if(_careMin.key===key)return;
@@ -785,8 +593,6 @@ if(main)main.setAttribute('aria-checked',on);
 /* 子项跟随总开关收起:总开关关闭时子项即使仍是开的状态也不展示;
    值本身不重置,重新打开时回到用户之前的选择 */
 if(detail)detail.classList.toggle('is-open',on);
-var t=document.getElementById('careToastSwitch');
-if(t)t.setAttribute('aria-checked',careToastOn());
 var n=document.getElementById('careNightSwitch');
 if(n)n.setAttribute('aria-checked',careOn('careNight'));
 var ne=document.getElementById('careNightEditSwitch');
@@ -816,13 +622,6 @@ setTimeout(function(){careWelcome(true);},220);
 }
 });
 }
-var t=document.getElementById('careToastSwitch');
-if(t)t.addEventListener('click',function(){
-settings.careToast=!careToastOn();
-saveSettings();
-syncCareUI();
-toast(settings.careToast?'已改用应用内通知':'已恢复问候卡');
-});
 var n=document.getElementById('careNightSwitch');
 if(n)n.addEventListener('click',function(){careToggle('careNight','深夜轻语');});
 var ne=document.getElementById('careNightEditSwitch');
@@ -874,7 +673,7 @@ careWaitSplash(function(){
 /* 用户这时可能已经打开编辑器/设置/引导(它们都会给 body 加 locked):
    此刻弹问候只是在打断,放弃本次且不写记录,下次冷启动仍会正常问候;
    force(设置里的预览)不适用这条——预览恰恰发生在设置面板打开时 */
-if(!force&&document.body.classList.contains('locked'))return;
+if(!force&&(document.body.classList.contains('locked')||window.__yunjiOnboarding))return;
 var now=Date.now();
 var slot=careSlotAt(now);
 var night=careNightOn(now);
@@ -895,7 +694,5 @@ CareData.trackLaunch(first?'first':'boot');
 
 /* @region 初始化 */
 careBindSettings();
-careBindCardOnce();
-careBindAnyDismiss();
 careBindEditWatch();
 /* @endregion */

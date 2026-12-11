@@ -133,8 +133,8 @@ class MainActivity : ComponentActivity() {
         // 原样加载迁移前前端入口（前端内部相对引用天然以 assets 为根，一行都不用改）
         webView.loadUrl("file:///android_asset/index.html")
 
-        // Android 13+ 通知权限：不申请则系统静默丢弃所有通知（备份完成提示/系统邮件全部失效）
-        PickLauncher.requestNotificationPermission(this)
+        // 通知权限不再在启动时主动申请（v1.8.0 起统一走引导页"权限申请"步骤
+        // 与设置页按需申请，避免一进应用就弹系统窗）；无权限时系统通知静默降级。
         if (!clickJs.isNullOrEmpty()) {
             webView.postDelayed({
                 webView.evaluateJavascript("try{$clickJs}catch(e){}", null)

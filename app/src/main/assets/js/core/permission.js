@@ -1,7 +1,7 @@
 /*
 * @file       js/core/permission.js
 * @description 存储权限检测、申请与被拒引导
-* @version     1.2.1
+* @version     1.3.0
 */
 'use strict';
 /* @region 存储权限模块 */
@@ -154,5 +154,59 @@ try{
 if(window.getComputedStyle(onboard).display==='none')return true;
 }catch(e){}
 return false;
+}
+/* @endregion */
+/* @region 权限状态跟踪与丢失修复(v1.3.0)
+   目的:用户在使用过程中去系统设置里关掉某个权限后,应用再次回到前台时
+   能发现"曾经开过、现在丢了",提示一句并可一键去重开;
+   从未开过的权限不主动打扰——那是引导页的职责。
+   状态来源全部是原生桥接(hasNotificationPermission/hasAllFilesAccess/
+   hasInstallPermission),前端不猜测 Android 版本差异。 */
+function permMarkGranted(kind){
+try{localStorage.setItem('yunji.perm.granted.'+kind,'1');}catch(e){}
+}
+function permNow(kind){
+try{
+if(typeof window.webapp!=='object'||!window.webapp)return undefined;
+if(kind==='notif')return typeof webapp.hasNotificationPermission==='function'?!!webapp.hasNotificationPermission():undefined;
+if(kind==='allfiles')return typeof webapp.hasAllFilesAccess==='function'?!!webapp.hasAllFilesAccess():undefined;
+if(kind==='install')return typeof webapp.hasInstallPermission==='function'?!!webapp.hasInstallPermission():undefined;
+}catch(e){}
+return undefined;
+}
+function permRevokedList(){
+var out=[];
+var kinds=['notif','allfiles','install'];
+for(var i=0;i<kinds.length;i++){
+var k=kinds[i];
+var cur=permNow(k);
+if(cur===true){permMarkGranted(k);continue;}
+if(cur===false){
+var ever=false;
+try{ever=localStorage.getItem('yunji.perm.granted.'+k)==='1';}catch(e){}
+if(ever)out.push(k);
+}
+}
+return out;
+}
+window.PERM_NAMES={notif:'通知',allfiles:'所有文件访问',install:'安装未知应用'};
+/* 重新申请:notif 走运行时弹窗,allfiles/install 只能跳系统设置页,
+   两者都通过原生回调告知结果;成功则刷新"曾授权"记录 */
+function permRepair(kind,cb){
+if(typeof window.webapp!=='object'||!window.webapp){if(cb)cb(false);return;}
+window.__yunjiPermRepairCb=function(v){
+if(v==='0')permMarkGranted(kind);
+if(typeof cb==='function')cb(v==='0');
+};
+try{
+if(kind==='notif'&&typeof webapp.requestNotificationPermission==='function'){
+webapp.requestNotificationPermission('__yunjiPermRepairCb');
+}else if(kind==='allfiles'&&typeof webapp.requestAllFilesAccess==='function'){
+webapp.requestAllFilesAccess('__yunjiPermRepairCb');
+}else if(kind==='install'&&typeof webapp.openInstallPermissionSettings==='function'){
+webapp.openInstallPermissionSettings();
+if(typeof cb==='function')setTimeout(function(){cb(!!permNow('install'));},600);
+}
+}catch(e){if(typeof cb==='function')cb(false);}
 }
 /* @endregion */
