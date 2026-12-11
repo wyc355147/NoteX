@@ -15,17 +15,17 @@
 .sec-label i{flex:1;height:1px;background:var(--line)}
 .sec-act{
 border:1px solid var(--line);background:var(--surface);color:var(--danger);
-font:600 11px var(--font-b);padding:5px 13px;border-radius:var(--r-pill);cursor:pointer;transition:.2s var(--ease);
+font:600 11px var(--font-b);padding:5px 13px;border-radius:var(--r-pill);cursor:pointer;transition:var(--dur-base) var(--ease);
 }
 .sec-act:hover{border-color:var(--danger);transform:translateY(-1px)}
 .sec-act:active{transform:scale(.94)}
 .grid{columns:228px;column-gap:14px;margin-bottom:34px}
 .card{
 break-inside:avoid;-webkit-column-break-inside:avoid;display:inline-block;width:100%;
-margin:0 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;
+margin:0 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
 padding:15px 15px 12px;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;
 -webkit-touch-callout:none;
-transition:transform .24s var(--ease),box-shadow .24s,border-color .24s,background-color .3s;
+transition:transform .24s var(--ease),box-shadow .24s,border-color .24s,background-color var(--dur-slow);
 animation:cardIn .45s var(--md-emphasized-decel) both;animation-delay:var(--d,0ms);
 }
 .card.tinted{
@@ -72,9 +72,9 @@ font:500 10px var(--font-m);color:var(--ink2);border-top:1px dashed var(--line);
 .ck{
 position:absolute;top:9px;right:9px;width:22px;height:22px;border-radius:50%;z-index:2;
 border:1.5px solid var(--line2);background:var(--surface);display:grid;place-items:center;color:#fff;
-opacity:0;pointer-events:none;transition:.22s var(--spring);
+opacity:0;pointer-events:none;transition:var(--dur-base) var(--spring);
 }
-.ck svg{width:11px;height:11px;opacity:0;transform:scale(.4);transition:.22s var(--spring)}
+.ck svg{width:11px;height:11px;opacity:0;transform:scale(.4);transition:var(--dur-base) var(--spring)}
 body.selecting .ck{opacity:1}
 .card.selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 50%,transparent)}
 .card.selected .ck{background:var(--accent);border-color:var(--accent)}

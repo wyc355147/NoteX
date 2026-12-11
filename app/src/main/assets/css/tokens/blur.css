@@ -32,7 +32,7 @@ background:var(--blur-overlay-bg);
    修复历史缺陷:backdrop-filter 无法通过 opacity 过渡渐进消退;
    opacity 从 0.01 突变到 0 的瞬间,12px 模糊突然消失,
    视觉上呈现"取消长按时背景闪一下变清晰";
-   本版本将模糊强度与背景色同时纳入过渡,与 clone 淡出(0.3s)同步:
+   本版本将模糊强度与背景色同时纳入过渡,与 clone 淡出(var(--dur-slow))同步:
    - 打开:blur 0→12px、背景透明→半透明黑,渐入
    - 关闭:blur 12px→0、背景半透明黑→透明,渐出
    彻底消除模糊突变导致的视觉闪烁 */
@@ -40,7 +40,7 @@ background:var(--blur-overlay-bg);
 backdrop-filter:blur(0px);
 -webkit-backdrop-filter:blur(0px);
 background:transparent;
-transition:backdrop-filter .3s var(--ease),-webkit-backdrop-filter .3s var(--ease),background-color .3s var(--ease);
+transition:backdrop-filter var(--dur-slow) var(--ease),-webkit-backdrop-filter var(--dur-slow) var(--ease),background-color var(--dur-slow) var(--ease);
 }
 .ctx-focus-backdrop.open{
 backdrop-filter:blur(var(--blur-focus));

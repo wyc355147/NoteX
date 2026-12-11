@@ -96,12 +96,12 @@ display:flex;
 flex-direction:column;
 transform:translateX(100%);
 visibility:hidden;
-transition:transform .4s var(--md-emphasized),visibility 0s linear .4s;
+transition:transform var(--dur-xslow) var(--md-emphasized),visibility 0s linear var(--dur-xslow);
 }
 .applock-log.open{
 transform:translateX(0);
 visibility:visible;
-transition:transform .4s var(--md-emphasized),visibility 0s;
+transition:transform var(--dur-xslow) var(--md-emphasized),visibility 0s;
 }
 .applock-log-head{
 display:flex;
@@ -145,8 +145,8 @@ padding:14px 16px;
 margin-bottom:10px;
 background:var(--surface);
 border:1px solid var(--line);
-border-radius:12px;
-transition:border-color .2s var(--ease);
+border-radius:var(--r-sm);
+transition:border-color var(--dur-base) var(--ease);
 }
 .applock-log-item:hover{
 border-color:var(--line2);
@@ -175,7 +175,7 @@ letter-spacing:.18em;
 background:color-mix(in srgb,var(--danger) 8%,var(--surface));
 border:1px solid color-mix(in srgb,var(--danger) 26%,var(--line));
 padding:4px 12px;
-border-radius:7px;
+border-radius:var(--r-xs);
 font-variant-numeric:tabular-nums;
 }
 .applock-log-meta{
@@ -199,7 +199,7 @@ backdrop-filter:blur(8px);
 -webkit-backdrop-filter:blur(8px);
 opacity:0;
 pointer-events:none;
-transition:opacity .25s var(--ease);
+transition:opacity var(--dur-base) var(--ease);
 }
 .applock-dlg-wrap.open{opacity:1;pointer-events:auto}
 .applock-dlg{
@@ -214,7 +214,7 @@ flex-direction:column;
 align-items:center;
 gap:16px;
 transform:scale(.92) translateY(12px);
-transition:transform .35s var(--spring);
+transition:transform var(--dur-slow) var(--spring);
 }
 .applock-dlg-wrap.open .applock-dlg{transform:none}
 .applock-dlg-title{
@@ -229,7 +229,7 @@ font:500 12px/18px var(--font-b);
 color:var(--danger);
 text-align:center;
 opacity:0;
-transition:opacity .2s var(--ease);
+transition:opacity var(--dur-base) var(--ease);
 }
 .applock-msg.show{opacity:1}
 .applock-msg.countdown{
@@ -244,14 +244,14 @@ gap:14px;
 justify-content:center;
 height:12px;
 align-items:center;
-transition:opacity .2s var(--ease);
+transition:opacity var(--dur-base) var(--ease);
 }
 .applock-dot{
 width:9px;height:9px;
 border-radius:50%;
 border:1.5px solid var(--line2);
 background:transparent;
-transition:background-color .18s var(--ease),border-color .18s var(--ease),transform .2s var(--spring);
+transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),transform var(--dur-base) var(--spring);
 }
 .applock-dot.filled{
 background:var(--ink);
@@ -276,7 +276,7 @@ grid-auto-rows:56px;
 gap:10px;
 justify-content:center;
 margin-top:2px;
-transition:opacity .25s var(--ease);
+transition:opacity var(--dur-base) var(--ease);
 }
 .applock-pad.is-locked{opacity:.32;pointer-events:none}
 .applock-pad .pk{
@@ -292,7 +292,7 @@ padding:0;
 -webkit-user-select:none;
 user-select:none;
 -webkit-tap-highlight-color:transparent;
-transition:background-color .15s var(--ease),transform .15s var(--ease);
+transition:background-color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease);
 }
 .applock-pad .pk:hover{background:var(--line)}
 .applock-pad .pk:active{background:var(--line);transform:scale(.92)}
@@ -341,7 +341,7 @@ overscroll-behavior:contain;
 -webkit-user-select:none;
 user-select:none;
 -webkit-tap-highlight-color:transparent;
-transition:opacity .25s var(--ease);
+transition:opacity var(--dur-base) var(--ease);
 }
 .applock-overlay.open{opacity:1;pointer-events:auto}
 .applock-overlay:focus{outline:none}
@@ -371,7 +371,7 @@ gap:16px;
 justify-content:center;
 height:12px;
 align-items:center;
-transition:opacity .2s var(--ease);
+transition:opacity var(--dur-base) var(--ease);
 }
 .alk-dot{
 width:10px;
@@ -379,7 +379,7 @@ height:10px;
 border-radius:50%;
 border:1.5px solid var(--line2);
 background:transparent;
-transition:background-color .18s var(--ease),border-color .18s var(--ease),transform .2s var(--spring);
+transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),transform var(--dur-base) var(--spring);
 }
 .alk-dot.filled{
 background:var(--ink);
@@ -394,7 +394,7 @@ font:500 12.5px/18px var(--font-b);
 color:var(--danger);
 text-align:center;
 opacity:0;
-transition:opacity .2s var(--ease);
+transition:opacity var(--dur-base) var(--ease);
 }
 .applock-overlay-msg.show{opacity:1}
 .applock-overlay-msg.countdown{
@@ -407,7 +407,7 @@ grid-template-columns:repeat(3,60px);
 grid-auto-rows:60px;
 gap:14px;
 justify-content:center;
-transition:opacity .25s var(--ease);
+transition:opacity var(--dur-base) var(--ease);
 }
 .applock-overlay-pad.is-locked{opacity:.32;pointer-events:none}
 .alk-pk{
@@ -423,7 +423,7 @@ padding:0;
 -webkit-user-select:none;
 user-select:none;
 -webkit-tap-highlight-color:transparent;
-transition:background-color .15s var(--ease),transform .15s var(--ease);
+transition:background-color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease);
 }
 .alk-pk:hover{background:var(--line)}
 .alk-pk:active{background:var(--line);transform:scale(.9)}
@@ -448,7 +448,7 @@ cursor:pointer;
 -webkit-tap-highlight-color:transparent;
 }
 .alk-forgot:active{opacity:.6}
-.alk-forgot:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.alk-forgot:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
 /* 找回向导期间把遮罩压到向导之下(向导 .applock-log 为 270),底层仍不可点 */
 .applock-overlay.recovering{z-index:260}
 /* @endregion */
@@ -499,7 +499,7 @@ font:400 12.5px/1.75 var(--font-b);
 color:var(--ink2);
 background:var(--bg2);
 border:1px solid var(--line);
-border-radius:12px;
+border-radius:var(--r-sm);
 padding:12px 14px;
 margin-bottom:20px;
 }

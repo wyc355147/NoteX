@@ -19,7 +19,7 @@ height:100%;
 background-color:transparent;
 z-index:13;
 padding:6px 0;
-transition:opacity .2s;
+transition:opacity var(--dur-base);
 cursor:pointer;
 /* 触摸拖拽时不要把事件让给浏览器的滚动手势,否则拖到一半就被抢走 */
 touch-action:none;
@@ -37,7 +37,7 @@ left:4px;
 top:0;
 width:12px;
 height:40px;
-border-radius:6px;
+border-radius:var(--r-xs);
 background-color:rgba(156,163,175,.5);
 /* 只过渡宽度与配色,不再过渡位置:位置由 transform 直接驱动 */
 transition:width .16s ease,left .16s ease,background-color .16s ease;

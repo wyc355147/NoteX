@@ -19,7 +19,7 @@
 /* @endregion */
 
 /* @region 整页浮层 */
-/* 与 .sheet-panel 同一条进入曲线:关闭用 accel(26s→.26s)退出更快,打开用 decel;
+/* 与 .sheet-panel 同一条进入曲线:关闭用 accel(26s→var(--dur-base))退出更快,打开用 decel;
    z-index 108 位于设置面板(110)之下,齿轮进入设置时不会出现层级压盖 */
 .me-overlay{
 position:fixed;inset:0;z-index:108;
@@ -30,11 +30,11 @@ display:flex;flex-direction:column;overflow:hidden;
 background:var(--bg);
 transform:translateX(102%);
 will-change:transform;
-transition:transform .26s var(--md-emphasized-accel);
+transition:transform var(--dur-base) var(--md-emphasized-accel);
 }
 .me-overlay.open{
 transform:translateX(0);
-transition:transform .4s var(--md-emphasized-decel);
+transition:transform var(--dur-xslow) var(--md-emphasized-decel);
 }
 .me-main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
 body.me-open{overflow:hidden}
@@ -88,7 +88,7 @@ display:grid;place-items:center;padding:0;
 border:1px solid var(--line);border-radius:50%;
 background:var(--bg2);color:var(--ink2);
 overflow:hidden;cursor:pointer;
-transition:border-color .2s var(--ease),transform .2s var(--ease);
+transition:border-color var(--dur-base) var(--ease),transform var(--dur-base) var(--ease);
 }
 .me-ava:active{transform:scale(.96)}
 .me-ava svg{width:34px;height:34px}
@@ -149,7 +149,7 @@ padding:16px 16px calc(var(--sab, env(safe-area-inset-bottom)) + 22px);
 position:absolute;inset:0;z-index:3;
 background:color-mix(in srgb,var(--ink) 26%,transparent);
 opacity:0;pointer-events:none;
-transition:opacity .26s var(--ease);
+transition:opacity var(--dur-base) var(--ease);
 }
 .me-mask.open{opacity:1;pointer-events:auto}
 .me-sheet{
@@ -164,12 +164,12 @@ transform:translateY(102%);
    而 sheet 内部按钮在没有 pointer-events 约束时还能被点到;visibility 等位移播完再切换,
    打开时立刻可见,不影响入场动画 */
 visibility:hidden;pointer-events:none;
-transition:transform .26s var(--md-emphasized-accel),visibility 0s .26s;
+transition:transform var(--dur-base) var(--md-emphasized-accel),visibility 0s var(--dur-base);
 }
 .me-sheet.open{
 transform:translateY(0);
 visibility:visible;pointer-events:auto;
-transition:transform .4s var(--md-emphasized-decel),visibility 0s 0s;
+transition:transform var(--dur-xslow) var(--md-emphasized-decel),visibility 0s 0s;
 }
 .me-sheet-t{
 font:700 15px/1.4 var(--font-d);color:var(--ink);
@@ -180,11 +180,11 @@ margin:0 0 2px;
 .me-sheet-acts .btn{flex:1}
 .me-input{
 width:100%;height:46px;padding:0 14px;
-border:1px solid var(--line);border-radius:12px;
+border:1px solid var(--line);border-radius:var(--r-sm);
 background:var(--bg2);color:var(--ink);
 font:600 15px var(--font-b);
 outline:none;
-transition:border-color .2s var(--ease),box-shadow .2s var(--ease);
+transition:border-color var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease);
 }
 .me-input:focus{
 border-color:var(--accent);
@@ -274,9 +274,9 @@ padding:0 10px 16px;
 }
 .me-nav-item{
 display:flex;align-items:center;
-padding:9px 12px;border:0;border-radius:10px;background:none;
+padding:9px 12px;border:0;border-radius:var(--r-sm);background:none;
 color:var(--ink2);font:600 13px/1.3 var(--font-b);text-align:left;cursor:pointer;
-transition:background-color .18s var(--ease),color .18s var(--ease),transform .18s var(--ease);
+transition:background-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease);
 }
 .me-nav-item:hover{background:var(--surface);color:var(--ink)}
 .me-nav-item:active{transform:scale(.97)}
@@ -302,13 +302,13 @@ width:min(420px,92vw);
 border:1px solid var(--line);border-radius:var(--r-lg);
 transform:translate(-50%,-46%) scale(.96);
 box-shadow:0 30px 80px rgba(0,0,0,.32);
-transition:transform .26s var(--md-emphasized-accel),opacity .2s var(--ease);
+transition:transform var(--dur-base) var(--md-emphasized-accel),opacity var(--dur-base) var(--ease);
 opacity:0;pointer-events:none;visibility:hidden;
 }
 .me-sheet.open{
 transform:translate(-50%,-50%) scale(1);
 opacity:1;pointer-events:auto;visibility:visible;
-transition:transform .4s var(--md-emphasized),opacity .2s var(--ease);
+transition:transform var(--dur-xslow) var(--md-emphasized),opacity var(--dur-base) var(--ease);
 }
 }
 /* 超宽屏:统计内容分两列,避免热力图与条形图被拉得过长 */

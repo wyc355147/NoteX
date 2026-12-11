@@ -8,9 +8,9 @@
 .nav-options{display:flex;flex-direction:column;gap:12px}
 .nav-card{
 display:flex;align-items:center;gap:16px;width:100%;
-padding:16px;border:1.5px solid var(--line);border-radius:16px;
+padding:16px;border:1.5px solid var(--line);border-radius:var(--r-md);
 background:var(--bg);cursor:pointer;text-align:left;
-transition:border-color .25s var(--ease),box-shadow .25s var(--ease),transform .2s var(--ease);
+transition:border-color var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease),transform var(--dur-base) var(--ease);
 }
 .nav-card:hover{border-color:var(--line2);transform:translateY(-1px)}
 .nav-card:active{transform:scale(.98)}
@@ -21,9 +21,9 @@ box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent),0 6px 20px
 .nav-preview{flex:none}
 .np-phone{
 width:64px;height:112px;
-border:2px solid var(--line2);border-radius:13px;
+border:2px solid var(--line2);border-radius:var(--r-md);
 position:relative;overflow:hidden;background:var(--surface);
-transition:border-color .25s;
+transition:border-color var(--dur-base);
 }
 .nav-card.is-on .np-phone{border-color:color-mix(in srgb,var(--accent) 50%,var(--line2))}
 .np-screen{padding:14px 9px 0;display:flex;flex-direction:column;gap:5px}
@@ -50,7 +50,7 @@ border-right:6.5px solid var(--ink2);
 .nav-check{
 flex:none;width:24px;height:24px;border-radius:50%;
 border:1.5px solid var(--line2);display:grid;place-items:center;
-color:transparent;transition:.3s var(--spring);
+color:transparent;transition:var(--dur-slow) var(--spring);
 }
 .nav-check svg{width:12px;height:12px}
 .nav-card.is-on .nav-check{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.05)}

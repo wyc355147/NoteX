@@ -38,11 +38,11 @@ html:not([data-privacy="1"]) .privacy-mode-only{display:none!important}
 #privacyNewMenu{
 min-width:200px;
 transform:scale(.7);
-transition:opacity .22s var(--ease),transform .32s var(--md-emphasized-decel);
+transition:opacity var(--dur-base) var(--ease),transform .32s var(--md-emphasized-decel);
 }
 #privacyNewMenu.open{
 transform:none;
-transition:opacity .2s var(--ease),transform .34s var(--md-emphasized-decel);
+transition:opacity var(--dur-base) var(--ease),transform .34s var(--md-emphasized-decel);
 }
 #privacyNewMenu .mo{
 white-space:nowrap;
@@ -51,11 +51,11 @@ white-space:nowrap;
 #mainNewMenu{
 min-width:200px;
 transform:scale(.7);
-transition:opacity .22s var(--ease),transform .32s var(--md-emphasized-decel);
+transition:opacity var(--dur-base) var(--ease),transform .32s var(--md-emphasized-decel);
 }
 #mainNewMenu.open{
 transform:none;
-transition:opacity .2s var(--ease),transform .34s var(--md-emphasized-decel);
+transition:opacity var(--dur-base) var(--ease),transform .34s var(--md-emphasized-decel);
 }
 #mainNewMenu .mo{
 white-space:nowrap;
@@ -126,18 +126,18 @@ padding:12px 10px 12px 14px;
 margin-bottom:14px;
 background:color-mix(in srgb,var(--accent) 8%,var(--bg2));
 border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));
-border-radius:12px;
+border-radius:var(--r-sm);
 font:500 12px/1.6 var(--font-b);
 color:var(--ink2);
 text-align:left;
-transition:opacity .18s var(--ease),transform .18s var(--ease);
+transition:opacity var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease);
 }
 .privacy-stats-banner .psb-txt{flex:1;min-width:0}
 /* 关闭按钮:28px 触控区,视觉上只用图标,不抢提示本身的注意力 */
 .privacy-stats-banner .psb-x{
 flex:none;width:28px;height:28px;display:grid;place-items:center;
-border:0;background:transparent;border-radius:9px;color:var(--ink2);cursor:pointer;
-transition:background .15s var(--ease),color .15s var(--ease);
+border:0;background:transparent;border-radius:var(--r-sm);color:var(--ink2);cursor:pointer;
+transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);
 }
 .privacy-stats-banner .psb-x svg{width:13px;height:13px}
 .privacy-stats-banner .psb-x:hover{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--ink)}
@@ -171,7 +171,7 @@ padding:10px 14px;background:var(--surface);
 border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);
 }
 .pick-search{
-display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;
+display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--r-sm);
 background:var(--bg2);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);
 }
 .pick-search span{flex:none;display:grid;place-items:center;color:var(--ink2)}
@@ -189,8 +189,8 @@ padding:14px 14px calc(14px + var(--sab,0px));background:var(--bg);
 .pick-card{padding-bottom:42px}
 .pick-card .pick-view{
 position:absolute;right:9px;bottom:7px;width:30px;height:30px;
-display:grid;place-items:center;border:0;border-radius:9px;background:transparent;
-color:var(--ink2);cursor:pointer;transition:background .15s var(--ease),color .15s var(--ease);
+display:grid;place-items:center;border:0;border-radius:var(--r-sm);background:transparent;
+color:var(--ink2);cursor:pointer;transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);
 }
 .pick-card .pick-view svg{width:15px;height:15px}
 .pick-card .pick-view:active{background:var(--bg2);color:var(--ink)}
@@ -204,7 +204,7 @@ border-top:1px solid var(--line);background:var(--surface);
 @media(min-width:900px){
 .pick-wrap{display:grid;place-items:center;padding:28px}
 .pick-main{
-width:min(1020px,100%);height:min(84vh,880px);border-radius:22px;
+width:min(1020px,100%);height:min(84vh,880px);border-radius:var(--r-lg);
 border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.34);
 transform:translateY(10px) scale(.97);
 }
@@ -240,22 +240,22 @@ padding:12px 16px calc(12px + var(--sab,0px));border-top:1px solid var(--line);
 /* 到货通知里的已移入标题清单(移入选择器已在 v2.0.0 改为卡片面板,不再用这份样式)。
    选中态用左侧色条 + 反白,与 .mo 的 hover 语言保持一致 */
 .imp-list{max-height:min(46vh,320px);overflow-y:auto;margin:2px 0 14px;
-border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:12px;
+border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:var(--r-sm);
 background:var(--surface)}
 .imp-row{
 display:flex;align-items:center;gap:10px;width:100%;
 padding:11px 12px;border:0;background:transparent;text-align:left;cursor:pointer;
 border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);
 font:500 13px/1.4 var(--font-b);color:var(--ink);
-transition:background .15s var(--ease),color .15s var(--ease);
+transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);
 }
 .imp-row:last-child{border-bottom:0}
 .imp-row:hover{background:var(--bg2)}
 .imp-row .imp-tick{
-flex:none;width:18px;height:18px;border-radius:6px;
+flex:none;width:18px;height:18px;border-radius:var(--r-xs);
 border:1.5px solid color-mix(in srgb,var(--ink2) 45%,transparent);
 display:grid;place-items:center;color:transparent;
-transition:background .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease);
+transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);
 }
 .imp-row .imp-tick svg{width:12px;height:12px}
 .imp-row .imp-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

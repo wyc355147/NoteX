@@ -9,7 +9,7 @@
 display:flex;align-items:center;gap:8px;padding:12px 14px;flex-wrap:nowrap;
 padding-top:calc(12px + var(--sat, env(safe-area-inset-top)));
 border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40;background:var(--bg);
-transition:background-color .35s,opacity .35s var(--md-emphasized-decel);user-select:none;
+transition:background-color var(--dur-slow),opacity var(--dur-slow) var(--md-emphasized-decel);user-select:none;
 }
 .menu-btn{display:grid}
 .today{display:none}
@@ -17,9 +17,9 @@ transition:background-color .35s,opacity .35s var(--md-emphasized-decel);user-se
 .today h1 sup{font:700 11px var(--font-m);color:var(--accent);top:-1.1em;margin-left:5px}
 .search-btn{
 flex:1;min-width:0;display:flex;align-items:center;gap:8px;cursor:pointer;
-background:var(--surface);border:1px solid var(--line);border-radius:12px;
+background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
 padding:10px 13px;color:var(--ink2);font:500 13.5px var(--font-b);
-transition:border-color .25s,box-shadow .25s,transform .2s var(--ease);
+transition:border-color var(--dur-base),box-shadow var(--dur-base),transform var(--dur-base) var(--ease);
 }
 .search-btn:hover{border-color:var(--line2);box-shadow:0 4px 14px rgba(0,0,0,.05)}
 .search-btn:active{transform:scale(.98)}
@@ -45,11 +45,11 @@ padding:10px 14px;
 padding-top:calc(10px + var(--sat, env(safe-area-inset-top)));
 background:var(--ink);color:var(--bg);user-select:none;
 transform:translateY(-100%);opacity:0;pointer-events:none;
-transition:transform .25s var(--md-emphasized-accel),opacity .2s var(--md-emphasized-accel);
+transition:transform var(--dur-base) var(--md-emphasized-accel),opacity var(--dur-base) var(--md-emphasized-accel);
 }
 body.selecting .selbar{
 transform:none;opacity:1;pointer-events:auto;
-transition:transform .4s var(--md-emphasized-decel),opacity .3s var(--md-emphasized-decel);
+transition:transform var(--dur-xslow) var(--md-emphasized-decel),opacity var(--dur-slow) var(--md-emphasized-decel);
 }
 body.selecting .topbar{opacity:0;pointer-events:none}
 body.selecting .fab{opacity:0;transform:scale(.6);pointer-events:none}

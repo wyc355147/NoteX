@@ -63,7 +63,7 @@ opacity:.9;
 .care-ico{
 flex:none;
 width:36px;height:36px;
-border-radius:12px;
+border-radius:var(--r-sm);
 display:grid;place-items:center;
 background:var(--bg2);
 color:var(--accent);
@@ -102,12 +102,12 @@ overflow:hidden;
 }
 .care-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:1px}
 .care-btn{
-border:0;border-radius:999px;
+border:0;border-radius:var(--r-pill);
 background:var(--accent);color:#fff;
 font:650 12px var(--font-b);
 padding:7px 15px;
 cursor:pointer;
-transition:transform .18s var(--ease),filter .2s var(--ease);
+transition:transform var(--dur-fast) var(--ease),filter var(--dur-base) var(--ease);
 }
 .care-btn:active{transform:scale(.95);filter:brightness(.96)}
 .care-btn[hidden]{display:none}
@@ -117,9 +117,9 @@ transition:transform .18s var(--ease),filter .2s var(--ease);
 border:0;background:transparent;
 color:var(--ink2);
 font:500 11px var(--font-b);
-padding:6px 8px;border-radius:8px;
+padding:6px 8px;border-radius:var(--r-xs);
 cursor:pointer;
-transition:background-color .2s var(--ease),color .2s var(--ease);
+transition:background-color var(--dur-base) var(--ease),color var(--dur-base) var(--ease);
 }
 .care-quiet:hover{background:var(--bg2);color:var(--ink)}
 .care-quiet[hidden]{display:none}
@@ -130,20 +130,20 @@ border-radius:50%;border:0;
 background:transparent;color:var(--ink2);
 display:grid;place-items:center;
 cursor:pointer;
-transition:background-color .2s var(--ease),color .2s var(--ease);
+transition:background-color var(--dur-base) var(--ease),color var(--dur-base) var(--ease);
 }
 .care-x:hover{background:var(--line);color:var(--ink)}
 .care-x svg{width:14px;height:14px}
 @media (max-width:380px){
-.care-card{width:calc(100vw - 24px);padding:10px 13px 11px;border-radius:18px}
+.care-card{width:calc(100vw - 24px);padding:10px 13px 11px;border-radius:var(--r-lg)}
 .care-title{font-size:14.5px}
-.care-ico{width:33px;height:33px;border-radius:11px}
+.care-ico{width:33px;height:33px;border-radius:var(--r-sm)}
 .care-ico svg{width:17px;height:17px}
 }
 /* 系统开启"减少动态效果"时只保留淡入淡出:
    位移动画对前庭敏感用户不友好,而问候卡本身不承载任何操作依赖 */
 @media (prefers-reduced-motion:reduce){
-.care-card{transition:opacity .2s linear}
+.care-card{transition:opacity var(--dur-base) linear}
 .care-card,.care-card.is-on{transform:translateX(-50%)}
 }
 /* @endregion */

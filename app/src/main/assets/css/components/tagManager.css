@@ -9,8 +9,8 @@
 .rail-label{display:flex;align-items:center;justify-content:space-between}
 .rail-tag-mgr{
 display:none;align-items:center;justify-content:center;width:24px;height:24px;
-margin:-4px -4px -4px 0;padding:0;border:0;border-radius:8px;
-background:none;color:var(--ink2);cursor:pointer;transition:.2s var(--ease);
+margin:-4px -4px -4px 0;padding:0;border:0;border-radius:var(--r-xs);
+background:none;color:var(--ink2);cursor:pointer;transition:var(--dur-base) var(--ease);
 }
 .rail-tag-mgr svg{width:14px;height:14px}
 .rail-tag-mgr:hover{background:var(--bg2);color:var(--ink)}
@@ -39,9 +39,9 @@ body.tag-multi .tag-item.is-active b::after{content:' −';color:var(--bg)}
    与 #tagList 同级、在 .rail-foot 之上,flex:none 保证不参与列表的滚动分配 */
 .rail-tag-new{
 display:flex;align-items:center;gap:6px;flex:none;width:100%;
-height:30px;margin:2px 0 4px;padding:0 10px;border:0;border-radius:8px;
+height:30px;margin:2px 0 4px;padding:0 10px;border:0;border-radius:var(--r-xs);
 background:transparent;color:var(--ink2);font-size:12px;
-cursor:pointer;text-align:left;transition:.18s var(--ease);
+cursor:pointer;text-align:left;transition:var(--dur-fast) var(--ease);
 }
 .rail-tag-new svg{width:12px;height:12px}
 .rail-tag-new:hover{background:var(--bg2);color:var(--ink)}
@@ -70,7 +70,7 @@ body.selecting #selAll{display:grid}
 body.selecting .sel-group.sel-normal{display:contents}
 body.tag-multi .selbar{
 transform:none;opacity:1;pointer-events:auto;
-transition:transform .4s var(--md-emphasized-decel),opacity .3s var(--md-emphasized-decel);
+transition:transform var(--dur-xslow) var(--md-emphasized-decel),opacity var(--dur-slow) var(--md-emphasized-decel);
 }
 /* 顶栏与浮起按钮让位:与 body.selecting 下的处理一致,避免两套观感 */
 body.tag-multi .topbar{opacity:0;pointer-events:none}
@@ -85,9 +85,9 @@ body.tag-multi .selbar .stm-txt{font:600 13px var(--font-b);letter-spacing:0;lin
 .tfb-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .tfc{
 display:inline-flex;align-items:center;gap:4px;
-height:28px;padding:0 8px 0 10px;border:0;border-radius:9px;
+height:28px;padding:0 8px 0 10px;border:0;border-radius:var(--r-sm);
 background:var(--bg2);color:var(--ink);
-font:500 12.5px var(--font-b);cursor:pointer;transition:.18s var(--ease);
+font:500 12.5px var(--font-b);cursor:pointer;transition:var(--dur-fast) var(--ease);
 }
 .tfc-t{white-space:nowrap}
 .tfc-x{
@@ -105,7 +105,7 @@ font-style:normal;font-size:12px;line-height:1;color:var(--ink2);
 .rail-tag-search{
 display:flex;align-items:center;gap:6px;
 margin:0 8px 8px;padding:0 6px 0 8px;
-border:1px solid var(--line);border-radius:10px;background:var(--bg2);
+border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg2);
 }
 .rail-tag-search[hidden]{display:none}
 .rail-tag-search .rts-ico{display:flex;flex:none;color:var(--ink2)}
@@ -119,8 +119,8 @@ font:500 12.5px var(--font-b);color:var(--ink);outline:none;
 .rts-input::-webkit-search-cancel-button{display:none}
 .rts-x{
 display:grid;place-items:center;width:22px;height:22px;flex:none;
-border:0;border-radius:7px;background:none;color:var(--ink2);cursor:pointer;
-transition:.18s var(--ease);
+border:0;border-radius:var(--r-xs);background:none;color:var(--ink2);cursor:pointer;
+transition:var(--dur-fast) var(--ease);
 }
 .rts-x svg{width:12px;height:12px}
 .rts-x:hover{background:var(--line);color:var(--ink)}

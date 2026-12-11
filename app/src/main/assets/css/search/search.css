@@ -8,7 +8,7 @@
 position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:var(--bg);
 display:flex;flex-direction:column;
 opacity:0;transform:translateY(16px) scale(.995);pointer-events:none;
-transition:opacity .3s var(--ease),transform .4s var(--spring);
+transition:opacity var(--dur-slow) var(--ease),transform var(--dur-xslow) var(--spring);
 }
 .sp.open{opacity:1;transform:none;pointer-events:auto}
 .sp-head{
@@ -18,18 +18,18 @@ border-bottom:1px solid var(--line);flex:none;user-select:none;
 }
 .sp-field{
 flex:1;min-width:0;display:flex;align-items:center;gap:10px;
-background:var(--surface);border:1px solid var(--line);border-radius:12px;
-padding:10px 13px;transition:border-color .25s,box-shadow .25s;
+background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
+padding:10px 13px;transition:border-color var(--dur-base),box-shadow var(--dur-base);
 }
 .sp-field:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 .sp-field svg{width:16px;height:16px;color:var(--ink2);flex:none}
 .sp-field input{flex:1;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);outline:0;min-width:0}
 .sp-field input::placeholder{color:var(--ink2);opacity:.75}
 .sp-go{
-flex:none;border:0;border-radius:12px;background:var(--accent);color:#fff;
+flex:none;border:0;border-radius:var(--r-sm);background:var(--accent);color:#fff;
 font:600 13.5px var(--font-b);padding:10px 18px;cursor:pointer;
 box-shadow:0 5px 14px color-mix(in srgb,var(--accent) 30%,transparent);
-transition:.2s var(--ease);
+transition:var(--dur-base) var(--ease);
 }
 .sp-go:hover{background:var(--accent-deep)}
 .sp-go:active{transform:scale(.94)}
@@ -39,7 +39,7 @@ transition:.2s var(--ease);
 .sp-lab b{font:700 13px var(--font-d);letter-spacing:.03em;display:flex;align-items:center;gap:8px}
 .sp-lab b svg{width:14px;height:14px;color:var(--ink2)}
 .sp-lab .lab-acts{display:flex;gap:14px}
-.link-btn{border:0;background:none;color:var(--accent);font:600 12px var(--font-b);cursor:pointer;padding:4px 2px;transition:.15s}
+.link-btn{border:0;background:none;color:var(--accent);font:600 12px var(--font-b);cursor:pointer;padding:4px 2px;transition:var(--dur-fast)}
 .link-btn:active{transform:scale(.92)}
 .link-btn.danger{color:var(--danger)}
 .hchips{display:flex;flex-wrap:wrap;gap:9px}
@@ -47,13 +47,13 @@ transition:.2s var(--ease);
 display:inline-flex;align-items:center;gap:7px;padding:8px 14px;cursor:pointer;
 border:1px solid var(--line);background:var(--surface);border-radius:var(--r-pill);
 font:500 12.5px var(--font-b);color:var(--ink);
-transition:.2s var(--ease);animation:rise .3s var(--ease) both;
+transition:var(--dur-base) var(--ease);animation:rise var(--dur-slow) var(--ease) both;
 }
 .hchip:hover{border-color:var(--ink);transform:translateY(-1px)}
 .hchip:active{transform:scale(.95)}
 .hchip .hx{
 display:none;width:17px;height:17px;border:0;border-radius:50%;background:var(--bg2);
-color:var(--ink2);place-items:center;cursor:pointer;transition:.15s;
+color:var(--ink2);place-items:center;cursor:pointer;transition:var(--dur-fast);
 }
 .hchip .hx svg{width:8px;height:8px}
 .hchip .hx:hover{background:var(--danger);color:#fff}
@@ -61,8 +61,8 @@ color:var(--ink2);place-items:center;cursor:pointer;transition:.15s;
 .sp-hint{color:var(--ink2);font-size:13px;text-align:center;padding:36px 0}
 .sp-count{font:500 10.5px var(--font-m);color:var(--ink2);letter-spacing:.08em;margin:0 2px 14px}
 .srow{
-padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);
-margin-bottom:10px;cursor:pointer;transition:.22s var(--ease);animation:rise .4s var(--ease) both;
+padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);
+margin-bottom:10px;cursor:pointer;transition:var(--dur-base) var(--ease);animation:rise var(--dur-xslow) var(--ease) both;
 }
 .srow:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--line2)}
 .srow:active{transform:scale(.99)}

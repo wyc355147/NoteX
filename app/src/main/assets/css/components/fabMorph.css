@@ -15,7 +15,7 @@ position:fixed;
 z-index:300;
 overflow:hidden;
 box-sizing:border-box;
-border-radius:19px;
+border-radius:var(--r-lg);
 will-change:left,top,width,height,border-radius,background,box-shadow;
 pointer-events:auto;
 }
@@ -47,7 +47,7 @@ opacity:0;
 .fab-morph-inner .mo{
 padding:11px 14px;
 font-size:13.5px;
-border-radius:10px;
+border-radius:var(--r-sm);
 white-space:nowrap;
 overflow:hidden;
 text-overflow:ellipsis;

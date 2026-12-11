@@ -11,12 +11,12 @@ body.dialog-open{overflow:hidden;}
 /* @region 格式菜单样式 */
 .fmenu{
 position:fixed;z-index:130;background:var(--surface);border:1px solid var(--line);
-border-radius:16px;box-shadow:var(--shadow);padding:10px;
+border-radius:var(--r-md);box-shadow:var(--shadow);padding:10px;
 display:flex;flex-direction:column;gap:4px;
 max-height:min(70dvh,560px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;
 scrollbar-width:thin;scrollbar-color:var(--line2) transparent;
 opacity:0;transform:translateY(8px) scale(.97);pointer-events:none;
-transition:opacity .22s var(--ease),transform .28s var(--spring);
+transition:opacity var(--dur-base) var(--ease),transform var(--dur-base) var(--spring);
 }
 .fmenu::-webkit-scrollbar{width:5px;height:5px}
 .fmenu::-webkit-scrollbar-thumb{background:var(--line2);border-radius:var(--r-pill)}
@@ -34,8 +34,8 @@ width:auto!important;max-height:min(60dvh,500px);transform-origin:bottom center;
 .fm-gap{width:1px;height:18px;background:var(--line);margin:0 4px;flex:none}
 .fmb{
 min-width:34px;height:32px;flex:none;display:grid;place-items:center;padding:0 6px;
-border:1px solid transparent;background:var(--bg2);border-radius:9px;color:var(--ink);
-cursor:pointer;transition:.18s var(--ease);font:700 12.5px var(--font-b);
+border:1px solid transparent;background:var(--bg2);border-radius:var(--r-sm);color:var(--ink);
+cursor:pointer;transition:var(--dur-fast) var(--ease);font:700 12.5px var(--font-b);
 }
 .fmb:hover{border-color:var(--line2);transform:translateY(-1px)}
 .fmb:active{transform:scale(.9)}
@@ -47,11 +47,11 @@ cursor:pointer;transition:.18s var(--ease);font:700 12.5px var(--font-b);
 .g-u{text-decoration:underline;text-underline-offset:2px}
 .g-s{text-decoration:line-through}
 /* 高亮色统一引用 --highlight 令牌(基色定义于 base.css),消除硬编码重复 */
-.g-m{background:color-mix(in srgb,var(--highlight) 55%,transparent);border-radius:6px}
+.g-m{background:color-mix(in srgb,var(--highlight) 55%,transparent);border-radius:var(--r-xs)}
 .fm-colors{gap:7px;padding:2px}
 .fmc{
 width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);
-cursor:pointer;transition:.18s var(--spring);padding:0;position:relative;flex:none;
+cursor:pointer;transition:var(--dur-fast) var(--spring);padding:0;position:relative;flex:none;
 }
 .fmc:hover{transform:scale(1.18)}
 .fmc:active{transform:scale(.92)}
@@ -62,9 +62,9 @@ cursor:pointer;transition:.18s var(--spring);padding:0;position:relative;flex:no
 /* @region 浮层组件样式 */
 .ctx{
 position:fixed;z-index:300;min-width:176px;background:var(--surface);
-border:1px solid var(--line);border-radius:13px;padding:6px;box-shadow:var(--shadow);
+border:1px solid var(--line);border-radius:var(--r-md);padding:6px;box-shadow:var(--shadow);
 opacity:0;transform:scale(.9);pointer-events:none;transform-origin:top left;
-transition:opacity .18s var(--ease),transform .26s var(--spring);
+transition:opacity var(--dur-fast) var(--ease),transform var(--dur-base) var(--spring);
 }
 .ctx.open{opacity:1;transform:none;pointer-events:auto}
 .ctx-sep{border:0;border-top:1px solid var(--line);margin:5px 8px}
@@ -97,14 +97,14 @@ transition:opacity .18s var(--ease),transform .26s var(--spring);
    只补"哪种模式显示"这一层,不新造分割线样式 */
 #railCtx .rail-ctx-sep{display:none}
 #railCtx[data-mode="tag"] .rail-ctx-sep{display:block}
-#railCtx .mo-ck{margin-left:auto;opacity:0;transition:opacity .18s var(--ease)}
+#railCtx .mo-ck{margin-left:auto;opacity:0;transition:opacity var(--dur-fast) var(--ease)}
 #railCtx .mo.is-on .mo-ck{opacity:1;color:var(--accent)}
 /* 单行输入行:与 dlg 的正文同宽,聚焦时描边用主色 */
 .dlg-input{
 width:100%;height:40px;margin:0 0 14px;padding:0 12px;
-border:1px solid var(--line);border-radius:11px;background:var(--bg2);
+border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg2);
 font:500 14px var(--font-b);color:var(--ink);outline:none;
-transition:.18s var(--ease);
+transition:var(--dur-fast) var(--ease);
 }
 .dlg-input:focus{border-color:var(--accent);background:var(--surface)}
 .dlg-input[hidden]{display:none}
@@ -118,7 +118,7 @@ position:fixed;inset:0;z-index:200;display:grid;place-items:center;
 padding:calc(16px + var(--sat, env(safe-area-inset-top))) 20px
 calc(16px + var(--sab, env(safe-area-inset-bottom)) + var(--dlg-kb, 0px));
 opacity:0;pointer-events:none;
-transition:opacity .25s var(--ease),backdrop-filter .25s var(--ease),-webkit-backdrop-filter .25s var(--ease);
+transition:opacity var(--dur-base) var(--ease),backdrop-filter var(--dur-base) var(--ease),-webkit-backdrop-filter var(--dur-base) var(--ease);
 }
 .dlg-wrap.open{opacity:1;pointer-events:auto}
 /* 引导期权限拒绝引导:引导遮罩 .onboard 为 2000,会盖住对话框,
@@ -131,14 +131,14 @@ body.ob-perm-gate .dlg-wrap{z-index:2100}
 width:min(420px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;
 background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
 padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.28);
-transform:scale(.92) translateY(12px);transition:transform .35s var(--spring);
+transform:scale(.92) translateY(12px);transition:transform var(--dur-slow) var(--spring);
 }
 .dlg-wrap.open .dlg{transform:none}
 .dlg h3{font:800 18px var(--font-d);margin-bottom:14px}
 .dlg p{font-size:13px;color:var(--ink2);line-height:1.75;margin-bottom:20px}
 .dlg-acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .dlg .meta-list{margin-top:0;margin-bottom:18px}
-.dlg .meta-list .mrow{animation:rise .35s var(--ease) both}
+.dlg .meta-list .mrow{animation:rise var(--dur-slow) var(--ease) both}
 .dlg .meta-list .mrow:nth-child(2){animation-delay:45ms}
 .dlg .meta-list .mrow:nth-child(3){animation-delay:90ms}
 .dlg .meta-list .mrow:nth-child(4){animation-delay:135ms}
@@ -151,7 +151,7 @@ transform:scale(.92) translateY(12px);transition:transform .35s var(--spring);
 .toast{
 background:var(--ink);color:var(--bg);font:500 12.5px var(--font-b);
 padding:10px 18px;border-radius:var(--r-pill);box-shadow:0 10px 26px rgba(0,0,0,.24);
-animation:toastIn .4s var(--spring);display:flex;align-items:center;
+animation:toastIn var(--dur-xslow) var(--spring);display:flex;align-items:center;
 pointer-events:auto;touch-action:none;cursor:grab;
 }
 .toast:active{cursor:grabbing}
@@ -159,11 +159,11 @@ pointer-events:auto;touch-action:none;cursor:grab;
 .toast.swiping{transition:none;cursor:grabbing}
 .toast button{border:0;background:none;color:var(--accent);font:700 12.5px var(--font-b);margin-left:12px;cursor:pointer;padding:2px 4px;letter-spacing:.05em;pointer-events:auto}
 .toast button:active{transform:scale(.92)}
-.toast.out{opacity:0;transform:translateY(8px);transition:.3s}
+.toast.out{opacity:0;transform:translateY(8px);transition:var(--dur-slow)}
 /* 富通知:通用通知系统的完整形态(图标 + 标题 + 正文 + 动作)。
    与单行 toast 共用 .toasts 容器、单例队列与滑动手势,
    只是排版从胶囊换成卡片;圆角与内边距按卡片走,不用 99px 药丸 */
-.toast.rich{align-items:flex-start;gap:10px;padding:12px 14px;border-radius:16px;max-width:min(420px,92vw);text-align:left}
+.toast.rich{align-items:flex-start;gap:10px;padding:12px 14px;border-radius:var(--r-md);max-width:min(420px,92vw);text-align:left}
 .toast.rich .toast-ico{flex:0 0 auto;display:inline-flex;margin-top:1px;opacity:.85}
 .toast.rich .toast-body{display:flex;flex-direction:column;gap:2px;min-width:0}
 .toast.rich .toast-t{font:700 13px/1.3 var(--font-b);letter-spacing:.01em}
@@ -174,11 +174,11 @@ pointer-events:auto;touch-action:none;cursor:grab;
 .ctx-focus-backdrop{
 position:fixed;inset:0;z-index:250;
 opacity:0;pointer-events:none;
-transition:opacity .3s var(--ease);
+transition:opacity var(--dur-slow) var(--ease);
 }
 .ctx-focus-backdrop.open{opacity:1;pointer-events:auto}
 .ctx-focus-clone{
-transition:opacity .25s var(--ease);
+transition:opacity var(--dur-base) var(--ease);
 }
 .ctx-focus-clone.ctx-focus-out{
 opacity:0;

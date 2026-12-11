@@ -10,15 +10,15 @@ background:var(--bg2);border-right:1px solid var(--line);
 display:flex;flex-direction:column;padding:18px 16px;
 padding-top:calc(18px + var(--sat, env(safe-area-inset-top)));
 padding-bottom:calc(18px + var(--sab, 0px));
-transform:translateX(-105%);transition:transform .28s var(--md-emphasized-accel),background-color .35s;
+transform:translateX(-105%);transition:transform var(--dur-base) var(--md-emphasized-accel),background-color var(--dur-slow);
 /* overscroll-behavior:contain 阻断滚动链向外冒泡:
    即使用户从 .rail 内部非滚动区滑动,滚动也不会传递给 body/documentElement;
    与 base.css 中 body.rail-open{overflow:hidden} 形成双保险,
    前者阻止滚动行为外传,后者阻止 body 层响应滚动事件 */
 overscroll-behavior:contain;
 }
-body.rail-open .rail{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.18);transition:transform .45s var(--md-emphasized-decel),background-color .35s;}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:.3s;z-index:55}
+body.rail-open .rail{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.18);transition:transform .45s var(--md-emphasized-decel),background-color var(--dur-slow);}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:var(--dur-slow);z-index:55}
 body.rail-open .scrim{opacity:1;pointer-events:auto}
 /* 手势拖动跟手:禁用过渡以实现实时位移反馈 */
 .rail.gesture-drag{transition:none!important}
@@ -26,8 +26,8 @@ body.rail-open .scrim{opacity:1;pointer-events:auto}
 .rail-nav{display:flex;flex-direction:column;gap:4px}
 .nav-item{
 display:flex;align-items:center;justify-content:space-between;gap:8px;
-padding:11px 12px;border:0;border-radius:11px;background:none;color:var(--ink);
-font:500 13.5px var(--font-b);cursor:pointer;transition:.2s var(--ease);text-align:left;
+padding:11px 12px;border:0;border-radius:var(--r-sm);background:none;color:var(--ink);
+font:500 13.5px var(--font-b);cursor:pointer;transition:var(--dur-base) var(--ease);text-align:left;
 }
 .nav-item:hover{background:var(--surface);transform:translateX(2px)}
 .nav-item:active{transform:scale(.97)}
@@ -55,9 +55,9 @@ mask-image:linear-gradient(to bottom,transparent 0,#000 var(--tagFadeTop,0px),#0
 .tag-list>*{flex:0 0 auto}
 .tag-list::-webkit-scrollbar{width:0;height:0;display:none}
 .tag-item{
-display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:10px;
+display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:var(--r-sm);
 background:none;color:var(--ink);font:500 13px var(--font-b);cursor:pointer;
-transition:.2s var(--ease);text-align:left;
+transition:var(--dur-base) var(--ease);text-align:left;
 }
 .tag-item:hover{background:var(--surface);transform:translateX(2px)}
 .tag-item:active{transform:scale(.97)}
@@ -78,10 +78,10 @@ border-top:1px solid var(--line);padding-top:14px;margin-top:12px
    按下反馈只交给 0.72 的透明度,和系统级手势反馈同源 */
 .rail-me{
 flex:1;min-width:0;display:flex;align-items:center;gap:9px;
-padding:5px 8px 5px 4px;border:0;border-radius:12px;
+padding:5px 8px 5px 4px;border:0;border-radius:var(--r-sm);
 background:transparent;color:var(--ink);text-align:left;
 font:500 13px/1.2 var(--font-b);cursor:pointer;
-transition:opacity .18s var(--ease);
+transition:opacity var(--dur-fast) var(--ease);
 -webkit-tap-highlight-color:transparent
 }
 .rail-me:active{opacity:.72}
@@ -98,8 +98,8 @@ flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 }
 .rail-set{
 width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;
-border:0;border-radius:10px;background:transparent;color:var(--ink2);cursor:pointer;
-transition:background-color .18s var(--ease),color .18s var(--ease)
+border:0;border-radius:var(--r-sm);background:transparent;color:var(--ink2);cursor:pointer;
+transition:background-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)
 }
 .rail-set:hover,.rail-set:focus-visible{background:var(--bg);color:var(--ink)}
 .rail-set svg{width:18px;height:18px}

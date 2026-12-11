@@ -9,7 +9,7 @@
 position:absolute;inset:0;background:var(--bg);
 display:flex;flex-direction:column;overflow:hidden;
 opacity:0;transform:translateY(4%);
-transition:opacity .3s var(--ease),transform .4s var(--spring);
+transition:opacity var(--dur-slow) var(--ease),transform var(--dur-xslow) var(--spring);
 }
 .ro-overlay.open .ro-reader{opacity:1;transform:none}
 .ro-head{

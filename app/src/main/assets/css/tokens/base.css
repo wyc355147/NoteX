@@ -31,7 +31,7 @@ font-display:swap;
 /* @endregion */
 /* @region 主题色过渡:注册为可插值属性 */
 /* 把主题色注册成 <color> 类型、可继承的自定义属性后,在 <html> 上常驻
-   transition,切换 data-theme 时变量本身在 0.3s 内插值,所有 var(--xxx)
+   transition,切换 data-theme 时变量本身在 var(--dur-slow) 内插值,所有 var(--xxx)
    的使用者自动继承中间值,整页平滑换色。
    为什么不用 "html * {transition:background-color}":自定义属性变化引起的
    属性重算在部分 WebView 上不会启动 transition(变量替换发生在计算值之后),
@@ -97,17 +97,17 @@ color-scheme:dark;
 /* @region 首帧主题与字体同步 */
 /* 主题引导(js/core/themeBoot.js)在首帧及回前台修正 data-theme 时,
    为 <html> 临时挂 theme-booting,冻结全部 CSS 过渡:
-   否则 body 上 .35s 的背景/前景过渡会把"主题修正"演变成可见的渐变过程,
+   否则 body 上 var(--dur-slow) 的背景/前景过渡会把"主题修正"演变成可见的渐变过程,
    用户感知就是"主题要等一会儿才生效" */
 html.theme-booting,html.theme-booting *{transition:none!important}
-/* 主题色变量在 <html> 上常驻 0.3s 过渡:
+/* 主题色变量在 <html> 上常驻 var(--dur-slow) 过渡:
    用户主动切换与系统深浅色变化都会平滑换色,不需要额外加类;
    首帧/静默修正由上面的 theme-booting 规则冻结(带 !important,优先级更高)。
    过渡只作用于主题色变量,未使用变量的固定色不会被拖入过渡,开销可忽略。 */
 html{
-transition:--bg .3s ease,--bg2 .3s ease,--surface .3s ease,
---ink .3s ease,--ink2 .3s ease,--line .3s ease,--line2 .3s ease,
---accent .3s ease,--accent-deep .3s ease,--good .3s ease,--warn .3s ease;
+transition:--bg var(--dur-slow) ease,--bg2 var(--dur-slow) ease,--surface var(--dur-slow) ease,
+--ink var(--dur-slow) ease,--ink2 var(--dur-slow) ease,--line var(--dur-slow) ease,--line2 var(--dur-slow) ease,
+--accent var(--dur-slow) ease,--accent-deep var(--dur-slow) ease,--good var(--dur-slow) ease,--warn var(--dur-slow) ease;
 }
 /* 根元素显式着色:深色模式下页面画布先于 body 样式就位,
    避免首帧露出默认白色底 */
@@ -124,7 +124,7 @@ font-variant-numeric:tabular-nums;
 -webkit-font-smoothing:antialiased;
 touch-action:manipulation;overscroll-behavior:none;
 -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
-transition:background-color .35s,color .35s;
+transition:background-color var(--dur-slow),color var(--dur-slow);
 }
 input,textarea,[contenteditable="true"]{
 -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
@@ -132,11 +132,11 @@ input,textarea,[contenteditable="true"]{
 ::selection{background:var(--accent);color:#fff}
 *{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 ::-webkit-scrollbar{width:9px;height:9px}
-::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:var(--r-xs);border:2px solid transparent;background-clip:content-box}
 button{font-family:inherit;user-select:none;-webkit-user-select:none}
 svg{display:block}
 [data-ico]{display:inline-flex}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
 .dim{opacity:.6}
 .flex1{flex:1}
 /* 全局滚动锁定:编辑器打开(locked)、分栏拖拽(dragging)、侧边栏展开(rail-open)三种

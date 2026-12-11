@@ -6,8 +6,8 @@
 /* @region 编辑器移动端样式 */
 /* 移动端 .overlay 附加 height/top 过渡以支撑输入法避让,
 同步包含 backdrop-filter 过渡确保叠加治理平滑 */
-.overlay{transition:opacity .35s var(--ease),height .2s var(--ease),top .2s var(--ease),backdrop-filter .35s var(--ease),-webkit-backdrop-filter .35s var(--ease)}
-.sheet-scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 30%,transparent);opacity:0;pointer-events:none;transition:opacity .3s var(--md-emphasized);z-index:11}
+.overlay{transition:opacity var(--dur-slow) var(--ease),height var(--dur-base) var(--ease),top var(--dur-base) var(--ease),backdrop-filter var(--dur-slow) var(--ease),-webkit-backdrop-filter var(--dur-slow) var(--ease)}
+.sheet-scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 30%,transparent);opacity:0;pointer-events:none;transition:opacity var(--dur-slow) var(--md-emphasized);z-index:11}
 @media (max-width:839px){
 .d-only{display:none!important}
 .side-tools{display:none!important}
@@ -15,17 +15,17 @@
 .ed-handle{
 display:grid;place-items:center;position:sticky;top:0;z-index:3;flex:none;
 padding:14px 0 10px;background:var(--bg2);cursor:grab;touch-action:none;
-border-radius:22px 22px 0 0;
+border-radius:var(--r-lg) 22px 0 0;
 }
 .ed-handle:active{cursor:grabbing}
-.ed-handle i{width:32px;height:4px;border-radius:var(--r-pill);background:var(--line2);transition:background-color .2s}
+.ed-handle i{width:32px;height:4px;border-radius:var(--r-pill);background:var(--line2);transition:background-color var(--dur-base)}
 .ed-handle:active i{background:var(--ink2)}
 .ed-mhead{
 position:absolute;top:calc(10px + var(--sat, env(safe-area-inset-top)));right:12px;left:auto;z-index:20;
 display:flex;gap:8px;padding:0;border:0;background:transparent;user-select:none;
-transition:transform .22s var(--md-emphasized-accel),opacity .22s var(--md-emphasized-accel);
+transition:transform var(--dur-base) var(--md-emphasized-accel),opacity var(--dur-base) var(--md-emphasized-accel);
 }
-.ed-mhead .ibtn{width:40px;height:40px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.13)}
+.ed-mhead .ibtn{width:40px;height:40px;border-radius:var(--r-sm);box-shadow:0 4px 14px rgba(0,0,0,.13)}
 .ed-mhead .ibtn svg{width:18px;height:18px}
 .editor:not(.heads-hidden) .ed-mhead{transition:transform .34s var(--md-emphasized-decel),opacity .34s var(--md-emphasized-decel)}
 .editor.heads-hidden .ed-mhead{opacity:0;transform:translateY(-16px);pointer-events:none}
@@ -37,13 +37,13 @@ transition:transform .22s var(--md-emphasized-accel),opacity .22s var(--md-empha
 .ed-toolbar .ibtn svg{width:18px;height:18px}
 .ed-side{
 position:absolute;left:0;right:0;bottom:0;top:auto;max-height:74%;z-index:12;
-border-top:1px solid var(--line);border-radius:22px 22px 0 0;
+border-top:1px solid var(--line);border-radius:var(--r-lg) 22px 0 0;
 box-shadow:0 -18px 44px rgba(0,0,0,.2);
-transform:translateY(105%);transition:transform .28s var(--md-emphasized-accel),background-color .35s;
+transform:translateY(105%);transition:transform var(--dur-base) var(--md-emphasized-accel),background-color var(--dur-slow);
 scrollbar-gutter:stable;
 padding-right:6px;
 }
-.editor.sheet-open .ed-side{transform:none;transition:transform .5s var(--md-emphasized-decel),background-color .35s;}
+.editor.sheet-open .ed-side{transform:none;transition:transform .5s var(--md-emphasized-decel),background-color var(--dur-slow);}
 .editor.sheet-open .sheet-scrim{opacity:1;pointer-events:auto}
 }
 /* @endregion */

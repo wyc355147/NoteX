@@ -14,14 +14,14 @@
 .md-view u{text-underline-offset:3px}
 .md-view strong,.md-view b{-webkit-text-stroke:0.4px currentColor}
 .md-view code{font:500 .85em var(--font-note);background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
-.md-view pre{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:14px 16px;overflow:auto;margin:0 0 14px}
+.md-view pre{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;overflow:auto;margin:0 0 14px}
 .md-view pre code{border:0;background:none;padding:0}
 .md-view blockquote{border-left:3px solid var(--accent);padding:2px 0 2px 14px;color:var(--ink2);margin:0 0 12px;font-style:italic}
 .md-view ul,.md-view ol{margin:0 0 12px;padding-left:24px}
 .md-view li{margin:4px 0}
 .md-view hr{border:0;border-top:1px dashed var(--line2);margin:18px 0}
 .md-view a{color:var(--accent);text-underline-offset:3px}
-.md-view img{max-width:100%;border-radius:11px;border:1px solid var(--line);margin:4px 0 12px}
+.md-view img{max-width:100%;border-radius:var(--r-sm);border:1px solid var(--line);margin:4px 0 12px}
 /* 资源图占位:正文只存 asset:<id>,字节从 IndexedDB 异步取回;
    占位期用 4:3 比例 + 底色撑住版式,解析完成后原地替换为真实图片,
    避免长文档里图片加载造成整段内容跳动 */
@@ -36,12 +36,12 @@
 .md-view ul.tasks{list-style:none;padding-left:2px}
 .md-view .task{display:flex;gap:11px;align-items:flex-start;margin:7px 0}
 .task-box{
-flex:none;width:20px;height:20px;border:1.5px solid var(--line2);border-radius:6px;margin-top:4px;
-display:grid;place-items:center;cursor:pointer;background:var(--surface);transition:.22s var(--spring);
+flex:none;width:20px;height:20px;border:1.5px solid var(--line2);border-radius:var(--r-xs);margin-top:4px;
+display:grid;place-items:center;cursor:pointer;background:var(--surface);transition:var(--dur-base) var(--spring);
 }
 .task-box:hover{border-color:var(--accent);transform:scale(1.1)}
 .task-box:active{transform:scale(.9)}
-.task-box svg{width:11px;height:11px;color:#fff;opacity:0;transform:scale(.4);transition:.22s var(--spring)}
+.task-box svg{width:11px;height:11px;color:#fff;opacity:0;transform:scale(.4);transition:var(--dur-base) var(--spring)}
 .task.done .task-box{background:var(--accent);border-color:var(--accent)}
 .task.done .task-box svg{opacity:1;transform:none}
 .task.done .task-txt{text-decoration:line-through;opacity:.55}
