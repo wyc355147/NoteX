@@ -108,7 +108,7 @@ document.body.insertAdjacentHTML('beforeend',
 '<div class="set-row pz-entry" id="pzEntryRow">'+
 '<div class="set-row-main">'+
 '<span class="lab-ico" data-ico="sliders"></span>'+
-'<div><div class="lab">个性化</div><div class="sub">圆角、字号、动效、间距等参数自定义</div></div>'+
+'<div><div class="lab">个性化</div><div class="sub">圆角与过渡速度等界面细节调整</div></div>'+
 '</div>'+
 '<span class="chev" data-ico="chev" style="transform:rotate(-90deg)"></span>'+
 '</div>'+
@@ -279,7 +279,7 @@ document.body.insertAdjacentHTML('beforeend',
 '<div class="set-row">'+
 '<div class="set-row-main">'+
 '<span class="lab-ico" data-ico="care"></span>'+
-'<div><div class="lab">人性化关注</div><div class="sub">按进入时间问候，并提示记录状态</div></div>'+
+'<div><div class="lab">人性化关注</div><div class="sub">开启后按进入时间问候，并在记录时给出轻提示（应用内通知）</div></div>'+
 '</div>'+
 '<button class="switch" id="humanCareSwitch" role="switch" aria-checked="false"><i></i></button>'+
 '</div>'+
@@ -446,6 +446,18 @@ document.body.insertAdjacentHTML('beforeend',
 '</div>'+
 '</div>'+
 '</div>'+
+'<div class="set-sec">'+
+'<div class="set-row">'+
+'<div class="set-row-main">'+
+'<span class="lab-ico" data-ico="shield"></span>'+
+'<div><div class="lab">应用权限</div><div class="sub">通知、存储访问与安装权限的状态与开启入口</div></div>'+
+'</div>'+
+'<button class="dd-btn ripple" id="permManageBtn">'+
+'<span>管理</span>'+
+'<span class="chev" data-ico="chev" style="transform:rotate(-90deg)"></span>'+
+'</button>'+
+'</div>'+
+'</div>'+
 '</div>'+
 /* @endregion */
 /* @region 数据与备份设置页 */
@@ -562,15 +574,21 @@ document.body.insertAdjacentHTML('beforeend',
 '<div class="sp-page-inner">'+
 '<div class="pz-sec"><div class="pz-sec-h">外观</div>'+
 '<div class="pz-group">'+
-'<div class="pz-row"><span class="pz-lb">圆角</span><div class="pz-inline"><button class="pz-iq" data-dir="-2" aria-label="减小圆角"><span data-ico="minus"></span></button><span class="pz-num" id="pzRadiusVal">12</span><span class="pz-unit">px</span><button class="pz-iq" data-dir="2" aria-label="增大圆角"><span data-ico="plus"></span></button></div></div>'+
+'<div class="pz-row"><div class="pz-lr"><span class="pz-lb">圆角</span><i class="pz-sub">界面卡片与按钮的圆润程度</i></div><div class="pz-inline"><button class="pz-iq" data-dir="-2" aria-label="减小圆角"><span data-ico="minus"></span></button><span class="pz-num" id="pzRadiusVal">12</span><span class="pz-unit">px</span><button class="pz-iq" data-dir="2" aria-label="增大圆角"><span data-ico="plus"></span></button></div></div>'+
 '</div>'+
 '</div>'+
 '<div class="pz-sec"><div class="pz-sec-h">动效</div>'+
 '<div class="pz-group">'+
-'<div class="pz-row"><span class="pz-lb">过渡速度</span><div class="seg seg-sm" id="pzMotionSeg"><i class="seg-thumb"></i><button data-value="instant">关闭</button><button data-value="fast">快速</button><button data-value="normal">标准</button><button data-value="slow">舒缓</button></div></div>'+
+'<div class="pz-row"><div class="pz-lr"><span class="pz-lb">过渡速度</span><i class="pz-sub">页面切换与操作反馈的动画快慢</i></div><div class="seg seg-sm" id="pzMotionSeg"><i class="seg-thumb"></i><button data-value="instant">关闭</button><button data-value="fast">快速</button><button data-value="normal">标准</button><button data-value="slow">舒缓</button></div></div>'+
 '</div>'+
 '</div>'+
 '<div class="pz-foot"><button class="pz-reset" id="pzResetBtn"><span data-ico="restore"></span>恢复默认</button></div>'+
+'</div>'+
+'</div>'+
+'<div class="sp-page sp-page-sub sp-page-perm" id="spPagePerm">'+
+'<div class="sp-page-inner">'+
+'<div class="perm-intro"><p>这些权限只用于增强体验。点按任意一行即可申请；关闭后相关功能会提示您重新开启。</p></div>'+
+'<div class="perm-list" id="permPageList"></div>'+
 '</div>'+
 '</div>'+
 '<div class="sp-page sp-page-sub sp-page-lic" id="spPageLic">'+

@@ -129,14 +129,20 @@ box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent);
 /* 欢迎语随昵称实时变化:只换 <b> 内文本,下划线是"这是一个名字"的轻标记 */
 .ob-hello{font:500 13px/1.5 var(--font-b);color:var(--ink2);margin-top:-14px}
 .ob-hello b{color:var(--ink);font-weight:700;border-bottom:2px solid color-mix(in srgb,var(--accent) 42%,transparent);padding-bottom:1px}
-/* @region 权限统一申请步骤(v1.8.0)
-   列表行 = 图标 + 名称/说明 + 状态徽标;
-   行本身是按钮,点一下才申请对应权限(不主动弹窗);
-   已开启时整行淡强调底、徽标换强调色,未开启保持中性 */
-.ob-perms{display:flex;flex-direction:column;gap:10px}
+/* @region 权限统一申请步骤(v1.9.0 重构)
+   视觉节奏借用系统权限页:徽标 + 标题 + 总述 → 分组标签 → 行;
+   行 = 图标圆底 + 名称/用途 + 状态胶囊;胶囊本身就是申请按钮,
+   点行任意位置也能申请(重复绑定无副作用)。 */
+.ob-perm-head{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.ob-perm-badge{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,var(--fill));color:var(--accent)}
+.ob-perm-badge svg{width:26px;height:26px}
+.ob-perm-list{display:flex;flex-direction:column;gap:14px}
+.ob-perm-group{display:flex;flex-direction:column;gap:8px}
+.ob-perm-group-h{display:flex;align-items:center;gap:6px;font:600 11px/1 var(--font-b);letter-spacing:.08em;color:var(--ink2);padding-left:2px}
+.ob-perm-group-h svg{width:13px;height:13px}
 .ob-perm{
 display:flex;align-items:center;gap:12px;width:100%;
-padding:var(--sp-3) var(--sp-4);border:1px solid var(--line2);border-radius:var(--r-lg);
+padding:12px 14px;border:1px solid var(--line2);border-radius:var(--r-lg);
 background:var(--surface);text-align:left;cursor:pointer;
 transition:background var(--dur-base) var(--ease),border-color var(--dur-base) var(--ease);
 }
@@ -149,10 +155,13 @@ transition:background var(--dur-base) var(--ease),border-color var(--dur-base) v
 .ob-perm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .ob-perm-txt b{font:600 14px var(--font-b);color:var(--ink)}
 .ob-perm-txt i{font:400 11.5px var(--font-b);color:var(--ink2);font-style:normal}
-.ob-perm-state{flex:0 0 auto;font:500 11.5px var(--font-b);color:var(--ink2);padding:4px 10px;border-radius:999px;background:var(--fill)}
-.ob-perm.is-on .ob-perm-state{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--fill))}
+.ob-perm-state{flex:0 0 auto;font:600 11.5px var(--font-b);color:var(--accent);padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--fill));border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);cursor:pointer}
+.ob-perm.is-on .ob-perm-state{color:var(--surface);background:var(--accent);border-color:var(--accent)}
+html[data-eff=dark] .ob-perm.is-on .ob-perm-state{color:#17120c}
+.ob-perm-note{display:flex;align-items:flex-start;gap:6px;font:400 11.5px/1.6 var(--font-b);color:var(--ink2);text-align:left}
+.ob-perm-note svg{width:14px;height:14px;flex:0 0 auto;margin-top:1px}
 /* @endregion */
-.ob-skip{.ob-skip{
+.ob-skip{
 align-self:center;padding:0;border:0;background:none;
 font:500 12.5px var(--font-b);color:var(--ink2);cursor:pointer;
 transition:color var(--dur-base) var(--ease),transform var(--dur-base) var(--ease);

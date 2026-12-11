@@ -181,3 +181,28 @@ animation:spRowHighlight 1.4s var(--md-emphasized-decel);
 100%{opacity:0}
 }
 /* @endregion */
+/* @region 应用权限子页(v1.9.0)
+   安全页「应用权限」进入的清单:三行(通知/所有文件访问/安装未知应用),
+   行本身是申请按钮,右侧胶囊显示开启状态;样式与引导页权限行同一套语义 */
+.sp-page-perm .sp-page-inner{padding:6px 20px calc(28px + var(--sab, env(safe-area-inset-bottom)))}
+.perm-intro p{font:400 12.5px/1.7 var(--font-b);color:var(--ink2);margin:10px 0 14px}
+.perm-list{display:flex;flex-direction:column;gap:10px}
+.perm-row{
+display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;text-align:left;width:100%;
+background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+transition:background var(--dur-base) var(--ease),border-color var(--dur-base) var(--ease);
+}
+html[data-eff=dark] .perm-row{background:var(--card)}
+.perm-row:active{transform:scale(.99)}
+.perm-row:hover{border-color:var(--line2)}
+.perm-row.is-on{background:color-mix(in srgb,var(--accent) 6%,var(--surface));border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+.perm-ico{width:36px;height:36px;border-radius:11px;background:var(--fill);color:var(--ink2);display:grid;place-items:center;flex:0 0 auto}
+.perm-ico svg{width:18px;height:18px}
+.perm-row.is-on .perm-ico{background:color-mix(in srgb,var(--accent) 14%,var(--fill));color:var(--accent)}
+.perm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.perm-txt b{font:600 14px var(--font-b);color:var(--ink)}
+.perm-txt i{font:400 11.5px var(--font-b);color:var(--ink2);font-style:normal}
+.perm-state{flex:0 0 auto;font:600 11.5px var(--font-b);color:var(--accent);padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--fill))}
+.perm-row.is-on .perm-state{color:var(--surface);background:var(--accent)}
+html[data-eff=dark] .perm-row.is-on .perm-state{color:#17120c}
+/* @endregion */

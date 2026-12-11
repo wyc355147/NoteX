@@ -333,30 +333,41 @@ document.body.insertAdjacentHTML('beforeend',
 /* 第 2b 步(新增):权限统一申请。
    设计取舍:不在这里主动弹任何系统窗口——引导页只列清单,
    用户点哪一项才申请哪一项,不点也能继续("稍后再说")。
-   每项右侧状态徽标实时反映系统真实状态;从系统设置返回时由
-   onboarding.js 的 visibilitychange 复查刷新。
+   结构借用系统权限页的阅读节奏:徽标 + 标题 + 一句总述,
+   再按"通知 / 存储与安装"分两组,每行图标 + 名称 + 用途 + 状态胶囊;
+   状态胶囊点击即申请,开启后由 onboarding.js 实时换成"已开启"。
    三项都是"提升体验"权限,不影响写笔记本身,所以允许全部跳过。 */
 '<div class="ob-step ob-step-2b">'+
 '<button class="ibtn ripple ob-back" data-ob-back title="返回上一步" aria-label="返回上一步"><span data-ico="back"></span></button>'+
-'<h2 class="ob-title">需要一点权限</h2>'+
-'<p class="ob-desc">按需开启，不开启也能正常写笔记；用到对应功能时再申请也可以。</p>'+
-'<div class="ob-perms" id="obPerms">'+
+'<div class="ob-perm-head">'+
+'<span class="ob-perm-badge"><span data-ico="shield"></span></span>'+
+'<h2 class="ob-title">设置应用权限</h2>'+
+'<p class="ob-desc">这些权限只用于增强体验，您可以按需开启，也可以稍后到设置中随时调整。</p>'+
+'</div>'+
+'<div class="ob-perm-list" id="obPerms">'+
+'<div class="ob-perm-group">'+
+'<div class="ob-perm-group-h"><span data-ico="bell"></span>通知</div>'+
 '<button class="ob-perm" data-perm="notif" type="button">'+
 '<span class="ob-perm-ico"><span data-ico="bell"></span></span>'+
-'<span class="ob-perm-txt"><b>通知</b><i>备份完成与更新提醒</i></span>'+
-'<span class="ob-perm-state" data-state="notif">未开启</span>'+
+'<span class="ob-perm-txt"><b>通知消息</b><i>备份完成、版本更新等提醒</i></span>'+
+'<span class="ob-perm-state" data-state="notif">开启</span>'+
 '</button>'+
+'</div>'+
+'<div class="ob-perm-group">'+
+'<div class="ob-perm-group-h"><span data-ico="folder"></span>存储与安装</div>'+
 '<button class="ob-perm" data-perm="allfiles" type="button">'+
 '<span class="ob-perm-ico"><span data-ico="folder"></span></span>'+
 '<span class="ob-perm-txt"><b>所有文件访问</b><i>把备份保存到公共存储</i></span>'+
-'<span class="ob-perm-state" data-state="allfiles">未开启</span>'+
+'<span class="ob-perm-state" data-state="allfiles">开启</span>'+
 '</button>'+
 '<button class="ob-perm" data-perm="install" type="button">'+
 '<span class="ob-perm-ico"><span data-ico="dl"></span></span>'+
 '<span class="ob-perm-txt"><b>安装未知应用</b><i>应用内直接更新版本</i></span>'+
-'<span class="ob-perm-state" data-state="install">未开启</span>'+
+'<span class="ob-perm-state" data-state="install">开启</span>'+
 '</button>'+
 '</div>'+
+'</div>'+
+'<p class="ob-perm-note"><span data-ico="info"></span>不开启也能正常写笔记，涉及功能会在需要时再向您申请。</p>'+
 '<button class="btn btn-accent ripple ob-next" id="obNext3">下一步</button>'+
 '<button class="ob-skip" id="obSkipPerm" type="button">稍后再说</button>'+
 '</div>'+

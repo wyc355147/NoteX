@@ -317,7 +317,7 @@ var kind=btn.getAttribute('data-perm')||'';
 var ok=_obPermReady(kind);
 btn.classList.toggle('is-on',ok);
 var st=btn.querySelector('.ob-perm-state');
-if(st)st.textContent=ok?'已开启':'未开启';
+if(st)st.textContent=ok?'已开启':'开启';
 }
 }
 function _obRequestPerm(kind){

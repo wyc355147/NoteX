@@ -324,11 +324,11 @@ _spSyncHeadBtn();
    其余层保持原样不动——这样"进入"是左移出+右滑入,"返回"是右滑出+左滑回,
    两个方向不会再共用同一套方向 */
 function _spSubEl(id){
-var map={nav:'spPageNav',lic:'spPageLic',personalize:'spPagePersonalize',backup:'spPageBackup',backupset:'spPageBackupSet',dm:'spPageDataManage'};
+var map={nav:'spPageNav',lic:'spPageLic',personalize:'spPagePersonalize',backup:'spPageBackup',backupset:'spPageBackupSet',dm:'spPageDataManage',perm:'spPagePerm'};
 return map[id]?document.getElementById(map[id]):null;
 }
 function _spResetSubLayers(){
-['nav','lic','personalize','backup','backupset','dm'].forEach(function(k){
+['nav','lic','personalize','backup','backupset','dm','perm'].forEach(function(k){
 var el=_spSubEl(k);
 if(el)el.classList.remove('is-on','is-back');
 });
@@ -376,6 +376,38 @@ try{headBtn.blur();}catch(_){}
 }
 _on($('#navOpenBtn'),'click',function(){spGoTo('nav');});
 _on($('#licOpenBtn'),'click',function(){spGoTo('lic');});
+/* 应用权限子页:安全页「管理」进入;状态读原生桥接,行点击即申请,
+   从系统设置返回后由 visibilitychange 复查(与引导页同一套权限源) */
+_on($('#permManageBtn'),'click',function(){spGoTo('perm');syncPermPage();});
+function syncPermPage(){
+var box=$('#permPageList');
+if(!box)return;
+var rows=[
+{kind:'notif',ico:'bell',label:'通知',desc:'备份完成、版本更新等提醒'},
+{kind:'allfiles',ico:'folder',label:'所有文件访问',desc:'把备份保存到公共存储'},
+{kind:'install',ico:'dl',label:'安装未知应用',desc:'应用内直接更新版本'}
+];
+var html='';
+for(var i=0;i<rows.length;i++){
+var r=rows[i],ok=false;
+try{ok=(typeof permNow==='function')?!!permNow(r.kind):false;}catch(e){}
+html+='<button class="perm-row'+(ok?' is-on':'')+'" data-perm="'+r.kind+'" type="button">'+
+'<span class="perm-ico" data-ico="'+r.ico+'"></span>'+
+'<span class="perm-txt"><b>'+r.label+'</b><i>'+r.desc+'</i></span>'+
+'<span class="perm-state">'+(ok?'已开启':'开启')+'</span>'+
+'</button>';
+}
+box.innerHTML=html;
+if(typeof fillIcons==='function')fillIcons(box);
+}
+_on($('#permPageList'),'click',function(e){
+var btn=e.target.closest('.perm-row');
+if(!btn)return;
+if(typeof permRepair==='function'){permRepair(btn.getAttribute('data-perm'),syncPermPage);}
+});
+document.addEventListener('visibilitychange',function(){
+if(document.visibilityState==='visible'&&$('#spPagePerm')&&$('#spPagePerm').classList.contains('is-on'))syncPermPage();
+});
 /* 项目仓库:外链复用「第三方许可」那条能力(js/features/licenses/licensesViewer.js 的 _licOpenUrl),
    打包环境交给系统浏览器打开,不在 WebView 内跳转;仅在能力缺失时退回 window.open */
 function openRepoUrl(){
