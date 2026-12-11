@@ -8,15 +8,24 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.baiyunstudio.notex.data.Prefs
 import com.baiyunstudio.notex.ui.AppNav
 import com.baiyunstudio.notex.ui.theme.NoTeXTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Prefs.init(this)
         enableEdgeToEdge()
         setContent {
-            NoTeXTheme {
+            val prefs by Prefs.state.collectAsState()
+            NoTeXTheme(
+                darkTheme = prefs.dark,
+                accentHex = prefs.accent,
+                radiusScale = prefs.radiusScale,
+            ) {
                 AppNav()
             }
         }
