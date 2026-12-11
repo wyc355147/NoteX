@@ -966,7 +966,7 @@
         'padding:calc(var(--sat,env(safe-area-inset-top,0px)) + 10px) 12px 10px;',
         'border-bottom:1px solid var(--line,#E3DFD6)}',
         '#' + ROOT_ID + ' .byc-fp-close{width:38px;height:38px;flex:none;display:grid;place-items:center;',
-        'border:0;border-radius:12px;background:transparent;color:var(--ink,#141414);',
+        'border:0;border-radius:11px;background:transparent;color:var(--ink,#141414);',
         'transition:background-color .18s cubic-bezier(.2,0,0,1)}',
         '#' + ROOT_ID + ' .byc-fp-close:hover{background:var(--bg2,#EFECE4)}',
         '#' + ROOT_ID + ' .byc-fp-close:active{transform:scale(.94)}',
@@ -975,7 +975,7 @@
         '#' + ROOT_ID + ' .byc-fp-title{font:700 16px/1.2 var(--font-d,var(--font-b,sans-serif));',
         'overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
         /* 确认按钮：与相册「完成」同位置（顶栏右上）、同尺寸、同禁用态 */
-        '#' + ROOT_ID + ' .byc-fp-ok{height:38px;flex:none;max-width:42vw;padding:0 16px;border:0;border-radius:12px;',
+        '#' + ROOT_ID + ' .byc-fp-ok{height:38px;flex:none;max-width:42vw;padding:0 16px;border:0;border-radius:11px;',
         'background:var(--accent,#F2521B);color:#fff;font:600 13px/1 var(--font-b,sans-serif);',
         'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
         'transition:opacity .18s cubic-bezier(.2,0,0,1)}',
@@ -1062,7 +1062,7 @@
         '#' + ROOT_ID + ' .byc-fp-loading{animation:byc-fp-pulse 1.1s ease-in-out infinite}',
         '@keyframes byc-fp-pulse{0%,100%{opacity:.45}50%{opacity:1}}',
         '#' + ROOT_ID + ' .byc-fp-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}',
-        '#' + ROOT_ID + ' .byc-fp-btn{height:38px;flex:none;padding:0 16px;border:0;border-radius:12px;',
+        '#' + ROOT_ID + ' .byc-fp-btn{height:38px;flex:none;padding:0 16px;border:0;border-radius:11px;',
         'background:var(--bg2,#EFECE4);color:var(--ink,#141414);',
         'font:600 13px/1 var(--font-b,sans-serif);cursor:pointer;',
         'transition:opacity .18s cubic-bezier(.2,0,0,1)}',
@@ -1077,7 +1077,7 @@
         '#' + ROOT_ID + ' .byc-fp-mask.open{opacity:1;pointer-events:auto}',
         '#' + ROOT_ID + ' .byc-fp-sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;',
         'max-height:72%;display:flex;flex-direction:column;background:var(--surface,#FCFBF7);',
-        'border-radius:18px 18px 0 0;box-shadow:0 -12px 34px rgba(0,0,0,.18);',
+        'border-radius:20px 20px 0 0;box-shadow:var(--shadow,0 -12px 34px rgba(0,0,0,.18));',
         'transform:translateY(101%);transition:transform .28s cubic-bezier(.2,0,0,1)}',
         '#' + ROOT_ID + ' .byc-fp-sheet.open{transform:none}',
         '#' + ROOT_ID + ' .byc-fp-sheet-head{display:flex;align-items:center;gap:8px;padding:12px;',
@@ -1094,7 +1094,7 @@
         'background:color-mix(in srgb,var(--ink,#141414) 32%,transparent)}',
         '#' + ROOT_ID + ' .byc-fp-help{position:relative;max-width:420px;width:100%;',
         'max-height:70%;overflow-y:auto;background:var(--surface,#FCFBF7);color:var(--ink,#141414);',
-        'border-radius:16px;padding:18px 18px 14px;box-shadow:0 18px 48px rgba(0,0,0,.24)}',
+        'border-radius:20px;padding:18px 18px 14px;box-shadow:var(--shadow,0 18px 48px rgba(0,0,0,.24))}',
         '#' + ROOT_ID + ' .byc-fp-help h4{margin:0 0 8px;font:700 14px/1.3 var(--font-d,var(--font-b,sans-serif))}',
         '#' + ROOT_ID + ' .byc-fp-help p{margin:0 0 8px;font:400 12.5px/1.7 var(--font-b,sans-serif);',
         'color:var(--ink2,#6B6B63)}',
@@ -1782,9 +1782,13 @@
             return;
         }
         var limit = Math.min(source.length, MAX_RENDER);
+        /* 批量插入：逐条 appendChild 会让每次插入都触发一次样式重算，
+           600 项的目录在低端机上能卡出明显白帧；Fragment 一次性挂载只算一次 */
+        var frag = document.createDocumentFragment();
         for (var i = 0; i < limit; i++) {
-            _els.list.appendChild(_makeRow(source[i], i, false));
+            frag.appendChild(_makeRow(source[i], i, false));
         }
+        _els.list.appendChild(frag);
         var more = null;
         if (source.length > limit) {
             more = '仅显示前 ' + limit + ' 项，请用搜索或粘贴路径缩小范围';
@@ -2062,6 +2066,17 @@
             /* 存储权限由调用方统一管理；此处仅做提示，不抢占权限流程 */
             var bestow = _safeCall('bestow', [], true);
             if (bestow === false) _safeCall('rights', [], null);
+
+            /* 原生优先：Android 11+ 分区存储下自绘面板 listfile 公共目录基本为空，
+               用户翻半天看不到自己的文件。文件模式直接交给系统文档选择器——
+               秒开、能访问所有位置、选中后自动复制到应用私有目录。
+               目录模式仍用自绘面板（SAF 目录树授权不返回真实路径，映射代价大）。 */
+            if (merged.mode !== 'dir' &&
+                typeof global.webapp !== 'undefined' &&
+                typeof global.webapp.pickfile === 'function' &&
+                !merged.panelOnly) {
+                return _nativePick(merged.defaultDir || _options.defaultDir || '');
+            }
 
             var initial = _resolveInitialDir(merged.defaultDir || _options.defaultDir);
             if (!initial) {

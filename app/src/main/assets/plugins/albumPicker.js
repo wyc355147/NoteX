@@ -1389,7 +1389,12 @@
            240px 的缩略图,原图仅在缩略图不可用(tainted canvas / 无 Blob)
            时才直接加载 */
         /* content:// 已是完整地址,再拼 file:// 会得到无法解析的 URL */
-        img.setAttribute('data-src', /^(?:content|file|data|https?):/i.test(item.path) ? item.path : 'file://' + item.path);
+        /* 原生缩略图优先:后端已生成 320px 小图并给出缓存路径,WebView 只解码 ~20KB,
+           不必再对 5-15MB 原图做整图解码;拿不到 thumb 时仍回退原图地址 */
+        var _thumbSrc = item.thumb ? 'file://' + item.thumb
+            : (/^(?:content|file|data|https?):/i.test(item.path) ? item.path : 'file://' + item.path);
+        if (item.thumb) img.setAttribute('data-native', '1');
+        img.setAttribute('data-src', _thumbSrc);
         /* 缓存键在入队前就固化,加载时不必回头找父节点拼 path + mtime */
         img.setAttribute('data-key', _thumbKey(item.path, item.mtime));
 
@@ -1608,6 +1613,13 @@
             }
             settle();
         }, LOAD_TIMEOUT);
+
+        /* 原生缩略图已是 320px 小图,直接解码显示;跳过"读原图 -> canvas 再压"的重路径 */
+        if (img && img.getAttribute('data-native') === '1') {
+            img.removeAttribute('data-native');
+            _applySrc(img, job.src, settle);
+            return;
+        }
 
         var cached = job.key ? _thumbGet(job.key) : null;
         if (cached) {

@@ -13,8 +13,14 @@ import android.net.Uri
 import android.provider.MediaStore
 import android.util.Base64
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.security.MessageDigest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -75,34 +81,56 @@ class AlbumBridge(private val env: BridgeEnv, private val scope: CoroutineScope)
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI, proj, null, null,
                     MediaStore.Images.Media.DATE_MODIFIED + " DESC"
                 )
-                val arr = JSONArray()
-                var count = 0
+                val rows = ArrayList<Row>()
                 if (cur != null) {
                     try {
                         val iId = cur.getColumnIndexOrThrow(proj[0])
                         val iPath = cur.getColumnIndex(proj[1])
                         val iFolder = cur.getColumnIndex(proj[2])
                         val iTime = cur.getColumnIndex(proj[3])
-                        while (cur.moveToNext() && count < limit) {
+                        while (cur.moveToNext() && rows.size < limit) {
                             val p = if (iPath >= 0) cur.getString(iPath) else null
                             val id = if (iId >= 0) cur.getLong(iId) else -1L
-                            // 只统计真正进入结果的条目，保证返回数量与 limit 语义一致
                             val path = when {
                                 !p.isNullOrEmpty() -> p
                                 id > 0 -> "content://media/external/images/media/$id"
                                 else -> null
                             } ?: continue
-                            val o = JSONObject()
-                            o.put("path", path)
                             val b = if (iFolder >= 0) cur.getString(iFolder) else null
-                            o.put("folder", if (b.isNullOrBlank()) "other" else b.trim())
-                            o.put("mtime", if (iTime >= 0) cur.getLong(iTime) * 1000L else 0L)
-                            arr.put(o)
-                            count++
+                            rows.add(
+                                Row(
+                                    path,
+                                    if (b.isNullOrBlank()) "other" else b.trim(),
+                                    if (iTime >= 0) cur.getLong(iTime) * 1000L else 0L
+                                )
+                            )
                         }
                     } finally {
                         cur.close()
                     }
+                }
+                // 缩略图：并行生成前 THUMB_LIMIT 张并写入应用缓存目录。
+                // 原实现把原图地址直接交给 WebView 解码（单张 5–15MB），一屏十几张就要几秒；
+                // 改成交付 320px 小图后，命中缓存时几乎零开销，首次也只是并行采样解码。
+                val thumbs = arrayOfNulls<String>(rows.size)
+                if (rows.isNotEmpty()) {
+                    coroutineScope {
+                        rows.take(THUMB_LIMIT).mapIndexed { idx, r ->
+                            async {
+                                val t = thumbPath(r.path)
+                                if (t != null) idx to t else null
+                            }
+                        }.awaitAll().forEach { p -> if (p != null) thumbs[p.first] = p.second }
+                    }
+                }
+                val arr = JSONArray()
+                for (i in rows.indices) {
+                    val o = JSONObject()
+                    o.put("path", rows[i].path)
+                    o.put("folder", rows[i].folder)
+                    o.put("mtime", rows[i].mtime)
+                    thumbs[i]?.let { o.put("thumb", it) }
+                    arr.put(o)
                 }
                 payload = Base64.encodeToString(
                     arr.toString().toByteArray(Charsets.UTF_8), Base64.NO_WRAP
@@ -135,34 +163,67 @@ class AlbumBridge(private val env: BridgeEnv, private val scope: CoroutineScope)
     }
 
     private fun imageToDataUrl(path: String, edge: Int, quality: Int): String {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        openImageStream(path)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return "ERROR:无法解码图片"
-        var sample = 1
-        val longSide = maxOf(bounds.outWidth, bounds.outHeight)
-        // 先按 2 的幂采样把解码尺寸压到目标长边附近，避免整张大图进内存
-        while (longSide / (sample * 2) >= edge) sample *= 2
-        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-        val src = openImageStream(path)?.use { BitmapFactory.decodeStream(it, null, opts) }
-            ?: return "ERROR:无法解码图片"
-        val cur = maxOf(src.width, src.height)
-        val dst = if (cur > edge) {
-            val s = edge.toFloat() / cur
-            Bitmap.createScaledBitmap(
-                src,
-                (src.width * s).toInt().coerceAtLeast(1),
-                (src.height * s).toInt().coerceAtLeast(1),
-                true
-            )
-        } else {
-            src
-        }
+        val dst = decodeSampled(path, edge) ?: return "ERROR:无法解码图片"
         val bos = ByteArrayOutputStream()
         dst.compress(Bitmap.CompressFormat.JPEG, quality, bos)
         bos.close()
-        if (dst !== src) dst.recycle()
-        src.recycle()
+        dst.recycle()
         return "data:image/jpeg;base64," + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP)
+    }
+
+    /** 采样解码并把长边压到 edge 以内；调用方负责 recycle 返回的位图 */
+    private fun decodeSampled(path: String, edge: Int): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        openImageStream(path)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        // 先按 2 的幂采样把解码尺寸压到目标长边附近，避免整张大图进内存
+        var sample = 1
+        val longSide = maxOf(bounds.outWidth, bounds.outHeight)
+        while (longSide / (sample * 2) >= edge) sample *= 2
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        val src = openImageStream(path)?.use { BitmapFactory.decodeStream(it, null, opts) }
+            ?: return null
+        val cur = maxOf(src.width, src.height)
+        if (cur <= edge) return src
+        val s = edge.toFloat() / cur
+        val dst = Bitmap.createScaledBitmap(
+            src,
+            (src.width * s).toInt().coerceAtLeast(1),
+            (src.height * s).toInt().coerceAtLeast(1),
+            true
+        )
+        if (dst !== src) src.recycle()
+        return dst
+    }
+
+    /** 单次扫描最多预生成缩略图的条数：覆盖首屏与常翻的几屏，其余条目仍按原图兜底 */
+    private companion object {
+        const val THUMB_LIMIT = 150
+        const val THUMB_EDGE = 320
+    }
+
+    private class Row(val path: String, val folder: String, val mtime: Long)
+
+    /** 缩略图缓存目录：位于 cacheDir，系统空间紧张时会清理，下次扫描自动重建 */
+    private val thumbDir: File by lazy {
+        File(env.activity.cacheDir, "thumbs").apply { mkdirs() }
+    }
+
+    /** 生成（或复用）缩略图并返回绝对路径；失败返回 null，调用方回退原图地址 */
+    private fun thumbPath(path: String): String? = try {
+        val md5 = MessageDigest.getInstance("MD5").digest(path.toByteArray(Charsets.UTF_8))
+        val name = md5.joinToString("") { "%02x".format(it) } + ".jpg"
+        val f = File(thumbDir, name)
+        if (f.isFile && f.length() > 0) {
+            f.absolutePath
+        } else {
+            val bmp = decodeSampled(path, THUMB_EDGE) ?: return null
+            FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.JPEG, 82, it) }
+            bmp.recycle()
+            if (f.length() > 0) f.absolutePath else null
+        }
+    } catch (_: Exception) {
+        null
     }
 
     /** 支持普通文件路径与 content:// 内容地址 */
