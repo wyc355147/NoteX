@@ -105,6 +105,25 @@ document.body.insertAdjacentHTML('beforeend',
 '</div>'+
 '<button class="switch" id="ctxFocusSwitch" role="switch" aria-checked="false"><i></i></button>'+
 '</div>'+
+'<div class="set-sec">'+
+'<div class="set-row">'+
+'<div class="set-row-main">'+
+'<span class="lab-ico" data-ico="palette"></span>'+
+'<div><div class="lab">应用个性化</div><div class="sub">调整应用元素的圆润程度，默认「圆润」</div></div>'+
+'</div>'+
+'<div class="seg seg-sm" id="radiusSeg">'+
+'<i class="seg-thumb"></i>'+
+'<button data-value="standard">标准</button><button data-value="round">圆润</button><button data-value="rounder">更圆润</button>'+
+'</div>'+
+'</div>'+
+'<div class="set-row">'+
+'<div class="set-row-main">'+
+'<span class="lab-ico" data-ico="palette"></span>'+
+'<div><div class="lab">恢复默认设置</div><div class="sub">将个性化参数恢复为默认值</div></div>'+
+'</div>'+
+'<button class="dd-btn ripple" id="radiusResetBtn">恢复默认</button>'+
+'</div>'+
+'</div>'+
 '</div>'+
 '</div>'+
 /* @endregion */

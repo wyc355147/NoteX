@@ -179,5 +179,22 @@ recheck:recheck,
 onChange:onChange
 };
 sync();
+
+/* @region 应用个性化：圆角风格（设置-外观与布局-应用个性化） */
+var KEY_RADII='yunji.radius';
+var RADII={
+standard:{xs:'6px',sm:'10px',md:'14px',lg:'20px',pill:'99px'},
+round:{xs:'8px',sm:'12px',md:'16px',lg:'24px',pill:'999px'},
+rounder:{xs:'10px',sm:'14px',md:'20px',lg:'28px',pill:'999px'}
+};
+function applyRadius(mode){
+var r=RADII[mode]||RADII.round;
+for(var k in r){try{document.documentElement.style.setProperty('--r-'+k,r[k]);}catch(e){}}
+}
+function radiusPref(){return readRaw(KEY_RADII)||'round';}
+function setRadius(mode){if(!RADII[mode])mode='round';writeRaw(KEY_RADII,mode);applyRadius(mode);return mode;}
+applyRadius(radiusPref());
+window.__yunjiRadius={apply:applyRadius,set:setRadius,get:radiusPref,modes:RADII};
+/* @endregion */
 /* @endregion */
 })();

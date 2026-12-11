@@ -115,6 +115,16 @@ setOverlay.addEventListener('click',e=>{if(e.target===setOverlay)closeSettings()
    这里再 makeSeg 一次会在同一元素上叠第二套 click 监听,
    每次点主题都会把 saveSettings/applyTheme 各跑两遍。
    另外补上 toast,让主题与字号、面板位置三个分段的反馈一致 */
+/* 应用个性化：圆角风格 */
+const _radiusSeg=$('#radiusSeg');
+if(_radiusSeg){
+if(typeof _radiusSeg.setByValue!=='function'){
+makeSeg(_radiusSeg,v=>{if(window.__yunjiRadius)window.__yunjiRadius.set(v);toast('圆角风格已切换');});
+}
+_radiusSeg.setByValue(window.__yunjiRadius?window.__yunjiRadius.get():'round');
+}
+const _radiusReset=$('#radiusResetBtn');
+if(_radiusReset)_radiusReset.addEventListener('click',()=>{if(window.__yunjiRadius)window.__yunjiRadius.set('round');if(_radiusSeg)_radiusSeg.setByValue('round');toast('已恢复默认圆角');});
 const _themeSeg=$('#themeSeg');
 if(_themeSeg&&typeof _themeSeg.setByValue!=='function'){
 makeSeg(_themeSeg,v=>{settings.theme=v;saveSettings();applyTheme(true);toast('主题已切换');});
