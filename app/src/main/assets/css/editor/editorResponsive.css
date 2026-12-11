@@ -21,7 +21,7 @@ border-radius:var(--r-lg) 22px 0 0;
 .ed-handle i{width:32px;height:4px;border-radius:var(--r-pill);background:var(--line2);transition:background-color var(--dur-base)}
 .ed-handle:active i{background:var(--ink2)}
 .ed-mhead{
-position:absolute;top:calc(10px + var(--sat, env(safe-area-inset-top)));right:12px;left:auto;z-index:20;
+position:absolute;top:calc(10px + var(--sat, env(safe-area-inset-top)));right:12px;left:auto;z-index:var(--z-nav);
 display:flex;gap:8px;padding:0;border:0;background:transparent;user-select:none;
 transition:transform var(--dur-base) var(--md-emphasized-accel),opacity var(--dur-base) var(--md-emphasized-accel);
 }

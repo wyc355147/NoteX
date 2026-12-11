@@ -162,7 +162,7 @@ border-bottom:1px solid var(--line);position:relative;z-index:9;background:var(-
 }
 .ed-toolbar{
 display:flex;align-items:center;gap:8px;padding:9px 12px;flex:none;
-position:relative;z-index:10;background:var(--surface);user-select:none;
+position:relative;z-index:var(--z-sticky);background:var(--surface);user-select:none;
 overflow-x:auto;scrollbar-width:none;
 }
 .ed-toolbar::-webkit-scrollbar{display:none}
