@@ -13,7 +13,7 @@ plugins {
 //   gradle assembleRelease
 // 未提供密码时 release 构建会明确失败，而不是静默退回 debug 签名。
 val sharedSignDir = file("/storage/emulated/0/DeepSeek_Harness.data/WebIDE/shared/签名")
-val sharedKeystore = File(sharedSignDir, "release.p12")
+val sharedKeystore = File(sharedSignDir, "release.jks")
 val storePassEnv: String? = System.getenv("NOTEX_STOREPASS")
 val keyPassEnv: String? = System.getenv("NOTEX_KEYPASS")
 
@@ -35,7 +35,16 @@ android {
         create("shared") {
             // 证书本身就是公共资产（随项目分发），密码才是机密
             storeFile = sharedKeystore
-            storeType = "pkcs12"
+            // release.jks 实际是 PKCS12 容器（文件头 30 82），沿用 .jks 文件名
+            // 是为了与 web 侧发布签名保持同一份文件；容器类型按魔数判定。
+            storeType = run {
+                val magic = storeFile?.inputStream()?.use { i ->
+                    val b = ByteArray(4); if (i.read(b) == 4) b else null
+                }
+                if (magic != null && magic[0] == 0xFE.toByte() && magic[1] == 0xED.toByte() &&
+                    magic[2] == 0xFE.toByte() && magic[3] == 0xED.toByte()
+                ) "jks" else "pkcs12"
+            }
             keyAlias = System.getenv("NOTEX_KEY_ALIAS") ?: "zoui-release"
             storePassword = storePassEnv
             keyPassword = keyPassEnv

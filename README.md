@@ -68,6 +68,33 @@ gradlew.bat assembleDebug
 
 直接 `File → Open` 选择仓库根目录即可，Gradle 同步会自动完成。
 
+### 发布签名（仅维护者）
+
+日常开发和 PR 只需要 `assembleDebug`，**不需要任何签名配置**。
+
+发布包由维护者用工作室公有签名签出，证书与密码都不在本仓库内：
+
+```bash
+# 1. 构建未签名 release 包
+./gradlew assembleRelease
+
+# 2. 4 字节对齐（aarch64/无 Build-Tools 环境用自带脚本，见下）
+python3 scripts/zipalign.py app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+
+# 3. 用工作室公有签名签出
+bash /path/to/shared/签名/sign_apk.sh aligned.apk NoteX-signed.apk
+```
+
+`app/build.gradle.kts` 的 `signingConfigs.shared` 只在设置了 `NOTEX_STOREPASS` /
+`NOTEX_KEYPASS` 环境变量时才生效；未设置时 release 保持**未签名**产物，
+**不会**静默退回 debug 签名。
+
+> **为什么需要 `scripts/zipalign.py`**：Android SDK Build-Tools 的 `zipalign`
+> 只有 x86-64 版本，在 aarch64 环境（如 Termux 原生编译）无法执行。
+> 该脚本用纯 Python 重写 ZIP 的 extra 字段完成同样的 4 字节对齐，
+> 保证 `classes*.dex` 等 STORED 条目可被 ART 直接 mmap。
+> x86-64 环境直接用 Build-Tools 自带的 `zipalign -f -p 4` 即可。
+
 ### 项目结构
 
 ```
