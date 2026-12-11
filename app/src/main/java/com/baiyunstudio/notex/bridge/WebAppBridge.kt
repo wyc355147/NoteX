@@ -79,6 +79,10 @@ class WebAppBridge(
     /** 供 MainActivity.onRequestPermissionsResult(REQUEST_MEDIA) 驱动相册续扫 */
     fun onMediaPermissionResult(granted: Boolean) = album.onPermissionResult(granted)
 
+    /** 原生解码 + 等比压缩，回调 data:image/jpeg;base64,…；前端插入图片走这条快路 */
+    @JavascriptInterface fun readImageScaled(path: String, edge: Int, quality: Int, cbName: String) =
+        album.readImageScaled(path, edge, quality, cbName)
+
     /** true=浅色 / false=深色（imageViewer.js 语义） */
     @JavascriptInterface fun night(): Boolean {
         val mask = ctx.resources.configuration.uiMode and 0x30 // UI_MODE_NIGHT_MASK
@@ -271,10 +275,13 @@ class WebAppBridge(
     /** 系统选择器选文件 → 回调 window[cb](selectedPath) */
     @JavascriptInterface fun pickfile(defaultDir: String, cbName: String) {
         env.activity.runOnUiThread {
-            val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            // ACTION_OPEN_DOCUMENT 比 GET_CONTENT 多支持 EXTRA_INITIAL_URI 与持久授权，
+            // 系统文档选择器能直接定位到备份目录，用户不必逐层翻找
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 type = "*/*"
                 addCategory(Intent.CATEGORY_OPENABLE)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
             }
             PickLauncher.pick(env.activity, intent, cbName, env, defaultDir)
         }

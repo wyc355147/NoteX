@@ -322,6 +322,40 @@
      * @param {string} path - 文件路径
      * @returns {string} MIME 字符串
      */
+    /**
+     * 描述:调用原生缩放解码(webapp.readImageScaled),回传 data:image/jpeg;base64,…
+     * 解码、采样与压缩全部在原生 IO 线程完成,只把压好的小图交给 WebView。
+     * @param {string} path - 图片路径或 content:// 地址
+     * @param {number} edge - 目标长边
+     * @param {number} quality - JPEG 质量 0–1
+     * @returns {Promise<string>} 成功返回数据地址,失败/超时返回空串
+     */
+    function _nativeScaled(path, edge, quality) {
+        return new Promise(function (resolve) {
+            var cbName = 's' + (++_javaSeq) + '_' + String(Date.now()).slice(-6);
+            var done = false;
+            var timer = 0;
+
+            function finish(payload) {
+                if (done) return;
+                done = true;
+                if (timer) { clearTimeout(timer); timer = 0; }
+                delete AP._cb[cbName];
+                var s = typeof payload === 'string' ? payload : '';
+                if (!s || s.indexOf('ERROR:') === 0) { resolve(''); return; }
+                resolve(s.indexOf('data:') === 0 ? s : '');
+            }
+
+            AP._cb[cbName] = finish;
+            timer = setTimeout(function () { finish(''); }, 20000);
+            try {
+                global.webapp.readImageScaled(path, edge, Math.round(quality * 100), cbName);
+            } catch (e) {
+                finish('');
+            }
+        });
+    }
+
     function _mimeOf(path) {
         var lower = String(path || '').toLowerCase();
         if (/\.png$/.test(lower)) return 'image/png';
@@ -1354,7 +1388,8 @@
         /* data-src 保存的只是"降级用"的原图地址:正常路径由 _runLoad 生成短边
            240px 的缩略图,原图仅在缩略图不可用(tainted canvas / 无 Blob)
            时才直接加载 */
-        img.setAttribute('data-src', 'file://' + item.path);
+        /* content:// 已是完整地址,再拼 file:// 会得到无法解析的 URL */
+        img.setAttribute('data-src', /^(?:content|file|data|https?):/i.test(item.path) ? item.path : 'file://' + item.path);
         /* 缓存键在入队前就固化,加载时不必回头找父节点拼 path + mtime */
         img.setAttribute('data-key', _thumbKey(item.path, item.mtime));
 
@@ -2224,6 +2259,25 @@
          */
         toDataURL: function (path, options) {
             var opt = _merge({ edge: _options.readEdge || DEFAULTS.readEdge, quality: _options.readQuality || DEFAULTS.readQuality }, options);
+            var self = this;
+            /* 原生优先:解码与缩放都在 IO 线程完成,只回传压缩后的小图。
+               旧通道要把整张原图搬进 WebView 再 canvas 二次压缩,大图会卡顿甚至 OOM */
+            if (_isWebapp() && typeof global.webapp.readImageScaled === 'function') {
+                return _nativeScaled(path, opt.edge, opt.quality).then(function (out) {
+                    if (out) return out;
+                    return self._legacyDataUrl(path, opt);
+                });
+            }
+            return this._legacyDataUrl(path, opt);
+        },
+
+        /**
+         * 旧通道:gainfile 取整图 → canvas 等比压缩(原生缩放不可用时兜底)
+         * @param {string} path - 图片路径
+         * @param {Object} opt - {edge, quality}
+         * @returns {Promise<string>} 数据地址;失败返回空串
+         */
+        _legacyDataUrl: function (path, opt) {
             return new Promise(function (resolve) {
                 var base64 = _safeCall('gainfile', [path], null);
                 if (!base64 || typeof base64 !== 'string') {

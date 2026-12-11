@@ -151,9 +151,36 @@ _doRestore(name);
 /* 备份导入文件选择:
    首选统一选择器插件 BaiyunStudio.FilePicker(默认进入备份目录,过滤 .nox);
    插件缺失/不支持时保留原生 pickfile 与 <input type=file> 两级兜底 */
+/* 备份导出时会镜像一份到公共下载目录，导入也从这里起步：两边落点一致，用户不必记路径 */
+var PUBLIC_BACKUP_DIR='/storage/emulated/0/Download/NoTeX';
 function importFromSystem(){
-/* 首选统一文件选择器插件:默认进入备份目录,仅允许 .nox;
-   插件缺失/不支持时继续走原生 pickfile 与 input 兜底 */
+/* 原生优先:系统文档选择器直接打开公共下载目录(备份导出的落点),一步就能选到;
+   自绘选择器的「全局检录」在分区存储下扫不到公共目录,只作为兜底 */
+if(hasFilePicker()){
+var cbName='__yunjiPickCb_'+Date.now();
+var settled=false;
+var timer=setTimeout(function(){
+/* 超时只并行给出降级入口,不撤销回调:用户可能在系统选择器里停留很久,
+   撤掉回调会让他选完文件也毫无反应(导入静默失败);回调自身执行后即自删 */
+_fallbackImport();
+},30000);
+window[cbName]=function(selectedPath){
+clearTimeout(timer);
+try{delete window[cbName];}catch(_){}
+if(settled)return;
+settled=true;
+if(!selectedPath)return;
+if(!/\.nox$/i.test(selectedPath)){toast('仅支持 .nox 备份文件');return;}
+_importFromNativePath(selectedPath);
+};
+try{
+webapp.pickfile(PUBLIC_BACKUP_DIR,cbName);
+return;
+}catch(e){
+clearTimeout(timer);
+try{delete window[cbName];}catch(_){}
+}
+}
 var fp=window.BaiyunStudio&&window.BaiyunStudio.FilePicker;
 if(fp&&typeof fp.open==='function'&&(!fp.isSupported||fp.isSupported())){
 try{
@@ -162,7 +189,6 @@ defaultDir:EXT_BACKUP_DIR,
 title:'导入备份文件',
 confirmText:'导入',
 multiple:false,
-/* global:全局检录所有含 .nox 的目录,不再要求用户逐层翻找 */
 scope:'global',
 extensions:['.nox'],
 hint:'只显示包含 .nox 备份文件的文件夹。备份默认在 '+EXT_BACKUP_DIR+';' +
@@ -178,28 +204,6 @@ _importFromNativePath(selectedPath);
 }).catch(function(){_fallbackImport();});
 return;
 }catch(e){}
-}
-if(hasFilePicker()){
-var cbName='__yunjiPickCb_'+Date.now();
-var timer=setTimeout(function(){
-/* 超时只并行给出降级入口,不撤销回调:用户可能在系统选择器里停留很久,
-   撤掉回调会让他选完文件也毫无反应(导入静默失败);回调自身执行后即自删 */
-_fallbackImport();
-},30000);
-window[cbName]=function(selectedPath){
-clearTimeout(timer);
-try{delete window[cbName];}catch(_){}
-if(!selectedPath)return;
-if(!/\.nox$/i.test(selectedPath)){toast('仅支持 .nox 备份文件');return;}
-_importFromNativePath(selectedPath);
-};
-try{
-webapp.pickfile(EXT_BACKUP_DIR,cbName);
-return;
-}catch(e){
-clearTimeout(timer);
-try{delete window[cbName];}catch(_){}
-}
 }
 _fallbackImport();
 }

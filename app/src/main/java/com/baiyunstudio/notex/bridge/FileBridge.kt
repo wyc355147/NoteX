@@ -7,6 +7,7 @@
  */
 package com.baiyunstudio.notex.bridge
 
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.util.Base64
@@ -15,6 +16,9 @@ import java.io.FileOutputStream
 import java.io.RandomAccessFile
 
 class FileBridge(private val env: BridgeEnv) {
+
+    /** 目录列表缓存：绝对路径 -> (目录 mtime, listfile 结果)，容量很小，满了直接清空 */
+    private val dirCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, String>>()
 
     /**
      * 外置公共存储根，对应旧 getdira()。
@@ -57,6 +61,10 @@ class FileBridge(private val env: BridgeEnv) {
         if (path.startsWith(extRoot)) return f
         val rel = path.removePrefix(pubRoot).trimStart('/')
         if (rel.isEmpty()) return f
+        // 只重映射本应用自己的历史数据目录（升级前的 /storage/emulated/0/BaiyunStudio.data/…）。
+        // 相册(DCIM)、截图(Pictures)、下载(Download) 都是真实存在的用户文件，
+        // 一旦改写进应用专属目录必然不存在——这正是"选了图却提示图片读取失败"的根因。
+        if (!rel.startsWith("BaiyunStudio.data")) return f
         return File(extRoot, rel)
     }
 
@@ -66,14 +74,28 @@ class FileBridge(private val env: BridgeEnv) {
      * asset/font/lxgw-wenkai-v1.522/OFL.txt 供许可页展示），因此绝对路径失败时回退到 assets 读取。
      */
     fun readBase64(path: String): String? = try {
-        val f = resolve(path)
-        if (f.exists() && f.isFile) {
-            Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
+        if (path.startsWith("content://")) {
+            // 分区存储下相册条目可能只给内容地址（DATA 列为空），这里直接走 ContentResolver
+            readUriBase64(path)
         } else {
-            readAssetBase64(path)
+            val f = resolve(path)
+            if (f.exists() && f.isFile) {
+                Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
+            } else {
+                readAssetBase64(path)
+            }
         }
     } catch (e: Exception) {
-        readAssetBase64(path)
+        if (path.startsWith("content://")) null else readAssetBase64(path)
+    }
+
+    /** 读取 content:// 资源（相册、下载、文档提供者都走这条） */
+    fun readUriBase64(uriText: String): String? = try {
+        env.activity.contentResolver.openInputStream(Uri.parse(uriText))?.use { input ->
+            Base64.encodeToString(input.readBytes(), Base64.NO_WRAP)
+        }
+    } catch (e: Exception) {
+        null
     }
 
     /** 从 assets 读取（去掉可能存在的 /android_asset/ 前缀与开头的 /） */
@@ -100,6 +122,8 @@ class FileBridge(private val env: BridgeEnv) {
      * 若仅返回 false，磁盘满或权限不足会被当成"备份成功"，直到恢复时才暴露损坏。
      */
     fun savefile(path: String, b64: String?): Boolean {
+        // 写操作后目录内容可能变化，缓存整体作废（同秒内 mtime 未必更新）
+        dirCache.clear()
         if (path.isEmpty()) throw IllegalArgumentException("savefile: empty path")
         if (b64.isNullOrEmpty()) {
             val dir = resolve(path)
@@ -122,6 +146,8 @@ class FileBridge(private val env: BridgeEnv) {
 
     /** 追加写文件，对应 addfile。失败抛异常，理由同 savefile */
     fun addfile(path: String, b64: String): Boolean {
+        // 写操作后目录内容可能变化，缓存整体作废（同秒内 mtime 未必更新）
+        dirCache.clear()
         if (path.isEmpty()) throw IllegalArgumentException("addfile: empty path")
         val f = resolve(path)
         f.parentFile?.mkdirs()
@@ -137,6 +163,8 @@ class FileBridge(private val env: BridgeEnv) {
 
     /** 删除文件/目录（递归），对应 awayfile。失败抛异常，避免半截文件被当成有效备份 */
     fun awayfile(path: String) {
+        // 写操作后目录内容可能变化，缓存整体作废（同秒内 mtime 未必更新）
+        dirCache.clear()
         if (path.isEmpty()) return
         val f = resolve(path)
         if (!f.exists()) return
@@ -155,8 +183,17 @@ class FileBridge(private val env: BridgeEnv) {
         if (!dir.exists() || !dir.isDirectory || !dir.canRead()) {
             null
         } else {
-            dir.listFiles()?.joinToString("\\") { if (it.isDirectory) it.name + "/" else it.name }
+            // 目录列表缓存：选择器在快捷路径探测、全局检录、搜索时会对同一目录反复 listfile，
+            // 每次都重新 readdir + 逐项 stat 会把 WebView 线程拖住。目录 mtime 变了才算失效。
+            val key = dir.absolutePath
+            val stamp = dir.lastModified()
+            dirCache[key]?.let { if (it.first == stamp) return it.second }
+            val out = dir.listFiles()
+                ?.joinToString("\\") { if (it.isDirectory) it.name + "/" else it.name }
                 ?: "\\"
+            if (dirCache.size > 256) dirCache.clear()
+            dirCache[key] = stamp to out
+            out
         }
     } catch (_: Exception) {
         null

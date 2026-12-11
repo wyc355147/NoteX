@@ -7,8 +7,12 @@
  */
 package com.baiyunstudio.notex.bridge
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.provider.MediaStore
 import android.util.Base64
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -110,6 +114,66 @@ class AlbumBridge(private val env: BridgeEnv, private val scope: CoroutineScope)
             }
             emit(cbName, payload)
         }
+    }
+
+    /**
+     * 原生解码 + 等比压缩，回调 data:image/jpeg;base64,…（失败回 ERROR: 前缀）。
+     *
+     * 插入图片不再需要把原图整段搬进 WebView 再用 canvas 二次压缩：
+     * 相册原图动辄 5–15MB，`gainfile` + canvas 会长时间占住主线程，低端机直接 OOM。
+     * 这里在 IO 线程用 inSampleSize 采样解码，只把压缩后的小图交给前端。
+     */
+    fun readImageScaled(path: String, edge: Int, quality: Int, cbName: String) {
+        scope.launch(Dispatchers.IO) {
+            val out = try {
+                imageToDataUrl(path, edge.coerceIn(160, 4096), quality.coerceIn(30, 100))
+            } catch (e: Exception) {
+                "ERROR:" + (e.message ?: "解码失败")
+            }
+            emit(cbName, out)
+        }
+    }
+
+    private fun imageToDataUrl(path: String, edge: Int, quality: Int): String {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        openImageStream(path)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return "ERROR:无法解码图片"
+        var sample = 1
+        val longSide = maxOf(bounds.outWidth, bounds.outHeight)
+        // 先按 2 的幂采样把解码尺寸压到目标长边附近，避免整张大图进内存
+        while (longSide / (sample * 2) >= edge) sample *= 2
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        val src = openImageStream(path)?.use { BitmapFactory.decodeStream(it, null, opts) }
+            ?: return "ERROR:无法解码图片"
+        val cur = maxOf(src.width, src.height)
+        val dst = if (cur > edge) {
+            val s = edge.toFloat() / cur
+            Bitmap.createScaledBitmap(
+                src,
+                (src.width * s).toInt().coerceAtLeast(1),
+                (src.height * s).toInt().coerceAtLeast(1),
+                true
+            )
+        } else {
+            src
+        }
+        val bos = ByteArrayOutputStream()
+        dst.compress(Bitmap.CompressFormat.JPEG, quality, bos)
+        bos.close()
+        if (dst !== src) dst.recycle()
+        src.recycle()
+        return "data:image/jpeg;base64," + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP)
+    }
+
+    /** 支持普通文件路径与 content:// 内容地址 */
+    private fun openImageStream(path: String): java.io.InputStream? = try {
+        if (path.startsWith("content://")) {
+            env.activity.contentResolver.openInputStream(Uri.parse(path))
+        } else {
+            java.io.File(path).takeIf { it.isFile }?.inputStream()
+        }
+    } catch (e: Exception) {
+        null
     }
 
     private fun deliver(cbName: String, arr: JSONArray) {

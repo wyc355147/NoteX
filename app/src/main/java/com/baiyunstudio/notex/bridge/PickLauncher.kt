@@ -31,10 +31,12 @@ object PickLauncher {
         activity.getSharedPreferences(PREF, Activity.MODE_PRIVATE)
             .edit().putString(KEY_PICK_CB, cbName).apply()
         // 初始目录：SAF 只接受 content:// 的 EXTRA_INITIAL_URI。
-        // 前端传的是文件系统绝对路径（如 /storage/emulated/0/BaiyunStudio.data/CloudNoteX/backup/），
-        // 用 Uri.fromFile 会在 Android 7+ 触发 FileUriExposedException 且被系统选择器忽略，
-        // 因此这里不设初始目录，交给系统记住上次位置。
+        // 前端传的是文件系统绝对路径，这里换算成 external-storage 文档地址；
+        // 应用专属目录（Android/data/…）系统文档选择器不会导航过去，直接跳过。
         try {
+            initialDocUri(initialDir)?.let {
+                intent.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, it)
+            }
             activity.startActivityForResult(intent, REQUEST_PICK)
         } catch (_: Exception) {
             env.callback(cbName, env.jsStr(""))
@@ -130,6 +132,24 @@ object PickLauncher {
                 REQUEST_NOTIFY
             )
         } catch (_: Exception) {
+        }
+    }
+
+
+    /** 把 /storage/emulated/0/Download/NoTeX 换算成系统文档选择器可用的 EXTRA_INITIAL_URI */
+    private fun initialDocUri(dir: String): Uri? {
+        if (dir.isBlank()) return null
+        val pub = android.os.Environment.getExternalStorageDirectory().absolutePath
+        if (!dir.startsWith(pub)) return null
+        val rel = dir.removePrefix(pub).trimStart('/')
+        if (rel.isEmpty() || rel.startsWith("Android/")) return null
+        return try {
+            Uri.parse(
+                "content://com.android.externalstorage.documents/document/primary%3A" +
+                        Uri.encode(rel)
+            )
+        } catch (_: Exception) {
+            null
         }
     }
 
