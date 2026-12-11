@@ -54,7 +54,7 @@ font-display:swap;
 --bg:#F7F5F0; --bg2:#EFECE4; --surface:#FCFBF7;
 --ink:#1C1E19; --ink2:#6B6F63;
 --line:#E1DDD2; --line2:#C8C4B6;
---accent:#FF4A17; --accent-deep:#E33B0C;
+--accent:#FF4A17; --accent-deep:#E33B0C; --on-accent:#1C1E19;
 --good:#1E9E5A; --warn:#E0A100; --danger:#E5484D;
 --highlight:#FFC53D;
 --shadow:0 12px 30px rgba(28,30,25,.09);
@@ -87,7 +87,7 @@ html[data-theme="dark"]{
 --bg:#0F110F; --bg2:#151715; --surface:#1A1D1A;
 --ink:#ECEEE6; --ink2:#989D92;
 --line:#2A2E29; --line2:#3B403A;
---accent:#FF5A26; --accent-deep:#FF6E3D;
+--accent:#FF5A26; --accent-deep:#FF6E3D; --on-accent:#151715;
 --good:#3DBB78; --warn:#F0B429;
 --shadow:0 16px 36px rgba(0,0,0,.42);
 --shadow-sm:0 4px 14px rgba(0,0,0,.28);

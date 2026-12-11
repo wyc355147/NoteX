@@ -73,7 +73,7 @@ font:600 var(--fs-base) var(--font-b);transition:var(--dur-base) var(--ease);
 .btn:hover{border-color:var(--ink);transform:translateY(-1px)}
 .btn:active{transform:scale(.95)}
 .btn svg{width:15px;height:15px;transition:transform var(--dur-slow) var(--spring)}
-.btn-accent{background:var(--accent);border-color:var(--accent);color:var(--ink);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 32%,transparent)}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 32%,transparent)}
 .btn-accent:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
 .btn-accent:hover svg{transform:rotate(90deg)}
 .btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}
