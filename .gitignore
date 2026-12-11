@@ -21,8 +21,12 @@ local.properties
 # 签名与密钥（严禁提交）
 *.jks
 *.keystore
+*.p12
+*.pfx
 keystore.properties
 signing.properties
+signing.env
+*.key
 
 # 系统
 .DS_Store

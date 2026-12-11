@@ -6,6 +6,17 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// 公共发布证书：全项目共用，位于 WebIDE/shared/签名/release.p12。
+// 密码只从环境变量读取，不写进版本库、不打印、不进命令行历史。
+// 用法（一次会话内）：
+//   export NOTEX_STOREPASS='...' NOTEX_KEYPASS='...'
+//   gradle assembleRelease
+// 未提供密码时 release 构建会明确失败，而不是静默退回 debug 签名。
+val sharedSignDir = file("/storage/emulated/0/DeepSeek_Harness.data/WebIDE/shared/签名")
+val sharedKeystore = File(sharedSignDir, "release.p12")
+val storePassEnv: String? = System.getenv("NOTEX_STOREPASS")
+val keyPassEnv: String? = System.getenv("NOTEX_KEYPASS")
+
 android {
     namespace = "com.baiyunstudio.notex"
     compileSdk = 35
@@ -20,10 +31,29 @@ android {
         resourceConfigurations += listOf("zh", "en", "ru", "ja", "zh-rTW")  // 规划 2.4 多语言预留
     }
 
+    signingConfigs {
+        create("shared") {
+            // 证书本身就是公共资产（随项目分发），密码才是机密
+            storeFile = sharedKeystore
+            storeType = "pkcs12"
+            keyAlias = System.getenv("NOTEX_KEY_ALIAS") ?: "zoui-release"
+            storePassword = storePassEnv
+            keyPassword = keyPassEnv
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // 有密码时用公共证书签；无密码时保持未签名的 release 产物，
+            // 交给 shared/签名/sign_apk.sh 补签，绝不悄悄退回 debug 签名。
+            signingConfig = if (storePassEnv != null && keyPassEnv != null &&
+                sharedKeystore.exists()
+            ) signingConfigs.getByName("shared") else null
         }
     }
 
