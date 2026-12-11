@@ -82,8 +82,8 @@ class EdgeBridge(private val env: BridgeEnv) {
                 ctrl.isAppearanceLightStatusBars = !dark
                 ctrl.isAppearanceLightNavigationBars = !dark
 
-                env.webView.overScrollMode = View.OVER_SCROLL_NEVER
-                env.webView.setBackgroundColor(color)
+                env.webView?.overScrollMode = View.OVER_SCROLL_NEVER
+                env.webView?.setBackgroundColor(color)
 
                 // 键盘显隐/高度变化时重推 insets，让前端 --sab 与键盘状态同步。
                 // 返回原样 insets、不消费，保证 Chromium 仍能自行处理键盘避让
@@ -179,7 +179,7 @@ class EdgeBridge(private val env: BridgeEnv) {
                 lastBg = hex
                 env.activity.window.statusBarColor = c
                 env.activity.window.navigationBarColor = c
-                env.webView.setBackgroundColor(c)
+                env.webView?.setBackgroundColor(c)
             } catch (_: Exception) {
             }
         }

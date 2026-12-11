@@ -19,6 +19,8 @@
      原本此处内联的三层兜底(明文缓存 → 解析加密的 yunji.settings → 系统偏好)
      已废弃:yunji.settings 经 store.set 加密,JSON.parse 必然失败,
      该分支属死代码,只会让两个入口的主题判定规则长期漂移。 -->
+<!-- 引擎 shim：火狐内核下把 window.webapp 接管为同步 prompt 桥；系统 WebView 下自动跳过 -->
+<script src="js/core/engine-shim.js"></script>
 <script src="js/core/themeBoot.js"></script>
 
 <script>

@@ -11,9 +11,21 @@ import android.os.Handler
 import android.os.Looper
 import android.webkit.WebView
 
-class BridgeEnv(val activity: Activity, val webView: WebView) {
+class BridgeEnv(
+    val activity: Activity,
+    /** 系统 WebView（火狐内核对系统 WebView 无依赖，可为空）；由 attachWebView 补挂 */
+    @Volatile
+    var webView: WebView?,
+    /** 主线程 JS 执行器：系统引擎为 evaluateJavascript，火狐引擎为 javascript: URI */
+    private val jsRunner: (String) -> Unit
+) {
 
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** 系统引擎创建后补挂 WebView（部分桥能力仅系统 WebView 需要） */
+    fun attachWebView(wv: WebView) {
+        webView = wv
+    }
 
     /** 页面销毁后置位，所有后续回调与 eval 直接丢弃，避免 WebView 已销毁时崩溃 */
     @Volatile
@@ -37,7 +49,7 @@ class BridgeEnv(val activity: Activity, val webView: WebView) {
         mainHandler.post {
             if (destroyed) return@post
             try {
-                webView.evaluateJavascript(js, null)
+                jsRunner(js)
             } catch (_: Exception) {
             }
         }

@@ -112,6 +112,13 @@ document.body.insertAdjacentHTML('beforeend',
 '</div>'+
 '<span class="chev" data-ico="chev" style="transform:rotate(-90deg)"></span>'+
 '</div>'+
+'<div class="set-row pz-entry" id="engineRow">'+
+'<div class="set-row-main">'+
+'<span class="lab-ico" data-ico="codeb"></span>'+
+'<div><div class="lab">渲染内核</div><div class="sub" id="engineTxt">正在读取…</div></div>'+
+'</div>'+
+'<span class="chev" data-ico="chev" style="transform:rotate(-90deg)"></span>'+
+'</div>'+
 '</div>'+
 '</div>'+
 /* @endregion */

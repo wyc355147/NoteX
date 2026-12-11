@@ -24,11 +24,12 @@ android {
     defaultConfig {
         // 包名/版本按用户 m01241 决策保留新值：旧包名会与已装 Webapp 版签名冲突无法覆盖
         applicationId = "com.baiyunstudio.notex"
-        minSdk = 24          // 规划 1.2：脱离 Webapp SDK28 限制
+        minSdk = 26          // GeckoView 160 硬要求 26；Android 7 以下不再支持（市场占比 <1%）
         targetSdk = 35
         versionCode = 1
         versionName = "2.0.0-alpha01"  // 规划 1.5：迁移后首个测试版
         resourceConfigurations += listOf("zh", "en", "ru", "ja", "zh-rTW")  // 规划 2.4 多语言预留
+        ndk { abiFilters += "arm64-v8a" }  // GeckoView 160：仅内置 arm64 内核（包体控制）
     }
 
     signingConfigs {
@@ -78,12 +79,19 @@ android {
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     }
+
+    // GeckoView 的 omni.ja 必须 ZIP_STORED，否则运行时读取失败
+    @Suppress("UnstableApiUsage")
+    androidResources { noCompress += "ja" }
 }
 
 dependencies {
     // WebView 容器 + FileProvider 所需最小依赖；数据层由前端自管理，原生不做 Room/DataStore
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-ktx:1.9.3")
+
+    // 火狐内核（GeckoView 160）：本地 AAR，来源 WebIDE 3.0.0 成功案例
+    implementation(files("../libs/geckoview-160-fixed.aar"))
 
     testImplementation("junit:junit:4.13.2")
 }
