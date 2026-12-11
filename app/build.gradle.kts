@@ -16,6 +16,9 @@ plugins {
 // 未提供密码时 release 构建会明确失败，而不是静默退回 debug 签名。
 val sharedSignDir = file("/storage/emulated/0/DeepSeek_Harness.data/WebIDE/shared/签名")
 val sharedKeystore = File(sharedSignDir, "release.jks")
+// NOTEX_KEYSTORE 可覆盖签名文件（如工作室源头 BAIYUNSTUDIO_BDYYGSZOUI.jks）
+val envKeystore: String? = System.getenv("NOTEX_KEYSTORE")
+val resolvedKeystore: File = envKeystore?.let { File(it) } ?: sharedKeystore
 val storePassEnv: String? = System.getenv("NOTEX_STOREPASS")
 val keyPassEnv: String? = System.getenv("NOTEX_KEYPASS")
 
@@ -37,7 +40,7 @@ android {
     signingConfigs {
         create("shared") {
             // 证书本身就是公共资产（随项目分发），密码才是机密
-            storeFile = sharedKeystore
+            storeFile = resolvedKeystore
             // release.jks 实际是 PKCS12 容器（文件头 30 82），沿用 .jks 文件名
             // 是为了与 web 侧发布签名保持同一份文件；容器类型按魔数判定。
             storeType = run {
@@ -64,7 +67,7 @@ android {
             // 有密码时用公共证书签；无密码时保持未签名的 release 产物，
             // 交给 shared/签名/sign_apk.sh 补签，绝不悄悄退回 debug 签名。
             signingConfig = if (storePassEnv != null && keyPassEnv != null &&
-                sharedKeystore.exists()
+                resolvedKeystore.exists()
             ) signingConfigs.getByName("shared") else null
         }
     }
