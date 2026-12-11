@@ -90,6 +90,9 @@ function resetSettingsState(){
 if(!setOverlay)return;
 setOverlay.classList.add('sp-notrans');
 setOverlay.classList.remove('sp-show-nav','sp-show-lic','sp-show-backup','sp-show-backupset','sp-show-dm','sp-sub-active','set-cat-open');
+spSubPage=null;
+spSubStack.length=0;
+if(typeof _spResetSubLayers==='function')_spResetSubLayers();
 spCat='appearance';
 var target=_catEl(spCat);
 $$('.sp-page-cat').forEach(function(p){
@@ -313,6 +316,13 @@ if(dp)dp.scrollTop=0;
 overlay.classList.add('sp-show-dm','sp-sub-active');
 spSubPage='dm';
 if(typeof DataManage!=='undefined'&&DataManage&&typeof DataManage.onEnter==='function')DataManage.onEnter();
+}else if(page==='perm'){
+$('#spSubTitle').textContent='应用权限';
+var pp=$('#spPagePerm');
+if(pp)pp.scrollTop=0;
+overlay.classList.add('sp-sub-active');
+spSubPage='perm';
+if(typeof syncPermPage==='function')syncPermPage();
 }else{
 overlay.classList.remove('sp-sub-active');
 spSubPage=null;

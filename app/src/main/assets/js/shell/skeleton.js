@@ -340,7 +340,7 @@ document.body.insertAdjacentHTML('beforeend',
 '<div class="ob-step ob-step-2b">'+
 '<button class="ibtn ripple ob-back" data-ob-back title="返回上一步" aria-label="返回上一步"><span data-ico="back"></span></button>'+
 '<div class="ob-perm-head">'+
-'<span class="ob-perm-badge"><span data-ico="shield"></span></span>'+
+'<span class="ob-perm-badge"><span data-ico="key"></span></span>'+
 '<h2 class="ob-title">设置应用权限</h2>'+
 '<p class="ob-desc">这些权限只用于增强体验，您可以按需开启，也可以稍后到设置中随时调整。</p>'+
 '</div>'+

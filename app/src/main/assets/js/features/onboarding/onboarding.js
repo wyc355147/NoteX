@@ -306,6 +306,7 @@ if(typeof window.webapp!=='object'||!window.webapp)return false;
 if(kind==='notif')return typeof webapp.hasNotificationPermission==='function'?!!webapp.hasNotificationPermission():true;
 if(kind==='allfiles')return typeof webapp.hasAllFilesAccess==='function'?!!webapp.hasAllFilesAccess():true;
 if(kind==='install')return typeof webapp.hasInstallPermission==='function'?!!webapp.hasInstallPermission():true;
+if(kind==='media')return typeof webapp.hasMediaPermission==='function'?!!webapp.hasMediaPermission():false;
 }catch(e){}
 return false;
 }
@@ -328,6 +329,8 @@ webapp.requestNotificationPermission('__obPermRefresh');
 webapp.requestAllFilesAccess('__obPermRefresh');
 }else if(kind==='install'&&typeof webapp.openInstallPermissionSettings==='function'){
 webapp.openInstallPermissionSettings();
+}else if(kind==='media'&&typeof webapp.requestMediaPermission==='function'){
+webapp.requestMediaPermission('__obPermRefresh');
 }
 }catch(e){}
 setTimeout(_obSyncPerms,700);

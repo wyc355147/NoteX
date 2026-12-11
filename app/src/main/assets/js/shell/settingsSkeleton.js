@@ -449,7 +449,7 @@ document.body.insertAdjacentHTML('beforeend',
 '<div class="set-sec">'+
 '<div class="set-row">'+
 '<div class="set-row-main">'+
-'<span class="lab-ico" data-ico="shield"></span>'+
+'<span class="lab-ico" data-ico="key"></span>'+
 '<div><div class="lab">应用权限</div><div class="sub">通知、存储访问与安装权限的状态与开启入口</div></div>'+
 '</div>'+
 '<button class="dd-btn ripple" id="permManageBtn">'+
@@ -572,25 +572,17 @@ document.body.insertAdjacentHTML('beforeend',
 '</div>'+
 '<div class="sp-page sp-page-sub sp-page-personalize" id="spPagePersonalize">'+
 '<div class="sp-page-inner">'+
-'<div class="pz-body">'+
-'<div class="pz-grp">'+
-'<div class="pz-grp-h">外观</div>'+
-'<div class="pz-row" id="pzRadiusRow"><div class="pz-lbl"><span class="pz-lbl-b">圆角</span><span class="pz-lbl-i">界面卡片与按钮的圆润程度</span></div><div class="pz-lrc"><button class="pz-iq" data-dir="-2" aria-label="减小圆角"><span data-ico="minus"></span></button><span class="pz-val" id="pzRadiusVal">12</span><button class="pz-iq" data-dir="2" aria-label="增大圆角"><span data-ico="plus"></span></button></div></div>'+
-'<button class="pz-out" id="pzResetBtn"><span>恢复默认</span><span class="pz-out-ico" data-ico="restore"></span></button>'+
-'</div>'+
-'<div class="pz-grp">'+
-'<div class="pz-grp-h">动效</div>'+
-'<div class="pz-row"><div class="pz-lbl"><span class="pz-lbl-b">过渡速度</span><span class="pz-lbl-i">页面切换与操作反馈的动画快慢</span></div><div class="pz-seg" id="pzMotionSeg"><button data-value="instant">关闭</button><button data-value="fast">快速</button><button data-value="normal" class="on">标准</button><button data-value="slow">舒缓</button><button data-value="xslow">极慢</button></div></div>'+
-'</div>'+
-'<div class="pz-grp">'+
-'<div class="pz-grp-h">文字</div>'+
-'<div class="pz-row"><div class="pz-lbl"><span class="pz-lbl-b">文字大小</span><span class="pz-lbl-i">正文字号，影响阅读舒适度</span></div><div class="pz-seg" id="pzTextSeg"><button data-value="13">小</button><button data-value="14">较小</button><button data-value="15">标准</button><button data-value="16" class="on">较大</button><button data-value="17">大</button><button data-value="18">特大</button></div></div>'+
-'</div>'+
-'<div class="pz-grp">'+
-'<div class="pz-grp-h">布局</div>'+
-'<div class="pz-row"><div class="pz-lbl"><span class="pz-lbl-b">页面间距</span><span class="pz-lbl-i">内容与边缘的留白，宽屏更宽松</span></div><div class="pz-seg" id="pzSpaceSeg"><button data-value="0.8">紧凑</button><button data-value="1" class="on">标准</button><button data-value="1.2">舒展</button><button data-value="1.4">宽松</button><button data-value="1.6">开阔</button></div></div>'+
+'<div class="pz-sec"><div class="pz-sec-h">外观</div>'+
+'<div class="pz-group">'+
+'<div class="pz-row"><span class="pz-lb">圆角</span><div class="pz-inline"><button class="pz-iq" data-dir="-2" aria-label="减小圆角"><span data-ico="minus"></span></button><span class="pz-num" id="pzRadiusVal">12</span><span class="pz-unit">px</span><button class="pz-iq" data-dir="2" aria-label="增大圆角"><span data-ico="plus"></span></button></div></div>'+
 '</div>'+
 '</div>'+
+'<div class="pz-sec"><div class="pz-sec-h">动效</div>'+
+'<div class="pz-group">'+
+'<div class="pz-row"><span class="pz-lb">过渡速度</span><div class="seg seg-sm" id="pzMotionSeg"><i class="seg-thumb"></i><button data-value="instant">关闭</button><button data-value="fast">快速</button><button data-value="normal">标准</button><button data-value="slow">舒缓</button></div></div>'+
+'</div>'+
+'</div>'+
+'<div class="pz-foot"><button class="pz-reset" id="pzResetBtn"><span data-ico="restore"></span>恢复默认</button></div>'+
 '</div>'+
 '</div>'+
 '<div class="sp-page sp-page-sub sp-page-perm" id="spPagePerm">'+
