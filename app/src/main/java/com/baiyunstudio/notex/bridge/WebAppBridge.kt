@@ -419,38 +419,6 @@ class WebAppBridge(
     /** 还原前端转义过的字符串（\\ → \，\" → "） */
     private fun unescape(s: String): String = s.replace("\\\"", "\"").replace("\\\\", "\\")
 
-    /** 渲染内核选择：返回 "gecko"/"system"（切换需重启应用生效） */
-    @JavascriptInterface
-    fun getEngine(): String =
-        com.baiyunstudio.notex.engine.EngineManager.read(env.activity).name.lowercase()
-
-    /** 引擎迁移：系统内核导出前端数据（localStorage + yunji-notes IDB 全量）到应用私有文件 */
-    @JavascriptInterface
-    fun migrateSave(json: String): Boolean = try {
-        env.activity.openFileOutput("engine-migrate.json", android.content.Context.MODE_PRIVATE)
-            .use { it.write(json.toByteArray(Charsets.UTF_8)) }
-        true
-    } catch (_: Exception) { false }
-
-    /** 引擎迁移：火狐内核读取导出文件（空串表示无迁移数据） */
-    @JavascriptInterface
-    fun migrateLoad(): String = try {
-        env.activity.openFileInput("engine-migrate.json").readBytes().toString(Charsets.UTF_8)
-    } catch (_: Exception) { "" }
-
-    @JavascriptInterface
-    fun migrateClear(): Boolean = try {
-        env.activity.deleteFile("engine-migrate.json"); true
-    } catch (_: Exception) { false }
-
-    @JavascriptInterface
-    fun setEngine(name: String): Boolean {
-        val t = if (name == "gecko") com.baiyunstudio.notex.engine.EngineType.GECKO
-        else com.baiyunstudio.notex.engine.EngineType.SYSTEM
-        com.baiyunstudio.notex.engine.EngineManager.write(env.activity, t)
-        return true
-    }
-
     private companion object {
         /** 只匹配调用行，不匹配 void yunjiEdgeToEdge( 这类定义体 */
         val CALL_EDGE = Regex(

@@ -121,22 +121,8 @@ setOverlay.addEventListener('click',e=>{if(e.target===setOverlay)closeSettings()
 /* 应用个性化：入口打开子页 */
 const _pzEntry=$('#pzEntryRow');
 if(_pzEntry)_on(_pzEntry,'click',function(){spGoTo('personalize');});
-/* 渲染内核切换：系统 WebView / 火狐 GeckoView（切换需重启应用生效） */
-const _engineRow=$('#engineRow');
-function _syncEngineTxt(){
-  const el=$('#engineTxt');
-  if(!el)return;
-  const cur=(typeof webapp!=='undefined'&&webapp.getEngine)?webapp.getEngine():'system';
-  el.textContent=cur==='gecko'?'火狐 GeckoView · 更强渲染与隐私（重启生效）':'系统 WebView · 兼容优先';
-}
-if(_engineRow)_on(_engineRow,'click',function(){
-  const cur=(typeof webapp!=='undefined'&&webapp.getEngine)?webapp.getEngine():'system';
-  const next=cur==='gecko'?'system':'gecko';
-  if(typeof webapp!=='undefined'&&webapp.setEngine)webapp.setEngine(next);
-  _syncEngineTxt();
   toast('已切换到'+(next==='gecko'?'火狐内核':'系统内核')+'，重启应用后生效');
 });
-_syncEngineTxt();
 const _themeSeg=$('#themeSeg');
 if(_themeSeg&&typeof _themeSeg.setByValue!=='function'){
 makeSeg(_themeSeg,v=>{settings.theme=v;saveSettings();applyTheme(true);toast('主题已切换');});
