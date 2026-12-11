@@ -19,10 +19,10 @@ html[data-device="tablet"] .fab{display:none!important}
 .rail{transform:none!important;box-shadow:none!important}
 .main{margin-left:240px}
 .menu-btn{display:none!important}
-.topbar{padding:16px 32px;gap:18px;padding-top:calc(16px + var(--sat, env(safe-area-inset-top)))}
+.topbar{padding:var(--sp-4) var(--sp-8);gap:18px;padding-top:calc(16px + var(--sat, env(safe-area-inset-top)))}
 .today{display:block}
 .search-btn{max-width:600px}
 .board{padding:28px 32px 96px}
-.selbar{left:240px;padding:16px 32px;padding-top:calc(16px + var(--sat, env(safe-area-inset-top)))}
+.selbar{left:240px;padding:var(--sp-4) var(--sp-8);padding-top:calc(16px + var(--sat, env(safe-area-inset-top)))}
 }
 /* @endregion */

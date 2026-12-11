@@ -72,7 +72,7 @@ transition:transform .32s var(--md-emphasized-decel);
 .set-main{position:static;transform:none;flex:1}
 .set-nav-close{display:none}
 .set-nav-list{padding:14px}
-.set-nav-item{padding:13px 16px}
+.set-nav-item{padding:var(--sp-3) var(--sp-4)}
 .sp-head2 .sp-head-search{display:grid}
 .sp-head2 .sp-search-bar{display:none}
 .set-overlay.open .set-nav-head,

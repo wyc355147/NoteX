@@ -70,7 +70,7 @@ background:repeating-linear-gradient(-45deg,
 var(--mail-red) 0 10px,var(--mail-paper) 10px 20px,
 var(--mail-blue) 20px 30px,var(--mail-paper) 30px 40px);
 }
-.mail-head{position:relative;height:64px;padding:12px 14px 0}
+.mail-head{position:relative;height:64px;padding:var(--sp-3) var(--sp-4) 0}
 .mail-stamp{
 position:absolute;top:10px;right:14px;width:42px;height:50px;
 border:1.5px dashed var(--line2);background:var(--bg2);
@@ -154,12 +154,12 @@ var(--mail-red) 0 12px,var(--bg) 12px 24px,
 var(--mail-blue) 24px 36px,var(--bg) 36px 48px);
 }
 .mr-head{
-display:flex;align-items:center;gap:8px;padding:10px 14px;flex:none;
+display:flex;align-items:center;gap:8px;padding:var(--sp-3) var(--sp-4);flex:none;
 padding-top:calc(10px + var(--sat, env(safe-area-inset-top)));
 border-bottom:1px solid var(--line);background:var(--surface);user-select:none;
 }
 .mr-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-.mr-letter{max-width:720px;margin:0 auto;padding:26px 22px calc(50px + var(--sab, env(safe-area-inset-bottom)))}
+.mr-letter{max-width:720px;margin:0 auto;padding:var(--sp-6) var(--sp-5) calc(50px + var(--sab, env(safe-area-inset-bottom)))}
 .mr-meta{
 display:flex;gap:18px;align-items:flex-start;
 padding:18px;border:1px solid var(--line);border-radius:0;background:var(--surface);

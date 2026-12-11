@@ -64,7 +64,7 @@ box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 4%,transparent);
 .st-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:2px 0}
 .st-tile{
 display:flex;flex-direction:column;gap:3px;min-width:0;
-padding:12px 14px 12px 0;
+padding:var(--sp-3) var(--sp-4) 12px 0;
 border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);
 -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
 touch-action:manipulation;
@@ -163,7 +163,7 @@ font:400 11.5px/1.5 var(--font-b);color:var(--ink2);
 .st-tip{
 position:fixed;left:0;top:0;z-index:121;
 width:max-content;
-min-width:96px;max-width:min(240px,72vw);padding:9px 12px;border-radius:var(--r-sm);
+min-width:96px;max-width:min(240px,72vw);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-sm);
 background:var(--surface);
 border:1px solid var(--line);
 box-shadow:var(--shadow);

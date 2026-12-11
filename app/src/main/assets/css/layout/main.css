@@ -41,7 +41,7 @@ position:sticky;bottom:0;pointer-events:none;user-select:none;-webkit-user-selec
 .selbar{
 position:fixed;top:0;left:0;right:0;z-index:46;
 display:flex;align-items:center;gap:10px;
-padding:10px 14px;
+padding:var(--sp-3) var(--sp-4);
 padding-top:calc(10px + var(--sat, env(safe-area-inset-top)));
 background:var(--ink);color:var(--bg);user-select:none;
 transform:translateY(-100%);opacity:0;pointer-events:none;

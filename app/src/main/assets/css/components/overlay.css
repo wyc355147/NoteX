@@ -163,7 +163,7 @@ pointer-events:auto;touch-action:none;cursor:grab;
 /* 富通知:通用通知系统的完整形态(图标 + 标题 + 正文 + 动作)。
    与单行 toast 共用 .toasts 容器、单例队列与滑动手势,
    只是排版从胶囊换成卡片;圆角与内边距按卡片走,不用 99px 药丸 */
-.toast.rich{align-items:flex-start;gap:10px;padding:12px 14px;border-radius:var(--r-md);max-width:min(420px,92vw);text-align:left}
+.toast.rich{align-items:flex-start;gap:10px;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-md);max-width:min(420px,92vw);text-align:left}
 .toast.rich .toast-ico{flex:0 0 auto;display:inline-flex;margin-top:1px;opacity:.85}
 .toast.rich .toast-body{display:flex;flex-direction:column;gap:2px;min-width:0}
 .toast.rich .toast-t{font:700 13px/1.3 var(--font-b);letter-spacing:.01em}
@@ -183,7 +183,7 @@ transition:opacity var(--dur-base) var(--ease);
 .ctx-focus-clone.ctx-focus-out{
 opacity:0;
 }
-.card.list-clone{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:13px 16px;margin:0}
+.card.list-clone{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:var(--sp-3) var(--sp-4);margin:0}
 .card.list-clone .card-title{margin:0;-webkit-line-clamp:1;padding-right:6px}
 .card.list-clone .card-ex{display:none}
 .card.list-clone .card-foot{border:0;padding:0;flex-direction:column;align-items:flex-end;gap:3px}

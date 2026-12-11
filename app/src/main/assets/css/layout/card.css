@@ -89,7 +89,7 @@ body.selecting .ck{opacity:1}
 .board[data-view="list"] .grid{columns:auto;display:flex;flex-direction:column;gap:10px}
 /* 列表视图:隐藏预览内容,仅保留标题与尾部;标题占满剩余宽度,尾部保持靠右;
 全设备生效(含移动端与平板),网格视图不受影响 */
-.board[data-view="list"] .card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:13px 16px;margin:0}
+.board[data-view="list"] .card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:var(--sp-3) var(--sp-4);margin:0}
 .board[data-view="list"] .card-title{margin:0;-webkit-line-clamp:1}
 .board[data-view="list"] .card-ex{display:none}
 .board[data-view="list"] .card-foot{border:0;padding:0;flex-direction:column;align-items:flex-end;gap:3px}

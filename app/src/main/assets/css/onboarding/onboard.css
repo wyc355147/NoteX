@@ -31,7 +31,7 @@ html[data-ob="done"] .onboard{display:none}
    因此只在"正在选图"的这段时间里生效,其余时刻仍是最高优先级遮罩 */
 body.ob-pick .onboard{z-index:1090}
 .ob-options{display:flex;flex-direction:column;gap:12px}
-.ob-confirm,.ob-next{width:100%;padding:14px 16px;font-size:14.5px}
+.ob-confirm,.ob-next{width:100%;padding:var(--sp-4);font-size:14.5px}
 /* @endregion */
 /* @region 步骤进度指示 */
 /* 三个圆点,当前步拉成胶囊:
@@ -66,7 +66,7 @@ transition:width .38s var(--md-emphasized-decel),background var(--dur-slow) var(
 .ob-title{font:800 22px var(--font-d);text-align:center}
 .ob-agreements{display:flex;flex-direction:column;gap:10px}
 .ob-agree-link{
-display:block;width:100%;text-align:left;padding:14px 16px;
+display:block;width:100%;text-align:left;padding:var(--sp-4);
 border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);
 color:var(--accent);font:600 13.5px var(--font-b);cursor:pointer;transition:var(--dur-base) var(--ease);
 }

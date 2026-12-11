@@ -69,7 +69,7 @@ transition:background-color var(--dur-fast),color var(--dur-fast);
 .cm-input{
 flex:1;min-width:0;
 border:1px solid var(--line);border-radius:var(--r-sm);
-padding:10px 14px;background:var(--surface);color:var(--ink);
+padding:var(--sp-3) var(--sp-4);background:var(--surface);color:var(--ink);
 font:600 13px var(--font-m);letter-spacing:.06em;
 outline:0;text-transform:uppercase;
 transition:border-color var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease);

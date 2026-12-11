@@ -7,7 +7,7 @@
 .lic-list-body{padding:0 0 calc(20px + var(--sab, env(safe-area-inset-bottom)))}
 .lic-item{
 display:flex;flex-direction:column;gap:4px;
-padding:16px 20px;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent);
+padding:var(--sp-4) var(--sp-5);border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent);
 }
 .lic-item:last-child{border-bottom:0}
 .lic-item-name{font:600 14px var(--font-b);color:var(--ink)}

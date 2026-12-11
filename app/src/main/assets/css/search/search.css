@@ -61,7 +61,7 @@ color:var(--ink2);place-items:center;cursor:pointer;transition:var(--dur-fast);
 .sp-hint{color:var(--ink2);font-size:13px;text-align:center;padding:36px 0}
 .sp-count{font:500 10.5px var(--font-m);color:var(--ink2);letter-spacing:.08em;margin:0 2px 14px}
 .srow{
-padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);
+padding:var(--sp-4);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);
 margin-bottom:10px;cursor:pointer;transition:var(--dur-base) var(--ease);animation:rise var(--dur-xslow) var(--ease) both;
 }
 .srow:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--line2)}

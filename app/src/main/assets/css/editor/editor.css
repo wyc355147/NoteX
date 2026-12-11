@@ -27,7 +27,7 @@ min-width:0;transition:background-color var(--dur-slow);
 padding-bottom:var(--sab, env(safe-area-inset-bottom));
 }
 .side-top{
-display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex:none;
+display:flex;align-items:center;gap:10px;padding:var(--sp-4);border-bottom:1px solid var(--line);flex:none;
 }
 .side-sec{padding:16px 18px;border-bottom:1px solid var(--line)}
 .side-label{font:600 11px var(--font-b);letter-spacing:.1em;color:var(--ink2);margin-bottom:11px}
@@ -36,7 +36,7 @@ display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px sol
 .note-acts{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
 .note-acts .ibtn{width:100%}
 .detail-open{
-width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;
+width:100%;display:flex;align-items:center;gap:10px;padding:var(--sp-3) var(--sp-4);cursor:pointer;
 border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);
 font:600 13px var(--font-b);transition:var(--dur-base) var(--ease);
 }
@@ -156,12 +156,12 @@ display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--sur
    但滚动时内容可以继续向上穿到 transparent 状态栏下方。 */
 }
 .ed-mhead{
-display:flex;align-items:center;gap:8px;padding:8px 12px;
+display:flex;align-items:center;gap:8px;padding:var(--sp-2) var(--sp-3);
 padding-top:calc(8px + var(--sat, env(safe-area-inset-top)));
 border-bottom:1px solid var(--line);position:relative;z-index:9;background:var(--surface);flex:none;user-select:none;
 }
 .ed-toolbar{
-display:flex;align-items:center;gap:8px;padding:9px 12px;flex:none;
+display:flex;align-items:center;gap:8px;padding:var(--sp-2) var(--sp-3);flex:none;
 position:relative;z-index:var(--z-sticky);background:var(--surface);user-select:none;
 overflow-x:auto;scrollbar-width:none;
 }
@@ -175,7 +175,7 @@ overflow-x:auto;scrollbar-width:none;
    这里自行叠加顶部安全区:否则全屏态下 .ed-mhead 被隐藏,按钮会顶到屏幕最上沿,被 Android 状态栏遮挡 */
 .ed-title{
 display:block;border:0;background:none;outline:0;width:100%;resize:none;overflow:hidden;
-font:800 24px/1.3 var(--font-d);color:var(--ink);padding:16px 20px 6px;letter-spacing:.01em;
+font:800 24px/1.3 var(--font-d);color:var(--ink);padding:var(--sp-4) var(--sp-5) 6px;letter-spacing:.01em;
 overflow-wrap:anywhere;
 }
 .ed-title::placeholder{color:color-mix(in srgb,var(--ink2) 55%,transparent)}

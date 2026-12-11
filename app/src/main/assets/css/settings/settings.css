@@ -19,7 +19,7 @@ transition:transform var(--dur-xslow) var(--md-emphasized-decel);
 }
 .sheet-panel::before{display:none}
 .set-overlay .sheet-panel{flex-direction:row}
-.sp-head2{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);flex:none}
+.sp-head2{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-4) var(--sp-5);border-bottom:1px solid var(--line);flex:none}
 .sp-head2 h2{font:800 19px var(--font-d)}
 .set-overlay .sp-head2{display:flex;align-items:center;gap:12px;justify-content:flex-start}
 .sp-titles{display:grid;align-items:center;flex:1;min-width:0}
@@ -99,7 +99,7 @@ to{opacity:1;transform:none}
 position:absolute;inset:0;z-index:5;
 background:var(--surface);
 overflow-y:auto;overscroll-behavior:contain;
-padding:14px 16px calc(24px + var(--sab, env(safe-area-inset-bottom)));
+padding:var(--sp-4) calc(24px + var(--sab, env(safe-area-inset-bottom)));
 }
 .sp-search-panel[hidden]{display:none}
 .sp-search-results{max-width:760px;margin:0 auto}
@@ -112,7 +112,7 @@ display:flex;
 align-items:center;
 gap:12px;
 width:100%;
-padding:12px 14px;
+padding:var(--sp-3) var(--sp-4);
 margin-bottom:8px;
 border:1px solid var(--line);
 border-radius:var(--r-sm);

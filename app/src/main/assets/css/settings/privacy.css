@@ -155,7 +155,7 @@ transition:transform .34s var(--spring);
 }
 .pick-wrap.open .pick-main{transform:none}
 .pick-head{
-display:flex;align-items:center;gap:12px;padding:12px 14px;
+display:flex;align-items:center;gap:12px;padding:var(--sp-3) var(--sp-4);
 border-bottom:1px solid var(--line);background:var(--surface);
 }
 .pick-head .ibtn{flex:none}
@@ -165,13 +165,13 @@ border-bottom:1px solid var(--line);background:var(--surface);
 font:400 11.5px/1.5 var(--font-b);color:var(--ink2);margin:3px 0 0;
 overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.pick-head #ppAll{flex:none;padding:8px 12px;font-size:12px}
+.pick-head #ppAll{flex:none;padding:var(--sp-2) var(--sp-3);font-size:12px}
 .pick-tools{
-padding:10px 14px;background:var(--surface);
+padding:var(--sp-3) var(--sp-4);background:var(--surface);
 border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);
 }
 .pick-search{
-display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--r-sm);
+display:flex;align-items:center;gap:8px;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-sm);
 background:var(--bg2);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);
 }
 .pick-search span{flex:none;display:grid;place-items:center;color:var(--ink2)}
@@ -196,7 +196,7 @@ color:var(--ink2);cursor:pointer;transition:background var(--dur-fast) var(--eas
 .pick-card .pick-view:active{background:var(--bg2);color:var(--ink)}
 .pick-foot{
 display:flex;align-items:center;gap:10px;
-padding:10px 14px calc(10px + var(--sab,0px));
+padding:var(--sp-3) var(--sp-4) calc(10px + var(--sab,0px));
 border-top:1px solid var(--line);background:var(--surface);
 }
 .pick-count{flex:1;font:500 12.5px var(--font-b);color:var(--ink2)}
@@ -228,7 +228,7 @@ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);
 }
 .pv-tags{margin-left:auto}
 .pv-body{
-flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;
+flex:1;overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-4);
 font:400 13.5px/1.85 var(--font-b);color:var(--ink);word-break:break-word;
 }
 .pv-foot{
