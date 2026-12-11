@@ -35,7 +35,13 @@ class EdgeBridge(private val env: BridgeEnv) {
      * 4. 把真实 insets 回调给前端，由前端决定是否留内边距（--sat/--sab）。
      */
     fun apply(enable: Boolean, dark: Boolean, bg: String, gesture: Boolean) {
-        lastEnable = enable
+        // 边到边常驻：不再响应"取消边到边"。原先输入框聚焦时前端会调
+        // setEdgeToEdge(false)，原生把 decorFits 切回 true —— 这本身就是一次
+        // 布局重排，紧接着系统又为键盘缩小窗口，两次重排时间不同步，
+        // 于是出现"抖一下"；同时状态栏被填成不透明色，顶部失去沉浸。
+        // 现在窗口恒为边到边，键盘避让完全交给系统 resize + Chromium 的
+        // visualViewport，只保留一次连续变化。
+        lastEnable = true
         lastDark = dark
         lastBg = bg
         lastGesture = gesture
@@ -45,10 +51,10 @@ class EdgeBridge(private val env: BridgeEnv) {
                 val w = act.window
                 val color = parseColor(bg)
 
-                // 内容是否延伸到系统栏下方：enable 时延伸，否则恢复系统默认
-                WindowCompat.setDecorFitsSystemWindows(w, !enable)
+                // 内容始终延伸到系统栏下方
+                WindowCompat.setDecorFitsSystemWindows(w, false)
 
-                if (enable) {
+                run {
                     // 系统栏透明，内容从屏幕边缘开始绘制
                     w.statusBarColor = Color.TRANSPARENT
                     w.navigationBarColor = Color.TRANSPARENT
@@ -69,20 +75,6 @@ class EdgeBridge(private val env: BridgeEnv) {
                         (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                                 or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                                 or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
-                } else {
-                    // 取消边到边：清除 apply(true) 时写入的旧式全屏 flags。
-                    // 不清除时系统栏仍透明、内容继续延伸，而前端此刻把 --sat/--sab
-                    // 归零，顶部会被状态栏盖住、底部露出黑条（输入态聚焦即触发）。
-                    @Suppress("DEPRECATION")
-                    w.decorView.systemUiVisibility = 0
-                    val fromBar = w.statusBarColor
-                    w.statusBarColor = color
-                    w.navigationBarColor = color
-                    animateBars(fromBar, color)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        w.isStatusBarContrastEnforced = true
-                        w.isNavigationBarContrastEnforced = true
-                    }
                 }
 
                 // 图标明暗放在 systemUiVisibility 之后设置，避免被清除
@@ -91,10 +83,19 @@ class EdgeBridge(private val env: BridgeEnv) {
                 ctrl.isAppearanceLightNavigationBars = !dark
 
                 env.webView.overScrollMode = View.OVER_SCROLL_NEVER
-                env.webView.setBackgroundColor(if (enable) color else Color.TRANSPARENT)
+                env.webView.setBackgroundColor(color)
+
+                // 键盘显隐/高度变化时重推 insets，让前端 --sab 与键盘状态同步。
+                // 返回原样 insets、不消费，保证 Chromium 仍能自行处理键盘避让
+                // （手动给 WebView 加 IME padding 会逐帧改变视口尺寸，
+                //  fixed 定位与视口单位的布局每帧 reflow，表现为可见跳动）。
+                ViewCompat.setOnApplyWindowInsetsListener(w.decorView) { _, insets ->
+                    w.decorView.post { pushInsets(true) }
+                    insets
+                }
 
                 // 布局完成后取真实 insets（立即取值在边到边刚切换时可能为旧值）
-                w.decorView.post { pushInsets(enable) }
+                w.decorView.post { pushInsets(true) }
             } catch (_: Exception) {
             }
         }
@@ -140,20 +141,26 @@ class EdgeBridge(private val env: BridgeEnv) {
             val insets = ViewCompat.getRootWindowInsets(decor)
             var top = 0
             var bottom = 0
+            var imeVisible = false
             if (insets != null) {
                 top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-                bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-                // 部分 ROM 手势模式下 navigationBars 为 0，用系统栏合并值兜底
-                if (bottom == 0) {
-                    bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+                imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+                // 键盘可见时底部导航栏被键盘覆盖，--sab 必须是 0；
+                // 否则 WebView 已被系统缩小，底部还会额外留一条空白
+                if (!imeVisible) {
+                    bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+                    // 部分 ROM 手势模式下 navigationBars 为 0，用系统栏合并值兜底
+                    if (bottom == 0) {
+                        bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+                    }
                 }
             }
             // 兜底：部分 ROM 在 setDecorFitsSystemWindows(false) 后把 statusBars() 报成 0，
             // 但状态栏仍然可见，前端 --sat 就会是 0px 导致顶部内容被盖住。
             // 资源值在绝大多数设备上准确，取不到 insets 时用它保证至少不遮挡。
             if (top <= 0) top = dimen("status_bar_height")
-            if (bottom <= 0) bottom = dimen("navigation_bar_height")
-            android.util.Log.i("NotexInsets", "push top=$top bottom=$bottom enable=$enable")
+            if (!imeVisible && bottom <= 0) bottom = dimen("navigation_bar_height")
+            android.util.Log.i("NotexInsets", "push top=$top bottom=$bottom ime=$imeVisible enable=$enable")
             env.eval("window.__yunjiInsets&&window.__yunjiInsets($top,$bottom,${enable});")
         } catch (_: Exception) {
         }

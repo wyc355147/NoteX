@@ -243,12 +243,14 @@ _applyBarsWithRetry();
 },
 setEdgeToEdge(enable){
 if(!hasWebapp)return;
-const on=!!enable;
-/* 幂等门:与当前边到边状态相同的调用直接短路,
-杜绝输入态快速切换时对原生桥的重复全量重编译;
-barsTransparent 有自身的重试时序,不经由此门,不受影响 */
-if(_edgeOn===on)return;
-_applyBars(on);
+/* 边到边常驻:忽略"取消边到边"的请求。
+   输入框聚焦时原先会调 setEdgeToEdge(false)，原生把 decorFits 切回 true，
+   这本身就是一次布局重排；紧接着系统又为键盘缩小窗口，两次重排不同步，
+   表现为"抖一下"。同时状态栏被填成不透明色，顶部失去沉浸。
+   现在窗口恒为边到边，键盘避让交给系统 resize + Chromium visualViewport，
+   --sat/--sab 始终按真实系统栏高度生效。 */
+if(_edgeOn)return;
+_applyBars(true);
 },
 /* 对外解锁入口:由 app.js / onboarding.js 在遮罩层移除后调用 */
 unlockSplash(){
