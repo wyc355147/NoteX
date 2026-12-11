@@ -126,6 +126,39 @@ return;
 renderBackupList();
 checkAutosaveTip();
 }
+/* @region 所有文件访问权限引导（备份目录在公共存储，Android 11+ 必需） */
+let _backupPermAsked=false;
+/* 请求"所有文件访问"：确认后跳系统设置页；用户从设置返回时由 visibilitychange 复查并刷新列表 */
+function requestBackupAccess(force){
+if(typeof extHasAllFilesAccess!=='function')return;
+if(extHasAllFilesAccess())return;
+if(!force&&_backupPermAsked)return;
+_backupPermAsked=true;
+confirmDlg({
+title:'需要文件访问权限',
+msg:'备份目录位于公共存储（BaiyunStudio.data/CloudNoteX）。授予「所有文件访问」后，才能识别目录里的备份文件并直接保存。',
+ok:'前往设置'
+}).then(function(yes){
+if(!yes)return;
+window.__notexBackupPermCb=function(){
+if(extHasAllFilesAccess()){
+toast('已获得文件访问权限');
+renderBackupList();
+}else{
+toast('尚未开启「所有文件访问」');
+}
+};
+if(!extRequestAllFilesAccess('__notexBackupPermCb'))toast('当前环境无法跳转系统设置');
+});
+}
+/* 从系统设置返回：权限刚打开时刷新备份列表（空态→真实文件） */
+document.addEventListener('visibilitychange',function(){
+if(document.visibilityState!=='visible')return;
+if(typeof extHasAllFilesAccess!=='function'||!extHasAllFilesAccess())return;
+var list=document.getElementById('backupList');
+if(list&&list.querySelector('.backup-empty'))renderBackupList();
+});
+/* @endregion */
 function renderBackupList(){
 var list=document.getElementById('backupList');
 if(!list)return;
@@ -135,7 +168,14 @@ return;
 }
 var files=extListBackups();
 if(!files.length){
+if(typeof extHasAllFilesAccess==='function'&&!extHasAllFilesAccess()){
+list.innerHTML='<div class="backup-empty">需要「所有文件访问」权限才能读取备份目录<br>'
++'<button class="backup-empty-btn" id="backupPermBtn">前往开启</button></div>';
+var pb=$('#backupPermBtn');
+if(pb)pb.addEventListener('click',function(){requestBackupAccess();});
+}else{
 list.innerHTML='<div class="backup-empty">备份目录中暂无文件</div>';
+}
 return;
 }
 list.innerHTML=files.map(function(name){

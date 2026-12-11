@@ -64,6 +64,13 @@ class WebAppBridge(
     /** 路径不存在时返回 null（前端据此区分空目录与错误），@JavascriptInterface 允许返回 null */
     @JavascriptInterface fun listfile(path: String): String? = files.listfile(path)
 
+    /** 是否具备"所有文件访问"（MANAGE_EXTERNAL_STORAGE）；备份目录（公共存储）读写的前提 */
+    @JavascriptInterface fun hasAllFilesAccess(): Boolean = files.hasAllFilesAccess()
+
+    /** 请求"所有文件访问"：Android 11+ 跳系统设置页；回调 0=已有 2=已跳转 -1=失败 */
+    @JavascriptInterface fun requestAllFilesAccess(cbName: String) =
+        PickLauncher.requestAllFilesAccess(env.activity, cbName, env)
+
     @JavascriptInterface fun stayfile(path: String): Boolean = files.stayfile(path)
     @JavascriptInterface fun gainsize(path: String): Long = files.gainsize(path)
     @JavascriptInterface fun readfileChunk(path: String, offset: Int, length: Int, cbName: String) =

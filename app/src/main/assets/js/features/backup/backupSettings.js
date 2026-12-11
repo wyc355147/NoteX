@@ -237,9 +237,25 @@ function bkBootCheck(){
 if(_bkBootDone)return;
 _bkBootDone=true;
 if(!bkAutoEnabled())return;
+/* 无任何数据时不建"空备份":此前首次启动(无笔记/邮件)也会静默建一份 _auto_,
+   备份列表里就多出一条看起来像"虚假备份"的空文件;有真实内容后才开始自动备份 */
+if(!_bkHasData())return;
 var last=parseInt(settings.autoBackupLastAt,10);
 if(last>0&&Date.now()-last<bkEveryHours()*3600000)return;
 bkRunAuto();
+}
+/* 是否已有可备份的内容:笔记或邮件至少一条 */
+function _bkHasData(){
+try{
+if(typeof notes!=='undefined'&&notes&&notes.length)return true;
+}catch(e){}
+try{
+if(typeof mail!=='undefined'&&mail&&mail.length)return true;
+}catch(e){}
+try{
+if(typeof NotesDataSource==='object'&&NotesDataSource&&typeof NotesDataSource.count==='function'&&NotesDataSource.count()>0)return true;
+}catch(e){}
+return false;
 }
 function bkScheduleBootCheck(){
 var run=function(){

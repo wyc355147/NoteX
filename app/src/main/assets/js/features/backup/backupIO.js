@@ -47,6 +47,24 @@ const EXT_AUTOSAVE_PREFIX='_autosave_';
 const EXT_AUTO_PREFIX='_auto_';
 /* @endregion */
 /* @endregion */
+/* @region 所有文件访问权限（备份目录在公共存储，Android 11+ 必需） */
+/* 备份目录位于公共存储 /storage/emulated/0/BaiyunStudio.data/CloudNoteX/，
+   Android 11+ 读写它需要 MANAGE_EXTERNAL_STORAGE（"所有文件访问"）；
+   没有权限时原生 getdira() 退回应用专属目录，前端可用但用户看不到备份。
+   extHasAllFilesAccess 返回 true 表示"可以按公共目录工作"（≤10 或已授权）。 */
+function extHasAllFilesAccess(){
+try{
+if(typeof window.webapp==='object'&&window.webapp!==null&&typeof webapp.hasAllFilesAccess==='function')return !!webapp.hasAllFilesAccess();
+return true;
+}catch(e){return true;}
+}
+function extRequestAllFilesAccess(cbName){
+try{
+if(typeof window.webapp==='object'&&window.webapp!==null&&typeof webapp.requestAllFilesAccess==='function'){webapp.requestAllFilesAccess(cbName);return true;}
+}catch(e){}
+return false;
+}
+/* @endregion */
 /* @region 外部存储访问 */
 function extAvailable(){
 return typeof window.webapp==='object'&&window.webapp!==null&&

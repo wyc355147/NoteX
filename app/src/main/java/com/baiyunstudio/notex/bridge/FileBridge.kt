@@ -33,9 +33,17 @@ class FileBridge(private val env: BridgeEnv) {
      * 因此需要给用户取回副本的能力，见 [exportPublic]。
      */
     fun getdira(): String = ensureSlash(
-        env.activity.getExternalFilesDir(null)?.absolutePath
-            ?: File(env.activity.filesDir, "external").absolutePath
+        if (hasAllFilesAccess()) {
+            Environment.getExternalStorageDirectory().absolutePath
+        } else {
+            env.activity.getExternalFilesDir(null)?.absolutePath
+                ?: File(env.activity.filesDir, "external").absolutePath
+        }
     )
+
+    /** 是否具备"所有文件访问"权限（MANAGE_EXTERNAL_STORAGE）；Android 11+ 读写公共存储必需 */
+    fun hasAllFilesAccess(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()
 
     /** 应用专属外部目录，对应旧 getdirb() */
     fun getdirb(): String = ensureSlash(
@@ -54,6 +62,8 @@ class FileBridge(private val env: BridgeEnv) {
     private fun resolve(path: String): File {
         val f = File(path)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return f
+        // 具备所有文件访问权限：公共路径真实存在，直接读写
+        if (Environment.isExternalStorageManager()) return f
         val pubRoot = Environment.getExternalStorageDirectory().absolutePath
         if (!path.startsWith(pubRoot)) return f
         val extRoot = env.activity.getExternalFilesDir(null)?.absolutePath ?: return f

@@ -351,8 +351,8 @@ to.classList.add('is-on');
 /* 两个入口都是真 button(与"系统导航方式"同构):
    浏览器自带 Enter/Space 触发,不需要再做键盘适配;
    行本身不再挂 click,点行的空白处不会进子页,也就不会有"点了行却留在行上"的残留态 */
-_on($('#backupEntryBtn'),'click',function(){spGoTo('backupset');});
-_on($('#dataManageEntryBtn'),'click',function(){spGoTo('dm');});
+_on($('#backupEntryBtn'),'click',function(){spGoTo('backupset');if(typeof requestBackupAccess==='function')requestBackupAccess();});
+_on($('#dataManageEntryBtn'),'click',function(){spGoTo('dm');if(typeof requestBackupAccess==='function')requestBackupAccess();});
 /* @endregion */
 /* 逐层返回:还有上层子页就退一层,否则回分类页。
    返回键与头部按钮都走这里,避免第三层直接跳回第一层 */

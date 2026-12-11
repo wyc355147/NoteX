@@ -29,6 +29,13 @@
       未声明时系统安装器会直接拒绝，用户看不到任何可操作入口。
     -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!--
+      所有文件访问权限（MANAGE_EXTERNAL_STORAGE，Android 11+）：
+      备份目录放在公共存储 /storage/emulated/0/BaiyunStudio.data/CloudNoteX/，
+      用户可直接用文件管理器查看、转移备份；没有该权限时应用只能写应用专属目录，
+      且无法识别用户已有的备份文件。授权入口由 PickLauncher.requestAllFilesAccess 跳转系统设置页。
+    -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
     <application
         android:allowBackup="true"

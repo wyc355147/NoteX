@@ -94,6 +94,11 @@ background:var(--bg2);border-radius:var(--r-sm);color:var(--accent);
 text-align:center;padding:48px 20px;
 font:400 12.5px var(--font-b);color:var(--ink2);
 }
+.backup-empty-btn{
+margin-top:10px;padding:7px 18px;border:0;border-radius:var(--r-md,999px);
+background:var(--accent);color:#fff;font:500 13px var(--font-b);cursor:pointer;
+}
+.backup-empty-btn:active{opacity:.85}
 
 .backup-mck{
 position:absolute;top:8px;right:8px;

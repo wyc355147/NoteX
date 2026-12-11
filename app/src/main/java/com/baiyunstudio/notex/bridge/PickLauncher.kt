@@ -12,6 +12,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
+import android.provider.Settings
 import java.io.File
 import java.io.FileOutputStream
 
@@ -82,6 +84,33 @@ object PickLauncher {
             Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_EXTERNAL_STORAGE
         )
+    }
+
+    /**
+     * 请求"所有文件访问"（MANAGE_EXTERNAL_STORAGE）：
+     *   Android 11+ 只能跳系统设置页由用户手动开启（无法运行时弹窗），回调 "2" 表示已跳转待复查；
+     *   Android 10 及以下退化为运行时存储权限申请。
+     * 用于备份目录读写（公共存储 /storage/emulated/0/BaiyunStudio.data/CloudNoteX/）。
+     */
+    fun requestAllFilesAccess(activity: Activity, cbName: String, env: BridgeEnv) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            if (Environment.isExternalStorageManager()) {
+                env.callback(cbName, "0")
+                return
+            }
+            try {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:" + activity.packageName)
+                )
+                activity.startActivity(intent)
+                env.callback(cbName, "2")
+            } catch (_: Exception) {
+                env.callback(cbName, "-1")
+            }
+        } else {
+            requestPermission(activity, cbName, env)
+        }
     }
 
     /** 是否已具备相册读取能力（全部子权限齐备才算通过） */
