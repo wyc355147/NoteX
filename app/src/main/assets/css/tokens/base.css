@@ -41,7 +41,7 @@ font-display:swap;
 @property --bg2 { syntax:'<color>'; inherits:true; initial-value:#EFECE4; }
 @property --surface { syntax:'<color>'; inherits:true; initial-value:#FCFBF7; }
 @property --ink { syntax:'<color>'; inherits:true; initial-value:#1C1E19; }
-@property --ink2 { syntax:'<color>'; inherits:true; initial-value:#6F7367; }
+@property --ink2 { syntax:'<color>'; inherits:true; initial-value:#6B6F63; }
 @property --line { syntax:'<color>'; inherits:true; initial-value:#E1DDD2; }
 @property --line2 { syntax:'<color>'; inherits:true; initial-value:#C8C4B6; }
 @property --accent { syntax:'<color>'; inherits:true; initial-value:#FF4A17; }
@@ -52,7 +52,7 @@ font-display:swap;
 /* @region 设计令牌 */
 :root{
 --bg:#F7F5F0; --bg2:#EFECE4; --surface:#FCFBF7;
---ink:#1C1E19; --ink2:#6F7367;
+--ink:#1C1E19; --ink2:#6B6F63;
 --line:#E1DDD2; --line2:#C8C4B6;
 --accent:#FF4A17; --accent-deep:#E33B0C;
 --good:#1E9E5A; --warn:#E0A100; --danger:#E5484D;
