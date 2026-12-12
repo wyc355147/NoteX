@@ -1091,15 +1091,15 @@ if(result.skipped)segs.push(T('· 跳过 {n} 行损坏数据',{n:result.skipped}
 return segs.join(' ');
 }
 var parts=[];
-if(result.nAdd)parts.push('新增 '+result.nAdd+' 篇');
-if(result.nUpd)parts.push('更新 '+result.nUpd+' 篇');
-if(result.mAdd)parts.push('新增 '+result.mAdd+' 封');
-if(result.mUpd)parts.push('更新 '+result.mUpd+' 封');
-if(result.lockApplied)parts.push('应用锁已启用');
+if(result.nAdd)parts.push((typeof t==='function'?t('新增 {n} 篇',{n:result.nAdd}):('新增 '+result.nAdd+' 篇')));
+if(result.nUpd)parts.push((typeof t==='function'?t('更新 {n} 篇',{n:result.nUpd}):('更新 '+result.nUpd+' 篇')));
+if(result.mAdd)parts.push((typeof t==='function'?t('新增 {n} 封',{n:result.mAdd}):('新增 '+result.mAdd+' 封')));
+if(result.mUpd)parts.push((typeof t==='function'?t('更新 {n} 封',{n:result.mUpd}):('更新 '+result.mUpd+' 封')));
+if(result.lockApplied)parts.push((typeof t==='function'?t('应用锁已启用',{}):('应用锁已启用')));
 /* 隐私数据不在主列表里显示,必须在结果里点名,否则用户会以为没恢复成功 */
-if(result.privApplied)parts.push(result.privApplied+' 项隐私数据已写入隐私系统');
-if(result.privGateRestored)parts.push('隐私系统密码已随备份恢复');
-if(result.skipped)parts.push('跳过 '+result.skipped+' 行损坏数据');
+if(result.privApplied)parts.push((typeof t==='function'?t('{n} 项隐私数据已写入隐私系统',{n:result.privApplied}):(result.privApplied+' 项隐私数据已写入隐私系统')));
+if(result.privGateRestored)parts.push((typeof t==='function'?t('隐私系统密码已随备份恢复',{}):('隐私系统密码已随备份恢复')));
+if(result.skipped)parts.push((typeof t==='function'?t('跳过 {n} 行损坏数据',{n:result.skipped}):('跳过 '+result.skipped+' 行损坏数据')));
 return parts.length?parts.join(' · '):'数据无变化';
 }
 function _parseErrMsg(err){

@@ -165,8 +165,8 @@ return ['清晨','上午','下午','晚上'][b]||'晚上';
    阈值间隔先密后疏,早期用户更容易得到反馈,后期不靠频繁提示刷存在感 */
 const CARE_MILESTONES=[1000,5000,10000,30000,50000,100000,200000];
 function careFmtNum(n){
-if(n>=10000)return (n/10000).toFixed(1).replace(/\.0$/,'')+' 万';
-if(n>=1000)return (n/1000).toFixed(1).replace(/\.0$/,'')+' 千';
+if(n>=10000)return (typeof t==='function'?t('{n} 万',{n:(n/10000).toFixed(1).replace(/\.0$/,'')}):((n/10000).toFixed(1).replace(/\.0$/,'')+' 万'));
+if(n>=1000)return (typeof t==='function'?t('{n} 千',{n:(n/1000).toFixed(1).replace(/\.0$/,'')}):((n/1000).toFixed(1).replace(/\.0$/,'')+' 千'));
 return String(n);
 }
 function careState(){
@@ -325,11 +325,11 @@ return pick.t;
 /* 洞察句:里程碑优先(一次性),其余走候选池 */
 function careInsightLine(slot,first){
 var mark=careNewMilestone();
-if(mark)return '累计写下 '+careFmtNum(mark)+'字，记下这个节点。';
+if(mark)return (typeof t==='function'?t('累计写下 {n} 字，记下这个节点。',{n:careFmtNum(mark)}):('累计写下 '+careFmtNum(mark)+'字，记下这个节点。'));
 var dg=careDigest();
 var line=carePickLine(dg,slot,first);
-return String(line)
-.replace(/\{t\}/g,careClip(dg.recent?dg.recent.title:'未命名笔记'))
+return String(typeof t==='function'?t(line):line)
+.replace(/\{t\}/g,careClip(dg.recent?dg.recent.title:(typeof t==='function'?t('未命名笔记',{}):('未命名笔记'))))
 .replace(/\{band\}/g,careBandName(dg.band));
 }
 /* chips:客观计数,与洞察句互不重复。
@@ -339,9 +339,9 @@ function careChips(dg,line){
 if(!dg||!dg.n)return [];
 var s=String(line||'');
 var out=[];
-if(dg.today>0&&s.indexOf('今天')<0)out.push('今天 '+dg.today+' 篇');
-if(dg.streak>=2&&s.indexOf('连续')<0)out.push('连续 '+dg.streak+' 天');
-if(dg.total>0&&s.indexOf('字')<0)out.push('共 '+careFmtNum(dg.total)+' 字');
+if(dg.today>0&&s.indexOf('今天')<0)out.push((typeof t==='function'?t('今天 {n} 篇',{n:dg.today}):('今天 '+dg.today+' 篇')));
+if(dg.streak>=2&&s.indexOf('连续')<0)out.push((typeof t==='function'?t('连续 {n} 天',{n:dg.streak}):('连续 '+dg.streak+' 天')));
+if(dg.total>0&&s.indexOf('字')<0)out.push((typeof t==='function'?t('共 {n} 字',{n:careFmtNum(dg.total)}):('共 '+careFmtNum(dg.total)+' 字')));
 return out;
 }
 /* 兼容旧调用点(探针/外部):返回 chips 拼成的字符串 */
@@ -606,7 +606,7 @@ function careToggle(key,label){
 settings[key]=!careOn(key);
 saveSettings();
 syncCareUI();
-toast(settings[key]?label+'已开启':label+'已关闭');
+toast(settings[key]?(typeof t==='function'?t('{label}已开启',{label:label}):('已开启'+label)):(typeof t==='function'?t('{label}已关闭',{label:label}):('已关闭'+label)));
 }
 function careBindSettings(){
 var main=document.getElementById('humanCareSwitch');
