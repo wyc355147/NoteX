@@ -1,3 +1,8 @@
+<!--
+  @file docs/zh-CN/bridge-contract.md
+  @description webapp 桥接契约：方法与调用点
+  @version 1.0.0
+-->
 # webapp 接口契约
 
 前端通过 `window.webapp` 调用原生能力，桥接层以 `@JavascriptInterface` 实现。本文是原生实现的

@@ -1,58 +1,69 @@
+<!--
+  @file README.md
+  @description Project overview, build instructions, and project documents (English)
+  @version 1.0.0
+-->
 # Note 𝗫
 
-**一款为个人记录而做的 Android 笔记应用。**
+**A note-taking app built for personal records on Android.**
 
-[![平台](https://img.shields.io/badge/平台-Android-3DDC84)](https://www.android.com)
-[![最低版本](https://img.shields.io/badge/minSdk-24-blue)](https://developer.android.com)
-[![目标版本](https://img.shields.io/badge/targetSdk-35-blue)](https://developer.android.com)
-[![许可](https://img.shields.io/badge/许可-GPL--3.0-orange)](LICENSE)
-[![构建](https://github.com/wyc355147/NoteX/actions/workflows/build.yml/badge.svg)](https://github.com/wyc355147/NoteX/actions/workflows/build.yml)
+English | [简体中文](README.zh-CN.md)
+
+[![Platform](https://img.shields.io/badge/platform-Android-3DDC84)](https://www.android.com)
+[![minSdk](https://img.shields.io/badge/minSdk-24-blue)](https://developer.android.com)
+[![targetSdk](https://img.shields.io/badge/targetSdk-35-blue)](https://developer.android.com)
+[![License](https://img.shields.io/badge/license-GPL--3.0-orange)](LICENSE)
+[![Build](https://github.com/wyc355147/NoteX/actions/workflows/build.yml/badge.svg)](https://github.com/wyc355147/NoteX/actions/workflows/build.yml)
 
 ---
 
-Note 𝗫 是一款面向个人的 Android 笔记应用：快速记录、按标签整理、即时查找、敏感内容保护，
-以及可导出、可带走、可换设备的数据迁移。应用完全离线运行，你的内容只保存在设备本地。
+Note 𝗫 is a personal Android note app: capture quickly, organise with tags, search instantly,
+protect what is sensitive, and export data you can carry to another device. It runs fully offline —
+your content never leaves the device.
 
-## 下载
+## Download
 
-| 版本 | 说明 |
+| Version | Notes |
 |---|---|
-| `2.0.0-alpha01` | 当前预发布版本，见 [Releases](https://github.com/wyc355147/NoteX/releases) |
+| `2.0.0-alpha01` | Current pre-release, see [Releases](https://github.com/wyc355147/NoteX/releases) |
 
-- **平台**：Android 7.0（API 24）及以上
-- **安装**：下载 APK 直接安装；升级时覆盖安装，已有数据不受影响
-- **签名**：所有发行包使用同一维护者证书，可相互覆盖升级
+- **Platform**: Android 7.0 (API 24) and newer
+- **Install**: download the APK and install it; upgrading over an existing install keeps your data
+- **Signing**: every release is signed with the same maintainer certificate, so builds upgrade each other
 
-安装前请确认来源为上述发行页。升级前导出一份备份，永远是稳妥的习惯。
+Confirm the source is the release page above before installing. Exporting a backup before an
+upgrade is always the safe habit.
 
-## 架构
+## Architecture
 
-采用 **原生 Kotlin 后端 + WebView 前端** 的混合架构：
+A hybrid design: **native Kotlin backend with a WebView frontend**.
 
-| 层 | 技术 | 位置 |
+| Layer | Technology | Location |
 |---|---|---|
-| 前端（UI / 业务逻辑 / 数据） | HTML + CSS + JavaScript | [`app/src/main/assets/`](app/src/main/assets/) |
-| 后端（容器 / 系统能力） | Kotlin + Android SDK | [`app/src/main/java/com/baiyunstudio/notex/`](app/src/main/java/com/baiyunstudio/notex/) |
-| 桥接 | `@JavascriptInterface` 兼容层 | [`app/src/main/java/com/baiyunstudio/notex/bridge/`](app/src/main/java/com/baiyunstudio/notex/bridge/) |
+| Frontend (UI, business logic, data) | HTML + CSS + JavaScript | [`app/src/main/assets/`](app/src/main/assets/) |
+| Backend (container, system capabilities) | Kotlin + Android SDK | [`app/src/main/java/com/baiyunstudio/notex/`](app/src/main/java/com/baiyunstudio/notex/) |
+| Bridge | `@JavascriptInterface` compatibility layer | [`app/src/main/java/com/baiyunstudio/notex/bridge/`](app/src/main/java/com/baiyunstudio/notex/bridge/) |
 
-前端沿用自 1.0 版本以来的界面与交互实现，原生层只提供系统能力（文件 IO、通知、相册、
-边到边、更新检查等）。这样既保证 UI 一致，也让系统能力的实现脱离 Web App 平台私有函数的
-版本与稳定性约束。
+The frontend carries the UI and interaction implementation used since 1.0, while the native layer
+provides system capabilities only (file IO, notifications, photo library, edge-to-edge insets,
+update checks). That keeps the interface identical and frees system access from the private
+functions and version constraints of the Web App platform.
 
-- 详细设计：[`docs/架构方案.md`](docs/架构方案.md)
-- 原生层与前端的方法契约：[`docs/webapp接口契约.md`](docs/webapp接口契约.md)
-- 代码与提交规范：[`docs/开发规范.md`](docs/开发规范.md)
-- 第三方组件与许可证：[`docs/第三方组件与许可证.md`](docs/第三方组件与许可证.md)
+- Design details: [`docs/en/architecture.md`](docs/en/architecture.md)
+- Method contract between native and frontend: [`docs/en/bridge-contract.md`](docs/en/bridge-contract.md)
+- Coding and commit conventions: [`docs/en/development.md`](docs/en/development.md)
+- Third-party components and licences: [`docs/en/third-party.md`](docs/en/third-party.md)
+- Full documentation index: [`docs/README.md`](docs/README.md)
 
-## 构建
+## Build
 
-### 环境要求
+### Requirements
 
-- JDK 17 或更高
-- Android SDK Platform 35 + Build-Tools 35.0.0
-- 无需手动安装 Gradle，仓库自带 Wrapper
+- JDK 17 or newer
+- Android SDK Platform 35 with Build-Tools 35.0.0
+- No manual Gradle install; the wrapper ships with the repository
 
-### 命令行
+### Command line
 
 ```bash
 git clone https://github.com/wyc355147/NoteX.git
@@ -62,89 +73,108 @@ cd NoteX
 gradlew.bat assembleDebug   # Windows
 ```
 
-产物：`app/build/outputs/apk/debug/app-debug.apk`。
-也可以直接 `bash build.sh`（等价于 `./gradlew --no-daemon assembleDebug`）。
+Output: `app/build/outputs/apk/debug/app-debug.apk`.
+`bash build.sh` is equivalent to `./gradlew --no-daemon assembleDebug`.
 
 ### Android Studio
 
-`File → Open` 选择仓库根目录，Gradle 同步会自动完成。
+`File → Open`, pick the repository root, and let Gradle sync.
 
-### aarch64 环境（Termux 等）
+### aarch64 hosts (Termux and similar)
 
-官方 aapt2 仅有 x86-64 版本，aarch64 需指向本机 aapt2，且**不要**提交到仓库：
+Official `aapt2` builds are x86-64 only, so an aarch64 host must point Gradle at a local build.
+Never commit that path:
 
 ```bash
-# 本机 ~/.gradle/gradle.properties
+# local ~/.gradle/gradle.properties
 android.aapt2FromMavenOverride=/path/to/aapt2
 ```
 
-### 发布签名（仅维护者）
+### Release signing (maintainers only)
 
-日常开发和 PR 只需要 `assembleDebug`，**不需要任何签名配置**。发布包由维护者用工作室
-签名签出，证书与密码均不在本仓库内：
+Day-to-day development and pull requests need `assembleDebug` and **no signing configuration**.
+Release builds are signed with the studio certificate, which is not in this repository:
 
 ```bash
 ./gradlew assembleRelease
 python3 scripts/zipalign.py app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-bash /path/to/shared/签名/sign_apk.sh aligned.apk NoteX-signed.apk
+bash /path/to/shared/signing/sign_apk.sh aligned.apk NoteX-signed.apk
 ```
 
-`signingConfigs.shared` 仅在设置了 `NOTEX_STOREPASS` / `NOTEX_KEYPASS` 环境变量时生效；
-未设置时 release 保持**未签名**产物，不会静默退回 debug 签名。
+`signingConfigs.shared` only applies when `NOTEX_STOREPASS` and `NOTEX_KEYPASS` are set. Without
+them the release build stays **unsigned** rather than silently falling back to the debug key.
 
-> `scripts/zipalign.py` 是纯 Python 的 4 字节对齐实现，供 aarch64 环境使用（Build-Tools
-> 的 `zipalign` 只有 x86-64 版）。x86-64 环境直接用 `zipalign -f -p 4` 即可。
+> `scripts/zipalign.py` is a pure-Python 4-byte alignment implementation for aarch64 hosts, whose
+> Build-Tools `zipalign` is x86-64 only. On x86-64 use `zipalign -f -p 4` directly.
 
-## 项目结构
+## Project layout
 
 ```
 .
 ├── app/
-│   ├── build.gradle.kts          应用模块构建配置
+│   ├── build.gradle.kts          App module build configuration
 │   └── src/main/
 │       ├── AndroidManifest.xml
-│       ├── assets/               前端（HTML/CSS/JS）
+│       ├── assets/               Frontend (HTML / CSS / JS)
 │       ├── java/com/baiyunstudio/notex/
-│       │   ├── MainActivity.kt   WebView 容器入口
-│       │   └── bridge/           webapp.* 兼容层
-│       └── res/                  图标、文案、主题
-├── docs/                         架构、接口契约、开发规范、第三方许可
-├── scripts/                      构建辅助脚本（zipalign）
-├── .github/                      CI 构建工作流
-├── build.sh                      便捷构建入口
+│       │   ├── MainActivity.kt   WebView container entry point
+│       │   └── bridge/           webapp.* compatibility layer
+│       └── res/                  Icons, strings, theme
+├── docs/
+│   ├── README.md                 Documentation index
+│   ├── en/                       English documentation
+│   └── zh-CN/                    Chinese documentation
+├── scripts/                      Build helpers: zipalign, repository self-check
+├── .github/                      CI workflow, issue forms, PR template
+├── build.sh                      Convenience build entry point
 ├── gradle/wrapper/
 ├── build.gradle.kts / settings.gradle.kts / gradle.properties
-└── LICENSE
+├── README.md / README.zh-CN.md   Project overview, both languages
+├── CONTRIBUTING.md               Contribution workflow and standards
+├── CODE_OF_CONDUCT.md            Community expectations
+├── SECURITY.md                   Vulnerability reporting
+├── CHANGELOG.md                  Release history
+└── LICENSE                       GPL-3.0
 ```
 
-## 反馈与贡献
+## Contributing
 
-欢迎提交问题、建议与代码改进。提交前请阅读 [`docs/开发规范.md`](docs/开发规范.md)。
+Issues, suggestions, and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and
+[`docs/en/development.md`](docs/en/development.md) before submitting.
 
-反馈渠道：
+- Bug reports: [GitHub Issues](https://github.com/wyc355147/NoteX/issues)
+- Discussion: [GitHub Discussions](https://github.com/wyc355147/NoteX/discussions)
+- Email: wyc_355147@petalmail.com
 
-- 问题反馈：[GitHub Issues](https://github.com/wyc355147/NoteX/issues)
-- 使用讨论：[GitHub Discussions](https://github.com/wyc355147/NoteX/discussions)
-- 邮件联系：wyc_355147@petalmail.com
+When filing an issue, include the app version, Android version and device model, reproduction
+steps, and the expected versus actual result. Redact any personal data first.
 
-提交 Issue 时请说明：应用版本、Android 版本与机型、复现步骤、期望与实际结果；涉及数据的请先脱敏。
+## Third-party components
 
-## 第三方组件
-
-| 组件 | 用途 | 许可 |
+| Component | Purpose | Licence |
 |---|---|---|
-| [markdown-it](https://github.com/markdown-it/markdown-it) | Markdown 渲染 | MIT |
-| [霞鹜文楷](https://github.com/lxgw/LxgwWenKai) | 正文字体 | SIL Open Font License 1.1 |
-| [MiSans](https://hyperos.mi.com/font) | 界面字体 | MiSans 字体许可协议 |
+| [markdown-it](https://github.com/markdown-it/markdown-it) | Markdown rendering | MIT |
+| [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) | Body text font | SIL Open Font License 1.1 |
+| [MiSans](https://hyperos.mi.com/font) | Interface font | MiSans font licence |
 
-完整清单见 [`docs/第三方组件与许可证.md`](docs/第三方组件与许可证.md) 与应用内「开源许可」页面。
+The full inventory is in [`docs/en/third-party.md`](docs/en/third-party.md) and in the in-app
+"Open source licences" page.
 
-## 许可与版权
+## Project documents
 
-本项目采用 **GNU General Public License v3.0** 许可，全文见 [LICENSE](LICENSE)。
+| Document | Purpose |
+|---|---|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Workflow, standards, and what review looks for |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community expectations |
+| [SECURITY.md](SECURITY.md) | Private vulnerability reporting and scope |
+| [CHANGELOG.md](CHANGELOG.md) | Release history |
 
-你可以自由使用、修改、分发本项目，但**分发修改后的版本时必须同样以 GPL-3.0 开源**，
-并保留版权声明。
+## Licence
+
+Released under the **GNU General Public License v3.0**; the full text is in [LICENSE](LICENSE).
+
+You may use, modify, and distribute this project freely, but **any distributed modified version
+must also be open source under GPL-3.0** and keep the copyright notice.
 
 ```
 Copyright (C) 2026 Baiyun Studio
@@ -163,6 +193,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
-## 致谢
+## Acknowledgements
 
-感谢所有为本项目提交问题、建议与代码的贡献者。
+Thanks to everyone who has filed issues, suggested improvements, or contributed code.

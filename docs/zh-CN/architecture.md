@@ -1,7 +1,14 @@
+<!--
+  @file docs/zh-CN/architecture.md
+  @description 架构方案：原生 Kotlin 后端 + WebView 前端的分层与约束
+  @version 1.0.0
+-->
 # 架构方案
 
 Note 𝗫 采用 **原生 Kotlin 后端 + WebView 前端** 的混合架构。本文说明分层职责、
-桥接设计与关键约束；接口细节见 [`webapp接口契约.md`](webapp接口契约.md)。
+桥接设计与关键约束；接口细节见 [`bridge-contract.md`](bridge-contract.md)。
+
+> 本文档的英文版见 [`../en/architecture.md`](../en/architecture.md)。
 
 ## 一、设计目标
 
@@ -52,10 +59,12 @@ Note 𝗫 采用 **原生 Kotlin 后端 + WebView 前端** 的混合架构。本
 │       ├── res/                   图标 / 应用名 / 主题
 │       └── assets/                前端（HTML / CSS / JS / 字体 / 第三方库）
 ├── docs/
-│   ├── 架构方案.md                本文件
-│   ├── webapp接口契约.md          桥接方法契约
-│   ├── 开发规范.md                代码与提交规范
-│   └── 第三方组件与许可证.md
+│   ├── en/                       英文文档
+│   └── zh-CN/                    中文文档
+│       ├── architecture.md       本文件
+│       ├── bridge-contract.md    桥接方法契约
+│       ├── development.md        代码与提交规范
+│       └── third-party.md        第三方组件与许可证
 ├── scripts/zipalign.py            aarch64 环境的 4 字节对齐工具
 └── .github/workflows/build.yml    CI：构建 Debug APK
 ```

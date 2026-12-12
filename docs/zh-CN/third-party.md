@@ -1,3 +1,8 @@
+<!--
+  @file docs/zh-CN/third-party.md
+  @description 第三方组件与许可证
+  @version 1.0.0
+-->
 # 第三方组件与许可证
 
 本项目整体以 **GPL-3.0** 发布。以下为运行与构建依赖，均为 GPL-3.0 兼容许可证。
@@ -21,10 +26,11 @@
 
 | 资产 | 位置 | 许可证 |
 |---|---|---|
-| MiSans | `app/src/main/assets/asset/font/` | SIL Open Font License 1.1 |
-| 霞鹜文楷 LXGW WenKai | `app/src/main/assets/asset/font/` | SIL Open Font License 1.1 |
+| MiSans | `app/src/main/assets/asset/font/Misans/` | MiSans 字体许可协议（小米） |
+| 霞鹜文楷 LXGW WenKai | `app/src/main/assets/asset/font/lxgw-wenkai-v1.522/` | SIL Open Font License 1.1 |
 
-字体为独立作品，OFL 1.1 与 GPL-3.0 兼容；分发时保留字体许可声明即可。
+字体为独立作品，随应用分发时须保留各自的许可声明。霞鹜文楷采用 OFL 1.1，与 GPL-3.0 兼容；
+MiSans 采用小米自有字体许可（非 OFL），分发时必须同时附带其许可文本与署名。
 
 ## 构建工具
 
@@ -36,4 +42,4 @@
 ## 维护约定
 
 新增依赖须同时更新本清单并确认许可兼容（Apache-2.0 / MIT / BSD / OFL 兼容；GPL 系注意传染边界）。
-应用内「开源许可」页面展示同一份清单。
+应用内「开源许可」页面展示同一份清单，数据源为 `js/resources/licenses.js`。
