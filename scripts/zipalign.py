@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# @file scripts/zipalign.py
+# @description 纯 Python 的 zipalign 替代，供 aarch64 环境做 4 字节对齐
+# @version 1.0.1
 """纯 Python 实现的 zipalign（aarch64 Termux 无原生 zipalign 时的替代）。
 
 背景

@@ -1,0 +1,37 @@
+# @file .editorconfig
+# @description Editor defaults so contributions land with consistent formatting
+# @version 1.0.0
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{kt,kts}]
+indent_size = 4
+max_line_length = 120
+
+[*.{js,css,html,json,yml,yaml}]
+indent_size = 2
+max_line_length = off
+
+[*.md]
+# Trailing spaces are significant in Markdown (line breaks).
+trim_trailing_whitespace = false
+indent_size = 2
+
+[*.xml]
+indent_size = 4
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+[*.{png,jpg,jpeg,gif,webp,ttf,otf,woff,woff2,apk,jar,dex}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset

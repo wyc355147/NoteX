@@ -1,0 +1,100 @@
+# @file bug_report.yml
+# @description Bug report issue form
+# @version 1.0.0
+name: Bug report
+description: Something behaves differently from what it should
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please fill in every field you can — a report that cannot be
+        reproduced costs a round trip.
+
+        **Do not** report security problems here. Follow [SECURITY.md](https://github.com/wyc355147/NoteX/blob/main/SECURITY.md).
+
+        Redact personal data: screenshots and logcat output may contain your notes.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate
+          required: true
+        - label: This is not a security vulnerability
+          required: true
+        - label: I have removed personal data from anything I attach
+          required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Settings → About, or the APK file name
+      placeholder: "2.0.0-alpha01"
+    validations:
+      required: true
+
+  - type: input
+    id: android-version
+    attributes:
+      label: Android version and device
+      placeholder: "Android 14, Pixel 7"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps, starting from app launch
+      placeholder: |
+        1. Open Settings → Backup
+        2. Tap "Export"
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Always
+        - Often
+        - Sometimes
+        - Once
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logcat or screenshots
+      description: Paste logcat output in a code block, or drag images in
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Recent changes, whether a backup was restored, storage conditions, and so on
+    validations:
+      required: false

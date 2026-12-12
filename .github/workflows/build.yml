@@ -1,6 +1,6 @@
 # @file build.yml
-# @description CI：在推送到 main / release 分支与每个 PR 上构建 Debug APK，确保仓库始终可构建。
-# @version 1.0.0
+# @description CI：文档自检 + 在推送到 main / release 分支与每个 PR 上构建 Debug APK
+# @version 2.0.0
 name: Build
 
 on:
@@ -10,11 +10,34 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+# 同一分支的旧运行在新提交到来时取消，避免排队堆积。
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
+  docs:
+    name: Docs and headers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check links, bilingual pairs, and file headers
+        run: python3 scripts/check_docs.py
+
   build:
     name: Assemble Debug
     runs-on: ubuntu-latest
-
+    needs: docs
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,3 +60,4 @@ jobs:
           name: notex-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
+          if-no-files-found: error

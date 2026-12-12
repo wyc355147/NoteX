@@ -1,0 +1,14 @@
+# @file config.yml
+# @description Issue template chooser configuration
+# @version 1.0.0
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/wyc355147/NoteX/security/advisories/new
+    about: Report privately. Never open a public issue for a security problem.
+  - name: Questions and general discussion
+    url: https://github.com/wyc355147/NoteX/discussions
+    about: Ask how something works, or discuss an idea before filing a request.
+  - name: Documentation
+    url: https://github.com/wyc355147/NoteX/tree/main/docs/en
+    about: Architecture, bridge contract, development conventions, and licences.

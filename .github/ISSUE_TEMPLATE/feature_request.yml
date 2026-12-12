@@ -1,0 +1,73 @@
+# @file feature_request.yml
+# @description Feature request issue form
+# @version 1.0.0
+name: Feature request
+description: Suggest a capability or a change in behaviour
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feature requests start a design conversation. The more precisely you describe the problem
+        rather than a solution, the more likely the outcome is something that fits the project.
+
+        Note the project's standing constraints: it runs **fully offline**, the native layer holds
+        **no business data**, and the UI is carried by the WebView. A request that needs a network
+        call or a native data store has to argue why the constraint should bend.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and discussions for this request
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do that the app makes hard or impossible today?
+      placeholder: "When I have more than a few hundred notes, I cannot ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What would you like to happen? Sketches and mockups welcome.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches, existing workarounds, or how other apps handle this
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Notes and editor
+        - Tags and search
+        - Mail
+        - Backup and data management
+        - App lock and privacy
+        - Appearance and personalisation
+        - Photo library and file picker
+        - Build, tooling, or documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+    validations:
+      required: false
