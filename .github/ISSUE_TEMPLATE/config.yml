@@ -1,8 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: 安全问题
-    url: https://github.com/wyc355147/NoteX/security/advisories/new
-    about: 请勿在公开 Issue 中报告安全漏洞，改用私密报告渠道
-  - name: 使用疑问
-    url: https://github.com/wyc355147/NoteX/discussions
-    about: 使用上的疑问建议先在讨论区交流

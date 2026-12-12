@@ -1,4 +1,4 @@
-# NoTeX 前端 `window.webapp` 调用契约（原生 `@JavascriptInterface` 兼容层实现依据）
+# Note 𝗫 前端 `window.webapp` 调用契约（原生 `@JavascriptInterface` 兼容层实现依据）
 
 > 分析对象：`/storage/emulated/0/DeepSeek_Harness.data/Note X/Note𝗫/`（前端源码根目录，下文路径均相对此根）
 > 方法全集来源：`grep -rhoE 'webapp\.[A-Za-z_][A-Za-z0-9_]*' js/ plugins/ *.html` 穷举 + 动态 `_safeCall`/`webapp[method]` 复核。

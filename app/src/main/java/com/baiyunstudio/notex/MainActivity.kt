@@ -1,6 +1,6 @@
 /*
  * @file MainActivity.kt
- * @description NoTeX 原生后端入口：托管 WebView，原样加载 assets/index.html，注入 webapp 兼容层。
+ * @description Note 𝗫 原生后端入口：托管 WebView，原样加载 assets/index.html，注入 webapp 兼容层。
  *              前端所有 UI/数据逻辑保持迁移前原样，本 Activity 只做容器与系统能力桥接。
  * @version 1.1.0
  */

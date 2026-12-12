@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NoTeX"
+rootProject.name = "Note X"
 include(":app")

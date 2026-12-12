@@ -228,7 +228,7 @@ object PickLauncher {
     }
 
 
-    /** 把 /storage/emulated/0/Download/NoTeX 换算成系统文档选择器可用的 EXTRA_INITIAL_URI */
+    /** 把 /storage/emulated/0/Download/NoteX 换算成系统文档选择器可用的 EXTRA_INITIAL_URI */
     private fun initialDocUri(dir: String): Uri? {
         if (dir.isBlank()) return null
         val pub = android.os.Environment.getExternalStorageDirectory().absolutePath

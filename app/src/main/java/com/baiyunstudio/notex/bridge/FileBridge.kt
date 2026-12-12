@@ -267,7 +267,7 @@ class FileBridge(private val env: BridgeEnv) {
      * 也就是说"已导出备份"过去实际上是**用户无法取回的**。
      *
      * Android 10+ 走 MediaStore.Downloads（写自己创建的文件不需要任何权限），
-     * 落点 Download/NoTeX/；Android 9 及以下直接写公共 Downloads（WRITE_EXTERNAL_STORAGE 已在清单声明）。
+     * 落点 Download/NoteX/；Android 9 及以下直接写公共 Downloads（WRITE_EXTERNAL_STORAGE 已在清单声明）。
      */
     fun exportPublic(path: String, displayName: String): String = try {
         val src = resolve(path)
@@ -293,7 +293,7 @@ class FileBridge(private val env: BridgeEnv) {
             put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
             put(
                 android.provider.MediaStore.Downloads.RELATIVE_PATH,
-                Environment.DIRECTORY_DOWNLOADS + "/NoTeX"
+                Environment.DIRECTORY_DOWNLOADS + "/NoteX"
             )
             put(android.provider.MediaStore.Downloads.IS_PENDING, 1)
         }
@@ -306,7 +306,7 @@ class FileBridge(private val env: BridgeEnv) {
             values.clear()
             values.put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
             cr.update(uri, values, null, null)
-            "Download/NoTeX/$name"
+            "Download/NoteX/$name"
         } catch (e: Exception) {
             // 半成品必须删除，否则公共目录会留下一个长度为 0 的假备份
             try {
@@ -321,7 +321,7 @@ class FileBridge(private val env: BridgeEnv) {
     private fun exportViaFile(src: File, name: String): String {
         val dir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-            "NoTeX"
+            "NoteX"
         )
         if (!dir.exists() && !dir.mkdirs()) return ""
         val out = File(dir, name)

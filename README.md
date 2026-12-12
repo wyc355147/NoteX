@@ -110,20 +110,16 @@ bash /path/to/shared/签名/sign_apk.sh aligned.apk NoteX-signed.apk
 │       └── res/                  图标、文案、主题
 ├── docs/                         架构、接口契约、开发规范、第三方许可
 ├── scripts/                      构建辅助脚本（zipalign）
-├── .github/                      Issue / PR 模板与 CI
+├── .github/                      CI 构建工作流
 ├── build.sh                      便捷构建入口
 ├── gradle/wrapper/
 ├── build.gradle.kts / settings.gradle.kts / gradle.properties
-├── CHANGELOG.md / CONTRIBUTING.md / CODE_OF_CONDUCT.md / SECURITY.md
 └── LICENSE
 ```
 
-## 参与贡献
+## 反馈与贡献
 
-- [贡献指南](CONTRIBUTING.md)：环境搭建、代码约定、提交流程
-- [行为准则](CODE_OF_CONDUCT.md)：社区交流的基本约定
-- [安全策略](SECURITY.md)：如何私密报告安全问题
-- [更新日志](CHANGELOG.md)：各版本变更记录
+欢迎提交问题、建议与代码改进。提交前请阅读 [`docs/开发规范.md`](docs/开发规范.md)。
 
 反馈渠道：
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   @file AndroidManifest.xml
-  @description NoTeX 应用清单：原生 WebView 容器声明，权限对齐迁移前 webapp.* 能力需求
+  @description Note 𝗫 应用清单：原生 WebView 容器声明，权限对齐迁移前 webapp.* 能力需求
   @version 1.0.0
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">

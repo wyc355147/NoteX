@@ -1,5 +1,5 @@
 // @file app/build.gradle.kts
-// @description NoTeX 应用模块构建配置：原生 Kotlin 后端 + WebView 前端，无 Compose/Room 依赖
+// @description Note 𝗫 应用模块构建配置：原生 Kotlin 后端 + WebView 前端，无 Compose/Room 依赖
 // @version 1.0.0
 plugins {
     id("com.android.application")

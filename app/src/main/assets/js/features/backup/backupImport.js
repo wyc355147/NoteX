@@ -152,7 +152,7 @@ _doRestore(name);
    首选统一选择器插件 BaiyunStudio.FilePicker(默认进入备份目录,过滤 .nox);
    插件缺失/不支持时保留原生 pickfile 与 <input type=file> 两级兜底 */
 /* 备份导出时会镜像一份到公共下载目录，导入也从这里起步：两边落点一致，用户不必记路径 */
-var PUBLIC_BACKUP_DIR='/storage/emulated/0/Download/NoTeX';
+var PUBLIC_BACKUP_DIR='/storage/emulated/0/Download/NoteX';
 function importFromSystem(){
 /* 原生优先:系统文档选择器直接打开公共下载目录(备份导出的落点),一步就能选到;
    自绘选择器的「全局检录」在分区存储下扫不到公共目录,只作为兜底 */

@@ -55,7 +55,7 @@ class WebAppBridge(
     @JavascriptInterface fun getfile(path: String): String = files.readBase64(path) ?: ""
     @JavascriptInterface fun savefile(path: String, b64: String?): Boolean = files.savefile(path, b64)
 
-    /** 把应用内文件复制到系统公共「下载」目录（Download/NoTeX/），返回展示用路径，失败返回空串 */
+    /** 把应用内文件复制到系统公共「下载」目录（Download/NoteX/），返回展示用路径，失败返回空串 */
     @JavascriptInterface fun exportPublic(path: String, displayName: String): String =
         files.exportPublic(path, displayName)
     @JavascriptInterface fun addfile(path: String, b64: String): Boolean = files.addfile(path, b64)
