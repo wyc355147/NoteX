@@ -137,8 +137,7 @@ bash /path/to/shared/签名/sign_apk.sh aligned.apk NoteX-signed.apk
 | [霞鹜文楷](https://github.com/lxgw/LxgwWenKai) | 正文字体 | SIL Open Font License 1.1 |
 | [MiSans](https://hyperos.mi.com/font) | 界面字体 | MiSans 字体许可协议 |
 
-完整许可文本见应用内「开源许可」页面、[`docs/第三方组件与许可证.md`](docs/第三方组件与许可证.md)
-与 [`app/src/main/assets/libs/`](app/src/main/assets/libs/)。
+完整清单见 [`docs/第三方组件与许可证.md`](docs/第三方组件与许可证.md) 与应用内「开源许可」页面。
 
 ## 许可与版权
 

@@ -1,10 +1,16 @@
-# Note 𝗫 前端 `window.webapp` 调用契约（原生 `@JavascriptInterface` 兼容层实现依据）
+# webapp 接口契约
 
-> 分析对象：`/storage/emulated/0/DeepSeek_Harness.data/Note X/Note𝗫/`（前端源码根目录，下文路径均相对此根）
-> 方法全集来源：`grep -rhoE 'webapp\.[A-Za-z_][A-Za-z0-9_]*' js/ plugins/ *.html` 穷举 + 动态 `_safeCall`/`webapp[method]` 复核。
-> 约定：所有方法名、参数、回调签名均来自实际代码；不确定处显式标注「需确认」。行号为当前源码快照行号。
-> 平台检测范式：`var hasWebapp = typeof window.webapp==='object' && window.webapp!==null;`，随后 `if (hasWebapp && typeof webapp.xxx==='function')`。
-> 少数文件（permission.js / imageViewer.js / albumPicker.js 等局部）使用更宽松检测：`typeof webapp!=='undefined' && webapp && typeof webapp.xxx==='function'`；bridge.js:131-135 有注释说明为何不能直接 `typeof webapp.xxx`——未注入时会抛 `ReferenceError`。
+前端通过 `window.webapp` 调用原生能力，桥接层以 `@JavascriptInterface` 实现。本文是原生实现的
+唯一依据：方法名、参数、回调签名均以本表为准，新增或修改方法须先更新本文再改代码。
+
+检测范式：
+
+```js
+var hasWebapp = typeof window.webapp === 'object' && window.webapp !== null;
+if (hasWebapp && typeof webapp.xxx === 'function') { /* 调用 */ }
+```
+
+不使用 `typeof webapp.xxx` 直接判断——未注入时该表达式抛 `ReferenceError`。
 
 ---
 
