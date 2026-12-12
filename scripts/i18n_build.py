@@ -147,6 +147,11 @@ def iter_source_files():
 def collect_fragments():
     frags = set()
     for path in iter_source_files():
+        # 协议正文(js/resources/agreements.js)是法律文本,由常量按语言直接提供,
+        # 语言版本不进入 i18n 短语表;扫描它会把 zh-TW/ja/ru 正文里的汉字
+        # 当成"未翻译的界面片段"重复计入。文件级跳过。
+        if os.path.basename(path) == 'agreements.js':
+            continue
         try:
             raw = open(path, encoding="utf-8").read()
         except (OSError, UnicodeDecodeError):

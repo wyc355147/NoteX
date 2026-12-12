@@ -33,7 +33,7 @@ return;
 if(isMailContext()){renderSpMailResults();return;}
 const res=searchNotes(spQuery);
 if(!res.length){
-spBody.innerHTML=`<div class="sp-hint">没有匹配「${esc(spQuery)}」的笔记。</div>`;return;
+spBody.innerHTML='<div class="sp-hint">'+(typeof t==='function'?t('没有匹配的笔记'):'没有匹配的笔记')+'「'+esc(spQuery)+'」</div>';return;
 }
 spBody.innerHTML=`<div class="sp-count">${res.length} 条结果</div>`+res.map((n,i)=>
 `<article class="srow ripple" data-id="${n.id}" style="animation-delay:${Math.min(i,8)*40}ms">
@@ -46,7 +46,7 @@ spBody.innerHTML=`<div class="sp-count">${res.length} 条结果</div>`+res.map((
 function renderSpMailResults(){
 const res=searchMails(spQuery);
 if(!res.length){
-spBody.innerHTML=`<div class="sp-hint">没有匹配「${esc(spQuery)}」的邮件。</div>`;return;
+spBody.innerHTML='<div class="sp-hint">'+(typeof t==='function'?t('没有匹配的邮件'):'没有匹配的邮件')+'「'+esc(spQuery)+'」</div>';return;
 }
 spBody.innerHTML=`<div class="sp-count">${res.length} 封邮件</div>`+res.map((m,i)=>
 `<article class="srow ripple" data-mail-id="${m.id}" style="animation-delay:${Math.min(i,8)*40}ms">

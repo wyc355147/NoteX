@@ -1485,5 +1485,7 @@
  "英语": "English",
  "日语": "Japanese",
  "俄语": "Russian",
- "繁体中文": "Traditional Chinese"
+ "繁体中文": "Traditional Chinese",
+ "复制": "Copy",
+ "没有匹配的邮件": "No matching mails"
 }

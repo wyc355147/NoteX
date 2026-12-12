@@ -7,7 +7,10 @@
 .cm-mask{
 position:fixed;inset:0;z-index:130;
 opacity:0;pointer-events:none;
-background:color-mix(in srgb,var(--ink) 22%,transparent);
+/* 与 .overlay/.dlg-wrap 统一:半透明底色 + 8px 背景模糊 */
+background:var(--blur-overlay-bg);
+backdrop-filter:blur(var(--blur-overlay));
+-webkit-backdrop-filter:blur(var(--blur-overlay));
 transition:opacity var(--dur-base) var(--ease);
 }
 .cm-mask.open{opacity:1;pointer-events:auto}

@@ -102,13 +102,13 @@ document.body.insertAdjacentHTML('beforeend',
 '<span class="lab-ico" data-ico="language"></span>'+
 '<div><div class="lab">界面语言</div><div class="sub">切换应用的显示语言，立即生效</div></div>'+
 '</div>'+
-'<div class="seg seg-sm lang-seg" id="langSeg" data-i18n-skip>'+
-'<button data-value="zh-CN">简体中文</button>'+
-'<button data-value="en">English</button>'+
-'<button data-value="ja">日本語</button>'+
-'<button data-value="ru">Русский</button>'+
-'<button data-value="zh-TW">繁體中文</button>'+
-'</div>'+
+'<select class="set-select" id="langSelect" data-i18n-skip aria-label="界面语言">'+
+'<option value="zh-CN">简体中文</option>'+
+'<option value="en">English</option>'+
+'<option value="ja">日本語</option>'+
+'<option value="ru">Русский</option>'+
+'<option value="zh-TW">繁體中文</option>'+
+'</select>'+
 '</div>'+
 '<div class="set-row">'+
 '<div class="set-row-main">'+

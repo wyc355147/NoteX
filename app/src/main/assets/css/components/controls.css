@@ -130,4 +130,21 @@ animation:acheckPop .45s var(--spring);
 @media (max-width:839px){
 .fmtOpen > span:first-of-type{display:none}
 }
+/* @endregion *//* @region 设置项下拉选择器 */
+/* 界面语言等"多选项设置项"用原生 select 下拉,而不是分段按钮组:
+   五个语言的自称长短差异很大(简体中文 vs Русский),分段按钮在
+   窄屏上会挤压或换行;下拉菜单占位固定、点击即开,和设置页其它
+   下拉型控件(导航方式、字号等)保持同一视觉语言。 */
+.set-select{
+appearance:none;-webkit-appearance:none;
+padding:var(--sp-2) var(--sp-5) var(--sp-2) var(--sp-3);
+border:1px solid var(--line);border-radius:var(--r-sm);
+background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23868a91' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
+background-size:14px 14px;
+font:600 12.5px var(--font-b);color:var(--ink);cursor:pointer;
+outline:none;transition:var(--dur-base) var(--ease);
+}
+.set-select:hover{border-color:var(--line2)}
+.set-select:focus-visible{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-weak,transparent)}
+.set-select option{background:var(--surface);color:var(--ink)}
 /* @endregion */

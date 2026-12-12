@@ -147,7 +147,11 @@ padding:16px 16px calc(var(--sab, env(safe-area-inset-bottom)) + 22px);
    移动端为底部 sheet,>=900px 收敛为居中卡片 */
 .me-mask{
 position:absolute;inset:0;z-index:3;
-background:color-mix(in srgb,var(--ink) 26%,transparent);
+/* 与 .overlay/.dlg-wrap 同一模糊标准:半透明底色 + 8px 背景模糊,
+   昵称/头像编辑 sheet 也享受统一弹窗遮罩观感 */
+background:var(--blur-overlay-bg);
+backdrop-filter:blur(var(--blur-overlay));
+-webkit-backdrop-filter:blur(var(--blur-overlay));
 opacity:0;pointer-events:none;
 transition:opacity var(--dur-base) var(--ease);
 }

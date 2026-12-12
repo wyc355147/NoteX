@@ -188,9 +188,18 @@ function _applyOne(el,attr,write){
 var k=el.getAttribute(attr);
 if(!k)return;
 var vars=_i18nVars(el);
-var s=_lookup(_i18nLang,k);
+var s;
+if(_i18nLang===I18N_BASE){
+/* 基线语言的原文就是 key 本身(msgid 方案),必须直接写回中文:
+   中文没有 zh-CN 语言包,若走查表会查不到而 return,
+   从英文切回中文时这些 data-i18n 节点就会停留在英文——这正是
+   引导第 1 步"切回简体无法恢复"的根因。 */
+s=k;
+}else{
+s=_lookup(_i18nLang,k);
 if(s===undefined)s=_lookup(I18N_BASE,k);
 if(s===undefined)return;
+}
 write(_interpolate(s,vars));
 }
 function applyI18n(root){

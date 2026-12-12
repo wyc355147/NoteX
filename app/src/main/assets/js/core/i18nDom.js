@@ -208,7 +208,13 @@ var name=I18N_ATTRS[i];
 var v=el.getAttribute&&el.getAttribute(name);
 if(!v)continue;
 var out=translateText(v);
-if(out!==null)el.setAttribute(name,out);
+if(out===null)continue;
+/* 属性没有文本节点的"原文节点"可挂 WeakMap,单独记一份:
+   切回中文时按它还原,否则 title/placeholder 会永久残留外文。 */
+var rec=_i18nAttrOrig.get(el);
+if(!rec){rec={};_i18nAttrOrig.set(el,rec);}
+if(!Object.prototype.hasOwnProperty.call(rec,name))rec[name]=v;
+el.setAttribute(name,out);
 }
 }
 /* 遍历一棵子树并就地翻译。
@@ -300,14 +306,26 @@ if(_i18nObserver){_i18nObserver.disconnect();_i18nObserver=null;}
    用 WeakMap 而不是 DOM 属性,避免把标记写进用户可见的 DOM
    (属性会被导出、被选择器命中,也会出现在调试快照里)。 */
 const _i18nOrig=new WeakMap();
+/* 元素 -> {属性名: 原文}:title/placeholder/aria-label 的原文记录 */
+const _i18nAttrOrig=new WeakMap();
 function restoreAllI18n(root){
 var scope=root||document.body;
 if(!scope)return;
-var walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT,null,false);
+var walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,null,false);
 var n=walker.currentNode;
 while(n){
+if(n.nodeType===3){
 var orig=_i18nOrig.get(n);
 if(orig!==undefined)n.nodeValue=orig;
+}else if(n.nodeType===1){
+var rec=_i18nAttrOrig.get(n);
+if(rec){
+for(var name in rec){
+if(Object.prototype.hasOwnProperty.call(rec,name))n.setAttribute(name,rec[name]);
+}
+_i18nAttrOrig.delete(n);
+}
+}
 n=walker.nextNode();
 }
 }

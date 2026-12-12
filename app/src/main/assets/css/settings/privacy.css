@@ -147,7 +147,7 @@ transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ea
 /* 形态接近主页面板:同一套卡片与多列瀑布布局,但主行为是"勾选";
    移动端占满全屏、桌面端收成一张居中大卡片;
    卡片右下角单独给一个"查看内容"热区,避免"看全文"与"勾选"互相抢手势 */
-.pick-wrap{display:block;padding:0;background:color-mix(in srgb,var(--ink) 34%,transparent)}
+.pick-wrap{display:block;padding:0;background:var(--blur-overlay-bg);backdrop-filter:blur(var(--blur-overlay));-webkit-backdrop-filter:blur(var(--blur-overlay))}
 .pick-main{
 display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;
 background:var(--bg);transform:translateY(16px) scale(.995);
