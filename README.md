@@ -32,9 +32,9 @@ A clean multi-module Android project (Kotlin + Kotlin DSL):
 | `nativeui` | Shared native UI utilities (blur, theme tokens) |
 | `engine` | Markdown engine and rendering primitives |
 
-The current display layer is a WebView for the note list, editor, settings, etc.; the JS bridge contract lives in [docs/webapp接口契约.md](docs/webapp接口契约.md).
+The current display layer is a WebView for the note list, editor, settings, etc.; the JS bridge contract lives in [bridge contract](docs/en/bridge-contract.md).
 
-> The 30+ interface API contract (`docs/webapp接口契约.md`) is being reorganized into 32 domain contracts with explicit permission levels, error codes, and response shapes. See the contract document for the live status.
+> The 30+ interface API contract (`docs/en/bridge-contract.md`) is being reorganized into 32 domain contracts with explicit permission levels, error codes, and response shapes. See the contract document for the live status.
 
 ## Build
 
@@ -50,13 +50,13 @@ On-device builds in this project use the local toolchain and helper scripts (see
 
 ## Testing
 
-Unit tests use JUnit 4 + Robolectric + MockK (see `docs/开发规范.md`). Domain/migration tests live next to the code; the vault migration path has regression tests for its golden vectors.
+Unit tests use JUnit 4 + Robolectric + MockK (see `docs/en/development.md`). Domain/migration tests live next to the code; the vault migration path has regression tests for its golden vectors.
 
 ## Documentation
 
-- [docs/架构方案.md](docs/架构方案.md) — architecture and migration plan (9 phases)
-- [docs/webapp接口契约.md](docs/webapp接口契约.md) — JS bridge contract (32 interfaces)
-- [docs/开发规范.md](docs/开发规范.md) — engineering conventions
+- [architecture](docs/en/architecture.md) — architecture and migration plan (9 phases)
+- [bridge contract](docs/en/bridge-contract.md) — JS bridge contract (32 interfaces)
+- [development conventions](docs/en/development.md) — engineering conventions
 - CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, CHANGELOG.md
 
 ## License
