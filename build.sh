@@ -1,10 +1,7 @@
-#!/data/data/com.dsharnessmobile.shell/files/usr/bin/bash
-export T="/data/data/com.dsharnessmobile.shell/files/home/notex-toolchain"
-export SYS="/data/data/com.dsharnessmobile.shell/files/usr"
-export JH="$T/lib/jvm/java-21-openjdk"
-export ANDROID_HOME="$T/android-sdk"
-export JAVA_HOME="$JH"
-export PATH="$JH/bin:$T/gradle/bin:$T/bin:$SYS/bin:$PATH"
-export LD_LIBRARY_PATH="$T/lib:$T/lib/compat:$SYS/lib:/system/lib64"
-export GRADLE_USER_HOME="$T/gradle-home"
-exec "$T/opt/gradle/bin/gradle" --no-daemon -Djavax.net.ssl.trustStore="$JH/lib/security/cacerts" -Djavax.net.ssl.trustStorePassword=changeit "$@"
+#!/usr/bin/env bash
+# @file build.sh
+# @description 便捷构建入口：默认 assembleDebug；可传入任意 Gradle 任务。
+# @version 1.0.0
+set -euo pipefail
+cd "$(dirname "$0")"
+exec ./gradlew --no-daemon "$@"
