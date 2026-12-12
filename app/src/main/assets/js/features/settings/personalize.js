@@ -1,5 +1,10 @@
+/*
+* @file       js/features/settings/personalize.js
+* @description 设置-个性化：圆角步进与动效分段的读取、应用与持久化
+* @version     2.10.2
+*/
 'use strict';
-/* @region 设置-个性化逻辑 v6（iOS 版本：圆角步进 + 动效分段；rAF 节流防卡顿） */
+/* @region 个性化逻辑：圆角步进 + 动效分段，rAF 节流避免连续写入卡顿 */
 var PZ_KEY='yunji.personalize';
 var PZ_DEF={radius:12,motion:'normal'};
 var PZ_MOTION_MAP={instant:{fast:0,base:0,slow:0,xslow:0},fast:{fast:90,base:140,slow:220,xslow:320},normal:{fast:120,base:200,slow:320,xslow:480},slow:{fast:240,base:360,slow:520,xslow:760}};

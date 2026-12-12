@@ -1,4 +1,9 @@
-/* @region 设置-个性化 v6：iOS 分组卡片 + 步进器 + 分段（恢复默认卡片化） */
+/*
+* @file       css/settings/personalize.css
+* @description 设置-个性化页：分组卡片、圆角步进器与动效分段
+* @version     2.10.2
+*/
+/* @region 分组卡片 + 步进器 + 分段 + 恢复默认 */
 .sp-page-personalize .sp-page-inner{padding:6px 20px calc(28px + var(--sab, env(safe-area-inset-bottom)))}
 .pz-sec{padding:0 0 8px;margin-bottom:4px}
 .pz-sec-h{font:600 11px/1 system-ui;letter-spacing:.1em;color:var(--ink2);margin:14px 0 6px}
