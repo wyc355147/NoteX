@@ -326,6 +326,7 @@ document.body.insertAdjacentHTML('beforeend',
 '</button>'+
 '</div>'+
 '<p class="ob-hint">选择后，您随时可以在"设置"中修改此项。</p>'+
+'<button class="ibtn ripple ob-back" data-ob-back title="返回上一步" aria-label="返回上一步"><span data-ico="back"></span></button>'+
 '<button class="btn btn-accent ripple ob-next" id="obNext">下一步</button>'+
 '</div>'+
 /* 第 2 步:账户信息。

@@ -43,7 +43,7 @@
    注意 #dlgWrap 只在"正文含用户数据"的调用里被填充,
    按钮文案(取消/确定)由 i18n 表覆盖,这里整体跳过是保守选择:
    宁可让对话框正文保持中文,也不冒把用户笔记标题译错的风险。 */
-const I18N_USER_CONTENT='#board,.note-card,#editor,#edTitle,#edContent,#mdView,#spBody,#tagList,#edTags,#railMeName,#mailOverlay,.mail-body,.mail-list,#detailWrap .meta-list,#dlgWrap,[data-i18n-skip]';
+const I18N_USER_CONTENT='.note-card,#edTitle,#edContent,#mdView,#spBody,#tagList .tag-item,#edTags,#railMeName,#mailOverlay,.mail-body,.mail-list,[data-i18n-skip]';
 /* 属性白名单:只翻译这三类"界面自述"属性;
    不碰 value(可能是用户输入)、不碰 href/src、不碰 class/style */
 const I18N_ATTRS=['title','placeholder','aria-label'];
@@ -347,7 +347,6 @@ localizeSubtree(scope);
    英文模式下这一次遍历即完成首屏英文化,不需要等任何异步资源。 */
 (function(){
 if(typeof document==='undefined')return;
-if(_i18nLang===I18N_BASE)return;
 function kick(){
 try{
 localizeSubtree(document.body);

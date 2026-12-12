@@ -12,7 +12,7 @@ html[data-eff=dark] .pz-group{background:var(--card)}
 .pz-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;min-height:50px}
 .pz-row+.pz-row{border-top:1px solid var(--line)}
 .pz-lb{font:500 14.5px/1.4 system-ui;color:var(--ink)}
-.pz-row .seg{width:176px;flex:0 0 auto}
+.pz-row .seg{width:auto;min-width:150px;max-width:62%;flex:0 1 auto}
 /* 分段控件在本页收窄内边距，保证四档文字与滑块严格对齐 */
 .pz-row .seg button{padding:6px 8px;font-size:11px}
 

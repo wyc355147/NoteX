@@ -733,11 +733,14 @@ el.scrollTop=to;
 function _meSync(){
 var name=meProfile.name;
 var nameEl=document.getElementById('meName');
-if(nameEl)nameEl.textContent=name;
+/* 默认昵称"笔记用户"是产品文案:非中文界面显示翻译后的默认名,
+   自定义昵称属用户数据,原样显示 */
+var _dispName=(!name||name==='笔记用户')&&typeof t==='function'?t('笔记用户'):name;
+if(nameEl)nameEl.textContent=_dispName;
 _meAvatarMark(document.getElementById('meAvaBtn'));
 _meAvatarMark(document.getElementById('railMeAva'));
 var railName=document.getElementById('railMeName');
-if(railName)railName.textContent=name;
+if(railName)railName.textContent=_dispName;
 var railBtn=document.getElementById('railMeBtn');
 if(railBtn){
 railBtn.title='我的：'+name;

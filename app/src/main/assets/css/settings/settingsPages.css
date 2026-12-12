@@ -69,9 +69,9 @@ transition:transform var(--dur-xslow) var(--md-emphasized),visibility 0s linear 
 .set-sec{padding:18px 20px;border-bottom:1px solid var(--line)}
 .set-sec:last-child{border-bottom:0}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-radius:var(--r-sm)}
-.set-row .lab{font:500 13.5px var(--font-b)}
-.set-row .sub{font:400 11px var(--font-b);color:var(--ink2);margin-top:2px}
-.set-row .seg{flex:none}
+.set-row .lab{font:500 13.5px var(--font-b);min-width:0}
+.set-row .sub{font:400 11px var(--font-b);color:var(--ink2);margin-top:2px;min-width:0}
+.set-row .seg{flex:0 1 auto;min-width:0;max-width:62%}
 .set-row-main{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 /* 可点进的整行(MD3 list item):整行都是触控目标,右侧是朝右的 chevron,
    与"下拉选择"的朝下 chev 区分开——之前用 dd-btn 让人以为能展开 */

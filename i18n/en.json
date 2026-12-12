@@ -1487,5 +1487,8 @@
  "俄语": "Russian",
  "繁体中文": "Traditional Chinese",
  "复制": "Copy",
- "没有匹配的邮件": "No matching mails"
+ "没有匹配的邮件": "No matching mails",
+ "创建时间": "Created",
+ "更新时间": "Updated",
+ "字符数": "Characters"
 }
