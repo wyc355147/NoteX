@@ -43,3 +43,6 @@ captures/
 
 # 本机构建覆盖（绝对路径/工具链，不进仓库）
 gradle-local.properties
+
+# 临时草稿
+.tmp/
