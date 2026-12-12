@@ -109,6 +109,11 @@ if(typeof esc==='function')return esc(v);
 }catch(e){}
 return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+/* 模块级翻译包装。注意:此前它被定义在 _dmRenderClean 函数体里,
+   而同函数里又有一个 var t=state.notes —— var 提升让局部 t 遮蔽了全局 t 函数,
+   整个函数内的 T() 全部退化成"原样返回中文模板",数据管理页因此出现
+   「共 {n} 个 · {size}」这类字面量。把它提到模块级并改掉遮蔽变量名。 */
+var _dmT=function(s,vars){return typeof t==='function'?t(s,vars):s;};
 /* 构造可识别的中止异常:验证失败用它与真实错误区分,避免把"用户取消"报成系统故障 */
 function _dmAbort(msg){
 var e=new Error(msg||'已取消');
@@ -819,9 +824,9 @@ if(!state.ringOk){
 if(head)head.style.display='none';
 if(note){
 note.style.display='';
-if(state.hideMain)note.textContent='隐私空间只统计隐私内容，不读取设备存储信息';
+if(state.hideMain)note.textContent=_dmT('隐私空间只统计隐私内容，不读取设备存储信息');
 else if(state.appBytes>0)note.textContent=(typeof t==='function'?t('已统计本应用占用 {size}；设备存储空间无法读取，环形占比已隐藏',{size:_dmFmtBytes(state.appBytes)}):'已统计本应用占用 '+_dmFmtBytes(state.appBytes)+'；设备存储空间无法读取，环形占比已隐藏');
-else note.textContent='设备存储空间无法读取，环形占比已隐藏';
+else note.textContent=_dmT('设备存储空间无法读取，环形占比已隐藏');
 }
 return;
 }
@@ -832,14 +837,14 @@ _dmRingArc(document.getElementById('dmRingApp'),DM_RING_CIRC_INNER,state.deviceT
 var totalEl=document.getElementById('dmTotalTxt');
 if(totalEl)totalEl.textContent=_dmFmtBytes(state.appBytes);
 var sub=document.getElementById('dmTotalSub');
-if(sub)sub.textContent='应用占用';
+if(sub)sub.textContent=_dmT('应用占用');
 if(sum){
 sum.innerHTML=
-'<div class="dm-sum-row"><span>设备存储空间</span><b>'+_dmFmtBytes(state.deviceTotal)+'</b></div>'+
-'<div class="dm-sum-row"><span>设备已用</span><b>'+_dmFmtBytes(state.deviceUsed)+' · '+_dmFmtPct(state.deviceUsed,state.deviceTotal)+'</b></div>'+
-'<div class="dm-sum-row"><span>可用空间</span><b>'+_dmFmtBytes(state.deviceFree)+'</b></div>'+
-'<div class="dm-sum-row is-app"><span>本应用占比</span><b>'+_dmFmtPct(state.appBytes,state.deviceTotal)+'</b></div>'+
-(state.bodyBytes>0?('<div class="dm-sum-row"><span>其中应用本体</span><b>'+_dmFmtBytes(state.bodyBytes)+'</b></div>'):'');
+'<div class="dm-sum-row"><span>'+_dmT('设备存储空间')+'</span><b>'+_dmFmtBytes(state.deviceTotal)+'</b></div>'+
+'<div class="dm-sum-row"><span>'+_dmT('设备已用')+'</span><b>'+_dmFmtBytes(state.deviceUsed)+' · '+_dmFmtPct(state.deviceUsed,state.deviceTotal)+'</b></div>'+
+'<div class="dm-sum-row"><span>'+_dmT('可用空间')+'</span><b>'+_dmFmtBytes(state.deviceFree)+'</b></div>'+
+'<div class="dm-sum-row is-app"><span>'+_dmT('本应用占比')+'</span><b>'+_dmFmtPct(state.appBytes,state.deviceTotal)+'</b></div>'+
+(state.bodyBytes>0?('<div class="dm-sum-row"><span>'+_dmT('其中应用本体')+'</span><b>'+_dmFmtBytes(state.bodyBytes)+'</b></div>'):'');
 }
 }
 /* @endregion */
@@ -863,7 +868,7 @@ var cls='dm-bar-row';
 var attr='';
 /* 隐私空间内条形图只有隐私一类,再给"去隐私系统清理"的入口没有意义 */
 if(it.key==='privacy'&&!state.hideMain){
-tag='<i class="dm-bar-tag">隐私系统内清理</i>';
+tag='<i class="dm-bar-tag">'+_dmT('隐私系统内清理')+'</i>';
 cls+=' is-link';
 attr=' data-dm-item="privacy" role="button" tabindex="0"';
 }
@@ -878,16 +883,16 @@ box.innerHTML=html;
 function _dmRenderScope(state){
 var panel=document.getElementById('dmScopePanel');
 if(!panel)return;
-var rows=['<div class="dm-scope-h">统计口径</div>'];
-rows.push('<div class="dm-scope-li">应用占用 = 应用本体（安装包与其 lib、oat 目录）+ 应用数据目录 + 外部应用目录求和；设备存储空间取系统分区的总量与可用量。</div>');
-rows.push('<div class="dm-scope-li">下面的分类只统计"应用数据"这一侧，<b>不含应用本体</b>——本体随安装包存在，卸载重装才会释放，也不能单独清理。</div>');
+var rows=['<div class="dm-scope-h">'+_dmT('统计口径')+'</div>'];
+rows.push('<div class="dm-scope-li">'+_dmT('应用占用 = 应用本体（安装包与其 lib、oat 目录）+ 应用数据目录 + 外部应用目录求和；设备存储空间取系统分区的总量与可用量。')+'</div>');
+rows.push('<div class="dm-scope-li">'+_dmT('下面的分类只统计"应用数据"这一侧，不含应用本体——本体随安装包存在，卸载重装才会释放，也不能单独清理。')+'</div>');
 for(var i=0;i<state.items.length;i++){
 var it=state.items[i];
 if(!it||!it.tip)continue;
-rows.push('<div class="dm-scope-li"><b>'+_dmText(it.label)+'</b>：'+_dmText(it.tip)+'</div>');
+rows.push('<div class="dm-scope-li"><b>'+_dmText(_dmT(it.label))+'</b>：'+_dmText(_dmT(it.tip))+'</div>');
 }
-if(state.probe&&state.probe.partial)rows.push('<div class="dm-scope-li is-warn">目录遍历达到上限，占用为下限估计。</div>');
-if(!state.probe&&!state.hideMain)rows.push('<div class="dm-scope-li is-warn">原生存储接口不可用，应用占用取自浏览器上报值。</div>');
+if(state.probe&&state.probe.partial)rows.push('<div class="dm-scope-li is-warn">'+_dmT('目录遍历达到上限，占用为下限估计。')+'</div>');
+if(!state.probe&&!state.hideMain)rows.push('<div class="dm-scope-li is-warn">'+_dmT('原生存储接口不可用，应用占用取自浏览器上报值。')+'</div>');
 panel.innerHTML=rows.join('');
 }
 /* @endregion */
@@ -907,19 +912,18 @@ html+='<button class="dm-act" data-dm-act="'+a.act+'" data-tone="'+(a.tone||'')+
 return html+'</div></div>';
 }
 function _dmRenderClean(state){
-var T=function(s,vars){return typeof t==='function'?t(s,vars):s;};
 var box=document.getElementById('dmCleanList');
 if(!box)return;
 var rows=[];
 if(state.hideMain){
-var t=state.notes||{trashCount:0,trashBytes:0};
-if(t.trashCount>0){
-rows.push(_dmCleanRow('隐私回收站',T('{n} 篇 · {size}',{n:t.trashCount,size:_dmFmtBytes(t.trashBytes)}),[
+var notesState=state.notes||{trashCount:0,trashBytes:0};
+if(notesState.trashCount>0){
+rows.push(_dmCleanRow('隐私回收站',_dmT('{n} 篇 · {size}',{n:notesState.trashCount,size:_dmFmtBytes(notesState.trashBytes)}),[
 {act:'trash',label:'永久删除',tone:'danger',hint:'删除隐私回收站中的全部笔记'}
 ],'只统计与清理隐私内容，主系统数据不可见'));
 }
 if(!rows.length){
-box.innerHTML='<div class="ab-empty">'+T('隐私系统暂无可清理的内容')+'</div>';
+box.innerHTML='<div class="ab-empty">'+_dmT('隐私系统暂无可清理的内容')+'</div>';
 return;
 }
 box.innerHTML='<div class="dm-cl-list">'+rows.join('')+'</div>';
@@ -927,9 +931,9 @@ return;
 }
 var b=state.backups;
 if(b&&b.count>0){
-var meta=T('共 {n} 个 · {size}',{n:b.count,size:_dmFmtBytes(b.bytes)});
-if(!b.sizeKnown)meta+=T('（大小部分未知）');
-if((b.manual||0)>0||(b.auto||0)>0)meta+='（'+T('手动')+' '+(b.manual||0)+' · '+T('自动')+' '+(b.auto||0)+'）';
+var meta=_dmT('共 {n} 个 · {size}',{n:b.count,size:_dmFmtBytes(b.bytes)});
+if(!b.sizeKnown)meta+=_dmT('（大小部分未知）');
+if((b.manual||0)>0||(b.auto||0)>0)meta+=_dmT('（手动 {a} · 自动 {b}）',{a:b.manual||0,b:b.auto||0});
 var acts=[{act:'bkKeep1',label:'保留最新',hint:'仅保留最近一份手动备份，其余全部删除'}];
 /* 手动超过 5 份才给这一档:按总数判断会出现"手动只有 3 份也显示保留 5 份"的空档 */
 if((b.manual||0)>5)acts.push({act:'bkKeep5',label:'保留 5 份',hint:'保留最近五份手动备份，其余全部删除'});
@@ -938,23 +942,23 @@ rows.push(_dmCleanRow('备份文件',meta,acts,'自动备份是临时快照，�
 }
 var u=state.unused;
 if(u&&!u.unknown&&u.count>0){
-rows.push(_dmCleanRow('未使用的图片',T('{n} 张 · {size}',{n:u.count,size:_dmFmtBytes(u.bytes)}),[
+rows.push(_dmCleanRow('未使用的图片',_dmT('{n} 张 · {size}',{n:u.count,size:_dmFmtBytes(u.bytes)}),[
 {act:'assets',label:'清理',tone:'danger',hint:'删除没有被任何笔记引用的图片'}
 ],'头像与正在被引用的图片不会被删除'));
 }
 if(state.historyCount>0){
-rows.push(_dmCleanRow('搜索历史',T('{n} 条',{n:state.historyCount}),[
+rows.push(_dmCleanRow('搜索历史',_dmT('{n} 条',{n:state.historyCount}),[
 {act:'history',label:'清空',tone:'warn',hint:'清空全部搜索记录'}
 ]));
 }
 var tr=state.notes;
 if(tr&&tr.trashCount>0){
-rows.push(_dmCleanRow('回收站',T('{n} 篇 · {size}',{n:tr.trashCount,size:_dmFmtBytes(tr.trashBytes)}),[
+rows.push(_dmCleanRow('回收站',_dmT('{n} 篇 · {size}',{n:tr.trashCount,size:_dmFmtBytes(tr.trashBytes)}),[
 {act:'trash',label:'永久删除',tone:'danger',hint:'删除回收站中的全部笔记'}
 ],'删除后不可恢复，也不会进入回收站'));
 }
 if(!rows.length){
-box.innerHTML='<div class="ab-empty">'+T('暂无可清理的内容')+'</div>';
+box.innerHTML='<div class="ab-empty">'+_dmT('暂无可清理的内容')+'</div>';
 return;
 }
 box.innerHTML='<div class="dm-cl-list">'+rows.join('')+'</div>';

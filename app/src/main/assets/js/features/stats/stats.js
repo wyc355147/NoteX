@@ -106,7 +106,10 @@ return '<section class="st-sec"'+(id?' id="'+id+'"':'')+'>'+
    与项目其它下拉保持同一套交互(点击切换、外部按下关闭、返回键由 cascade 兜底) */
 function _stDrop(id,ico,items,cur){
 var txt='';
-items.forEach(function(it){if(it.id===cur)txt=it.label;});
+/* 文案走一次 t():下拉的 label 是写死的业务常量(近 1 年/全部),
+   不能指望 DOM 层事后翻译——语言切换只重绘已挂载的节点,
+   这个下拉在某些入口是懒渲染的,错过扫一遍就永远停在中文 */
+items.forEach(function(it){if(it.id===cur)txt=(typeof t==='function'?t(it.label):it.label);});
 var html='<div class="dropdown st-drop" id="'+id+'">'+
 '<button class="dd-btn ripple" type="button" id="'+id+'Btn" aria-haspopup="true" aria-expanded="false">'+
 '<span data-ico="'+ico+'"></span>'+
@@ -115,8 +118,9 @@ var html='<div class="dropdown st-drop" id="'+id+'">'+
 '</button>'+
 '<div class="menu" role="menu">';
 items.forEach(function(it){
+var lb=(typeof t==='function'?t(it.label):it.label);
 html+='<button class="mo ripple'+(it.id===cur?' is-on':'')+'" type="button" role="menuitem" data-value="'+it.id+'">'+
-'<span data-ico="check"></span>'+esc(it.label)+'</button>';
+'<span data-ico="check"></span>'+esc(lb)+'</button>';
 });
 return html+'</div></div>';
 }

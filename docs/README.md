@@ -16,6 +16,7 @@ English | [简体中文](zh-CN/README.md)
 | [development.md](en/development.md) | File headers, naming, stack constraints, commit format, documentation rules |
 | [repository-guide.md](en/repository-guide.md) | Two-repository model, language policy, self-check suite, release checklist |
 | [third-party.md](en/third-party.md) | Dependencies and their licences |
+| [roadmap.md](en/roadmap.md) | Completed stages, remaining work and next release goals |
 
 ## 中文
 
@@ -26,6 +27,7 @@ English | [简体中文](zh-CN/README.md)
 | [development.md](zh-CN/development.md) | 文件头、命名、技术栈约束、提交格式、文档规则 |
 | [repository-guide.md](zh-CN/repository-guide.md) | 双仓库模型、语言策略、自检套件、发布检查单 |
 | [third-party.md](zh-CN/third-party.md) | 依赖与许可证 |
+| [roadmap.md](zh-CN/roadmap.md) | 已完成阶段、剩余工作与下一版本目标 |
 
 ## Reading order
 

@@ -55,37 +55,61 @@ const I18N_ATTRS=['title','placeholder','aria-label'];
 let _i18nExact=null;
 let _i18nPatterns=null;
 let _i18nCacheLang=null;
-/* 数字/占位片段:连续的 ASCII 数字,或 {xxx} 形式的占位符。
-   中文界面里数字几乎总是夹在文案中间(已选 3 篇、剩余 12 天),
-   把它们抽出来做捕获组,就能用同一张表覆盖任意具体数值。 */
-const I18N_NUM=/\d+/g;
+/* 变量片段:连续的 ASCII 数字,或 {xxx} 形式的占位符。
+   中文界面里的数字/变量几乎总是夹在文案中间(已选 3 篇、共 {n} 个 · {size}),
+   把它们抽出来做捕获组,就能用同一张表覆盖任意具体取值。
+
+   注意"占位符"与"数字"必须同等对待:之前只认数字,导致
+   「近 1 年」这类键在译文里数字位置不同时被整个丢弃,运行时永远显示中文;
+   「共 {n} 个 · {size}」这类键又因为 {xxx} 不是数字而无法生成模式,
+   真实渲染出的「共 16 个 · 20 MB」永远匹配不上——数据管理页整片中文就是这么来的。 */
+const I18N_VAR=/\{(\w+)\}|(\d+)/g;
+const I18N_HASVAR=/\{|\d/;
 function _escapeRe(s){
 return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 }
-/* 从"含数字的中文短语"与其英文译文推导出可复用的正则。
-   只有数字在译文中的出现顺序与原文一致时才建模式——
-   顺序不一致意味着译文重排了语序(例如"还剩 3 天" → "3 days left" 顺序一致,
-   但"3 天后" → "in 3 days" 也一致;真正不一致的情况极少),
-   这类少数派交给显式规则,不猜。 */
+/* 按变量位切段:{n}/数字都算变量,切出的段保留原文顺序。
+   用新建的正则实例,避免全局正则的 lastIndex 在多次调用间串味。 */
+function _splitVars(s){
+var out=[];
+var last=0;
+var re=new RegExp(I18N_VAR.source,'g');
+var m;
+while((m=re.exec(s))!==null){
+out.push(s.slice(last,m.index));
+last=m.index+m[0].length;
+}
+out.push(s.slice(last));
+return out;
+}
+/* 从"含变量位的中文短语"与其译文推导出可复用的正则。
+   捕获组用 (.+?) 而不是 (\d+):变量位既可能是裸数字(16),
+   也可能是运行时拼好的尺寸/数量文本(20 MB、12 篇)。
+   模板按段序回填 {1}、{2}…,因此译文里变量顺序必须与原文一致;
+   顺序不一致的少数派不建模式,改走整串精确表(见 _ensureTable 的兜底)。 */
 function _buildPattern(zh,en){
 if(!en||zh===en)return null;
-var zhParts=String(zh).split(I18N_NUM);
-var enParts=String(en).split(I18N_NUM);
-/* 段数必须一致:两段之间有且仅有一个数字占位 */
+var zhParts=_splitVars(zh);
+var enParts=_splitVars(en);
+/* 段数必须一致:每段之间恰好一个变量位 */
 if(zhParts.length!==enParts.length)return null;
 if(zhParts.length<2)return null;
+/* 至少要有一段非空文本,否则模式退化成 ^(.+?)$ 会误吞整页任意文本 */
+var hasText=false;
+for(var i=0;i<zhParts.length;i++){if(String(zhParts[i]).trim()){hasText=true;break;}}
+if(!hasText)return null;
 var re='^';
-var enTpl='';
-for(var i=0;i<zhParts.length;i++){
-re+=_escapeRe(zhParts[i]);
-if(i<zhParts.length-1)re+='(\\d+)';
-enTpl+=enParts[i];
-/* 占位符编号与正则捕获组编号对齐(捕获组从 1 开始),
-   否则回填时会拿 m[1] 去替换模板里的 {0},数字永远填不进去 */
-if(i<enParts.length-1)enTpl+='{'+(i+1)+'}';
+for(var j=0;j<zhParts.length;j++){
+re+=_escapeRe(zhParts[j]);
+if(j<zhParts.length-1)re+='(.+?)';
 }
 re+='$';
-return {re:new RegExp(re),tpl:enTpl,keys:zhParts.length-1};
+var tpl='';
+for(var k=0;k<enParts.length;k++){
+tpl+=enParts[k];
+if(k<enParts.length-1)tpl+='{'+(k+1)+'}';
+}
+return {re:new RegExp(re),tpl:tpl,keys:zhParts.length-1};
 }
 function _ensureTable(){
 if(_i18nExact&&_i18nCacheLang===_i18nLang)return;
@@ -102,11 +126,10 @@ for(var k in tbl){
 if(!Object.prototype.hasOwnProperty.call(tbl,k))continue;
 var v=tbl[k];
 if(typeof v!=='string'||!v)continue;
-if(I18N_NUM.test(k)){
-I18N_NUM.lastIndex=0;
+if(I18N_HASVAR.test(k)){
 var p=_buildPattern(k,v);
 if(p)_i18nPatterns.push(p);
-I18N_NUM.lastIndex=0;
+else _i18nExact[k]=v;
 continue;
 }
 _i18nExact[k]=v;
