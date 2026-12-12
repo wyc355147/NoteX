@@ -68,10 +68,10 @@ transition:transform var(--dur-xslow) var(--md-emphasized),visibility 0s linear 
 
 .set-sec{padding:18px 20px;border-bottom:1px solid var(--line)}
 .set-sec:last-child{border-bottom:0}
-.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-radius:var(--r-sm)}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-radius:var(--r-sm);flex-wrap:wrap;row-gap:8px}
 .set-row .lab{font:500 13.5px var(--font-b);min-width:0}
 .set-row .sub{font:400 11px var(--font-b);color:var(--ink2);margin-top:2px;min-width:0}
-.set-row .seg{flex:0 1 auto;min-width:0;max-width:62%}
+.set-row .seg{flex:0 1 auto;min-width:0;max-width:100%}
 .set-row-main{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 /* 可点进的整行(MD3 list item):整行都是触控目标,右侧是朝右的 chevron,
    与"下拉选择"的朝下 chev 区分开——之前用 dd-btn 让人以为能展开 */
@@ -166,8 +166,8 @@ transition:var(--dur-base) var(--ease);text-align:left;
 .set-nav-item+.set-nav-item{margin-top:4px}
 .set-nav-item>svg{width:18px;height:18px;color:var(--ink2);flex:none;transition:color var(--dur-base)}
 .set-nav-item .sni-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.set-nav-item .sni-t b{font:600 13.5px var(--font-b);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.set-nav-item .sni-t i{font:400 11px var(--font-b);color:var(--ink2);font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.set-nav-item .sni-t b{font:600 13.5px var(--font-b);white-space:normal;word-break:break-word;line-height:1.3}
+.set-nav-item .sni-t i{font:400 11px var(--font-b);color:var(--ink2);font-style:normal;white-space:normal;word-break:break-word;line-height:1.35;margin-top:2px}
 .set-nav-item:hover{background:var(--surface);transform:translateX(2px)}
 .set-nav-item:active{transform:scale(.97)}
 .set-nav-item.is-on{background:var(--ink);color:var(--bg);transform:none}

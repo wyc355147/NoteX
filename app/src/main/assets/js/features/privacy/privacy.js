@@ -336,7 +336,7 @@ if(choice==='delete'){
 if(_privCount>0){
 var _sure=await confirmDlg({
 title:'彻底删除隐私笔记',
-msg:'隐私系统里还有 '+_privCount+' 篇笔记，彻底删除后无法恢复，也不会进入回收站。确认删除吗？',
+msg:(typeof t==='function'?t('隐私系统里还有 {n} 篇笔记，彻底删除后无法恢复，也不会进入回收站。确认删除吗？',{n:_privCount}):'隐私系统里还有 '+_privCount+' 篇笔记，彻底删除后无法恢复，也不会进入回收站。确认删除吗？'),
 ok:'彻底删除',
 danger:true
 });
@@ -875,8 +875,8 @@ var time='';
 try{time=typeof rel==='function'?rel(n.updatedAt||n.createdAt):'';}catch(e){time='';}
 return '<article class="card ripple pick-card" data-pick="'+i+'">'+
 '<i class="ck"><span data-ico="check"></span></i>'+
-'<h3 class="card-title">'+(esc(n.title||'')||'未命名笔记')+'</h3>'+
-'<p class="card-ex">'+(esc(ex)||'<span class="dim">空白笔记</span>')+'</p>'+
+'<h3 class="card-title">'+(esc(n.title||'')||(typeof t==='function'?t('未命名笔记'):'未命名笔记'))+'</h3>'+
+'<p class="card-ex">'+(esc(ex)||'<span class="dim">'+(typeof t==='function'?t('空白笔记'):'空白笔记')+'</span>')+'</p>'+
 '<footer class="card-foot">'+
 '<span class="cf-l"><i class="cdot" style="background:'+(n.color||'var(--line2)')+'"></i>'+time+'</span>'+
 '<span>'+tags+'</span>'+
@@ -1253,7 +1253,7 @@ var moving=notes.filter(function(n){return n.id===id;});
 if(!moving.length)return;
 var ok=await confirmDlg({
 title:'移出隐私系统',
-msg:'「'+_privacyTitleBrief(moving)+'」将移出到主系统，移出后只在主系统可见。',
+msg:(typeof t==='function'?t('「{t}」将移出到主系统，移出后只在主系统可见。',{t:_privacyTitleBrief(moving)}):'「'+_privacyTitleBrief(moving)+'」将移出到主系统，移出后只在主系统可见。'),
 ok:'移出'
 });
 if(!ok)return;
@@ -1272,8 +1272,8 @@ var moving=notes.filter(function(n){return set.has(n.id);});
 if(!moving.length)return;
 var ok=await confirmDlg({
 title:'移出隐私系统',
-msg:'将把 '+moving.length+' 篇笔记移出到主系统:'+_privacyTitleBrief(moving)+'，移出后只在主系统可见。',
-ok:'移出 '+moving.length+' 篇'
+msg:(typeof t==='function'?t('将把 {n} 篇笔记移出到主系统:{names}，移出后只在主系统可见。',{n:moving.length,names:_privacyTitleBrief(moving)}):'将把 '+moving.length+' 篇笔记移出到主系统:'+_privacyTitleBrief(moving)+'，移出后只在主系统可见。'),
+ok:(typeof t==='function'?t('移出 {n} 篇',{n:moving.length}):'移出 '+moving.length+' 篇')
 });
 if(!ok)return;
 if(!await _privacyVerifyForMoveIn('out'))return;

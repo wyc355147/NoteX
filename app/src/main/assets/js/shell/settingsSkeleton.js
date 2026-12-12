@@ -102,13 +102,7 @@ document.body.insertAdjacentHTML('beforeend',
 '<span class="lab-ico" data-ico="language"></span>'+
 '<div><div class="lab">界面语言</div><div class="sub">切换应用的显示语言，立即生效</div></div>'+
 '</div>'+
-'<select class="set-select" id="langSelect" data-i18n-skip aria-label="界面语言">'+
-'<option value="zh-CN">简体中文</option>'+
-'<option value="en">English</option>'+
-'<option value="ja">日本語</option>'+
-'<option value="ru">Русский</option>'+
-'<option value="zh-TW">繁體中文</option>'+
-'</select>'+
+'<button class="dd-btn ripple" id="langOpenBtn" aria-haspopup="menu" aria-expanded="false"><span id="langBtnTxt">简体中文</span><span class="chev" data-ico="chev" style="transform:rotate(-90deg)"></span></button>'+
 '</div>'+
 '<div class="set-row">'+
 '<div class="set-row-main">'+

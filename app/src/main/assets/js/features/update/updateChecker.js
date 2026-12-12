@@ -394,11 +394,11 @@ if(!relS||!relS.version)return;
 var curS=_updCurrentVersion();
 var cmpS=updCompareVer(relS.version.raw,curS);
 if(cmpS===null||cmpS<=0)return;
-if(!(typeof confirmDlg==='function')){toast('发现新版本 '+relS.version.label);return;}
+if(!(typeof confirmDlg==='function')){toast((typeof t==='function'?t('发现新版本 {v}',{v:relS.version.label}):'发现新版本 '+relS.version.label));return;}
 var okS=relS.apk?'立即下载':'打开 Release 页面';
 confirmDlg({
-title:'发现新版本 '+relS.version.label,
-msg:'当前版本 '+curS+'。'+(relS.apk?'可下载新的安装包。':'该版本未附带安装包，可前往 Release 页面查看。'),
+title:(typeof t==='function'?t('发现新版本 {v}',{v:relS.version.label}):'发现新版本 '+relS.version.label),
+msg:(typeof t==='function'?t('当前版本 {v}。',{v:curS}):'当前版本 '+curS+'。')+(relS.apk?(typeof t==='function'?t('可下载新的安装包。'):'可下载新的安装包。'):(typeof t==='function'?t('该版本未附带安装包，可前往 Release 页面查看。'):'该版本未附带安装包，可前往 Release 页面查看。')),
 ok:okS,
 cancel:'稍后',
 }).then(function(v){
@@ -446,8 +446,8 @@ s.status='hasUpdate';
 _updSetBtn('发现新版本','is-new',false);
 var okTxt=rel.apk?'立即下载':'打开 Release 页面';
 confirmDlg({
-title:'发现新版本 '+rel.version.label,
-msg:'当前版本 '+s.current+'。'+(rel.apk?'可下载新的安装包。':'该版本未附带安装包，可前往 Release 页面查看。'),
+title:(typeof t==='function'?t('发现新版本 {v}',{v:rel.version.label}):'发现新版本 '+rel.version.label),
+msg:(typeof t==='function'?t('当前版本 {v}。',{v:s.current}):'当前版本 '+s.current+'。')+(rel.apk?(typeof t==='function'?t('可下载新的安装包。'):'可下载新的安装包。'):(typeof t==='function'?t('该版本未附带安装包，可前往 Release 页面查看。'):'该版本未附带安装包，可前往 Release 页面查看。')),
 ok:okTxt,
 cancel:'稍后',
 }).then(function(v){

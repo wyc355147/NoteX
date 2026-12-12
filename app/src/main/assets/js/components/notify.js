@@ -239,7 +239,8 @@ window.addEventListener('orientationchange',function(){setTimeout(_dlgKbFit,80);
 }
 function confirmDlg({title,msg,ok='确认',danger=false}){
 return new Promise(res=>{
-$('#dlgTitle').textContent=title;$('#dlgMsg').textContent=msg;$('#dlgOk').textContent=ok;
+var _t=function(x){return typeof t==='function'?t(x):x;};
+$('#dlgTitle').textContent=_t(title);$('#dlgMsg').textContent=_t(msg);$('#dlgOk').textContent=_t(ok);
 $('#dlgStay').hidden=true;
 $('#dlgOk').classList.toggle('btn-danger',danger);
 $('#dlgOk').classList.toggle('btn-accent',!danger);
@@ -258,10 +259,11 @@ dlgWrap.onclick=e=>{if(e.target===dlgWrap)done(false);};
 function promptDlg({title,msg='',value='',placeholder='',ok='确定',allowEmpty=false}){
 return new Promise(res=>{
 var inp=$('#dlgInput');
-$('#dlgTitle').textContent=title;$('#dlgMsg').textContent=msg;
+var _t=function(x){return typeof t==='function'?t(x):x;};
+$('#dlgTitle').textContent=_t(title);$('#dlgMsg').textContent=_t(msg);
 $('#dlgMsg').hidden=!msg;
 inp.hidden=false;inp.value=value||'';inp.placeholder=placeholder||'';
-$('#dlgOk').textContent=ok;
+$('#dlgOk').textContent=_t(ok);
 $('#dlgStay').hidden=true;
 $('#dlgOk').classList.remove('btn-danger');$('#dlgOk').classList.add('btn-accent');
 dlgWrap.classList.add('open');
@@ -307,10 +309,11 @@ done(null);
 用于协议撤回等需要区分"确认但不退出"与"确认并退出"的场景 */
 function confirmDlg3({title,msg,cancel='取消',stay='确认暂不退出',exit='确认并退出'}){
 return new Promise(res=>{
-$('#dlgTitle').textContent=title;$('#dlgMsg').textContent=msg;
+var _t=function(x){return typeof t==='function'?t(x):x;};
+$('#dlgTitle').textContent=_t(title);$('#dlgMsg').textContent=_t(msg);
 const stayBtn=$('#dlgStay');
-stayBtn.textContent=stay;stayBtn.hidden=false;
-$('#dlgOk').textContent=exit;
+stayBtn.textContent=_t(stay);stayBtn.hidden=false;
+$('#dlgOk').textContent=_t(exit);
 $('#dlgOk').classList.add('btn-danger');
 $('#dlgOk').classList.remove('btn-accent');
 dlgWrap.classList.add('open');

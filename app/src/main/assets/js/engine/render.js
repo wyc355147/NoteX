@@ -62,8 +62,15 @@ const d=new Date(ts||0),now=new Date();
 const today=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
 const that=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
 const diff=Math.round((today-that)/864e5);
-if(diff===0)return '今天';
-if(diff===1)return '昨天';
+if(diff===0)return t('今天');
+if(diff===1)return t('昨天');
+/* 月日格式交给 Intl:中文"12月12日"、英文"Dec 12"、俄文"12 дек."自动分派 */
+try{
+if(typeof i18nLocaleTag==='function'){
+const sameYear=d.getFullYear()===now.getFullYear();
+return new Intl.DateTimeFormat(i18nLocaleTag(),sameYear?{month:'short',day:'numeric'}:{year:'numeric',month:'short',day:'numeric'}).format(d);
+}
+}catch(e){}
 const md=(d.getMonth()+1)+' 月 '+d.getDate()+' 日';
 return d.getFullYear()===now.getFullYear()?md:(d.getFullYear()+' 年 '+md);
 }
@@ -254,15 +261,15 @@ const tags=(Array.isArray(n.tags)?n.tags:[]).slice(0,2).map(t=>`<span class="cta
 /* 回收站按临期排序时,卡片脚注从"删除于何时"换成"还剩几天":
    这一视图的用途是"先处理最快到期的",剩余天数是唯一需要一眼看到的量;
    其余情形保持原有时间文案。剩余天数 -1 表示未开启自动清空 */
-let time=n.trashed?`删除于 ${rel(n.trashedAt||n.updatedAt)}`:rel(n.updatedAt);
+let time=n.trashed?(t('删除于')+' '+rel(n.trashedAt||n.updatedAt)):rel(n.updatedAt);
 if(n.trashed&&sort==='expire'){
 const _left=trashDaysLeft(n);
-time=_left<0?'不会自动清空':(_left===0?'今天到期':'剩余 '+_left+' 天');
+time=_left<0?t('不会自动清空'):(_left===0?t('今天到期'):t('剩余')+' '+_left+' '+t('天'));
 }
 return `<article class="card ripple ${n.color?'tinted':''} ${selected.has(n.id)?'selected':''}" data-id="${n.id}" style="${style}">
 <i class="ck">${CHECK}</i>
-<h3 class="card-title">${esc(n.title)||'未命名笔记'}</h3>
-<p class="card-ex">${esc(excerpt(n.body))||'<span class="dim">空白笔记，点击编辑</span>'}</p>
+<h3 class="card-title">${esc(n.title)||t('未命名笔记')}</h3>
+<p class="card-ex">${esc(excerpt(n.body))||'<span class="dim">'+t('空白笔记，点击编辑')+'</span>'}</p>
 <footer class="card-foot">
 <span class="cf-l"><i class="cdot" style="background:${n.color||'var(--line2)'}"></i>${n.fav?`<span class="i-fav">${ICON.star}</span>`:''}${n.pinned?`<span class="i-pin">${ICON.pin}</span>`:''}${time}</span>
 <span>${tags}</span>
@@ -285,7 +292,7 @@ _boardAnimate=false;
 if(filter.type==='inbox'&&typeof renderMailBoard==='function'){renderMailBoard();return;}
 const list=visibleNotes();
 if(filter.type!=='trash'&&notes.filter(n=>!n.trashed).length===0){
-board.innerHTML=emptyState('还没有任何笔记','写下第一篇，让想法落地。','创建第一篇笔记');fillIcons(board);return;
+board.innerHTML=emptyState(t('还没有任何笔记'),t('写下第一篇，让想法落地。'),t('创建第一篇笔记'));fillIcons(board);return;
 }
 if(list.length===0){
 /* 标签筛选没有结果时必须给出"清掉筛选"的出口:
@@ -353,7 +360,7 @@ if(el){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),110
 function syncSortDropUI(){
 if(sortDrop)sortDrop.querySelectorAll('.mo').forEach(o=>o.classList.toggle('is-on',o.dataset.value===sort));
 const st=$('#sortTxt');
-if(st)st.textContent=SORT_LABELS[sort]||SORT_LABELS.updated;
+if(st){var _sl=SORT_LABELS[sort]||SORT_LABELS.updated;st.textContent=(typeof t==='function')?t(_sl):_sl;}
 }
 function fillIcons(root){root.querySelectorAll('[data-ico]').forEach(el=>el.innerHTML=ICON[el.dataset.ico]||'');}
 /* @endregion */
@@ -506,7 +513,7 @@ document.body.classList.toggle('inbox-mode',filter.type==='inbox');
 /* 排序下拉里两种回收站专属排序的可用性同步(定义在 js/features/notes/navigation.js) */
 if(typeof syncTrashSortAvail==='function')syncTrashSortAvail();
 var sbTxt=document.querySelector('#searchOpen .sb-txt');
-if(sbTxt)sbTxt.textContent=filter.type==='inbox'?'搜索邮件':'搜索笔记';
+if(sbTxt)sbTxt.textContent=filter.type==='inbox'?t('搜索邮件'):t('搜索笔记');
 if(filter.type!=='inbox'&&typeof mailSelecting!=='undefined'&&mailSelecting){
 if(typeof exitMailSelect==='function')exitMailSelect();
 }

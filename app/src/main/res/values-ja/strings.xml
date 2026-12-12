@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @file strings.xml
+  @description 日本語リソース（ja ロケール向け）。res/values/strings.xml の全キーに対応。
+              キーの一対一対応を保つこと。CI でキーの揃いを監査する。
+  @version 1.1.0
+-->
+<resources>
+    <string name="app_name">Note 𝗫</string>
+
+    <!-- AlbumBridge: 画像デコード失敗 -->
+    <string name="error_decode_failed">デコードに失敗しました</string>
+    <string name="error_cannot_decode_image">画像をデコードできません</string>
+
+    <!-- DownloadBridge: ダウンロードとインストールの案内 -->
+    <string name="notification_downloading_update">アップデートをダウンロード中</string>
+    <string name="error_cannot_launch_installer">インストーラーを起動できません：</string>
+    <string name="error_unknown">不明なエラー</string>
+    <string name="install_allow_then_retry">このアプリにアプリのインストールを許可してから、戻って再試行してください</string>
+    <string name="install_allow_in_app_settings">このアプリの設定でインストールを許可してください</string>
+    <string name="install_allow_in_system_settings">システム設定でこのアプリにアプリのインストールを許可してください</string>
+    <string name="toast_download_started">アップデートのダウンロードを開始しました</string>
+
+    <!-- NotificationBridge: 通知チャンネル -->
+    <string name="notification_channel_name">アプリの通知</string>
+    <string name="notification_channel_desc">バックアップの場所、システムメッセージなどの通知</string>
+
+    <!-- WebAppBridge: システム共有シート -->
+    <string name="action_share">共有</string>
+    <string name="action_share_file">ファイルを共有</string>
+</resources>

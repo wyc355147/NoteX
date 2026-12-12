@@ -222,7 +222,7 @@ if(emptyBtn){
 _on(emptyBtn,'click',()=>{
 const trashed=mails.filter(m=>m.trashed);
 if(!trashed.length){toast('回收站已经是空的');return;}
-confirmDlg({title:'清空回收站',msg:`将永久删除 ${trashed.length} 封邮件,此操作无法撤销。`,ok:'清空',danger:true}).then(ok=>{
+confirmDlg({title:'清空回收站',msg:(typeof t==='function'?t('将永久删除 {n} 封邮件,此操作无法撤销。',{n:trashed.length}):`将永久删除 ${trashed.length} 封邮件,此操作无法撤销。`),ok:'清空',danger:true}).then(ok=>{
 if(!ok)return;
 trashed.forEach(m=>{if(m.slug)markMailSlugDeleted(m.slug);});
 mails=mails.filter(m=>!m.trashed);
@@ -235,7 +235,7 @@ if(markReadBtn){
 _on(markReadBtn,'click',()=>{
 let c=0;
 list.forEach(m=>{if(!m.read){m.read=true;c++;}});
-if(c){persistMail();renderAll();toast(`已将 ${c} 封邮件标为已读`);}
+if(c){persistMail();renderAll();toast(typeof t==='function'?t('已将 {n} 封邮件标为已读',{n:c}):`已将 ${c} 封邮件标为已读`);}
 });
 }
 }

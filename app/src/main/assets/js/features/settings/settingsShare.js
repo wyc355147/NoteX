@@ -22,15 +22,16 @@ function syncShareModeUI(){
 var el=$('#shareModeTxt');
 if(!el)return;
 var mode=settings.shareMode||'text';
+var _T=function(x){return typeof t==='function'?t(x):x;};
 if(mode==='file'){
 var f=settings.shareFormat||'auto';
-el.textContent='分享文件 · '+(f==='txt'?'TXT':f==='md'?'MD':'自动');
+el.textContent=_T('分享文件')+' · '+(f==='txt'?'TXT':f==='md'?'MD':_T('自动'));
 }else if(mode==='threshold'){
 var th=parseInt(settings.shareThreshold,10);
 if(!(th>0))th=200;
-el.textContent='依据字数 · '+th+' 字';
+el.textContent=_T('依据字数')+' · '+th+' '+_T('字');
 }else{
-el.textContent='分享文本';
+el.textContent=_T('分享文本');
 }
 }
 var _shareMenuInjected=false;
@@ -277,7 +278,7 @@ syncShareModeUI();
 _syncShareMenuChecks();
 closeShareMenu();
 var fl=fb.dataset.shareFormat==='txt'?'TXT':fb.dataset.shareFormat==='md'?'MD':'自动';
-toast('已选择分享文件 · '+fl);
+toast((typeof t==='function'?t('已选择分享文件'):'已选择分享文件')+' · '+fl);
 return;
 }
 /* 页3:格式选择,即时保存,不关闭 */
@@ -296,7 +297,7 @@ var input=$('#shareThresholdInput');
 var cleaned=input?_sanitizeThresholdInput(input):'';
 var val=parseInt(cleaned,10);
 if(!(val>0)||val>SHARE_THRESHOLD_MAX){
-toast('请输入 1 ~ '+SHARE_THRESHOLD_MAX+' 之间的字数');
+toast((typeof t==='function'?t('请输入'):'请输入')+' 1 ~ '+SHARE_THRESHOLD_MAX+' '+(typeof t==='function'?t('之间的字数'):'之间的字数'));
 if(input){try{input.focus();}catch(_){}}
 return;
 }

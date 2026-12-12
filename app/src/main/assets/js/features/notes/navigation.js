@@ -8,7 +8,7 @@
 function emptyTrash(){
 const trashed=notes.filter(n=>n.trashed);
 if(!trashed.length){toast('回收站已经是空的');return;}
-confirmDlg({title:'清空回收站',msg:`将永久删除回收站中的 ${trashed.length} 篇笔记,此操作无法撤销。`,ok:'清空',danger:true}).then(ok=>{
+confirmDlg({title:'清空回收站',msg:(typeof t==='function'?t('将永久删除回收站中的 {n} 篇笔记,此操作无法撤销。',{n:trashed.length}):`将永久删除回收站中的 ${trashed.length} 篇笔记,此操作无法撤销。`),ok:'清空',danger:true}).then(ok=>{
 if(!ok)return;
 trashBackup=trashed;
 /* 链系统一致性:与 delForever 同理,清空回收站也要回收这些笔记的内嵌图片资源。
@@ -156,7 +156,7 @@ if(cur.some(x=>_key(x)===_key(tag))){
 filter.multi=true;
 _boardAnimate=true;
 renderAll();
-if(typeof toast==='function')toast('「'+tag+'」已在多选筛选里');
+if(typeof toast==='function')toast('「'+tag+'」'+(typeof t==='function'?t('已在多选筛选里'):'已在多选筛选里'));
 }else{
 _multiToggle(tag,cur,_key);
 }
@@ -392,7 +392,7 @@ if(act==='emptyTrash'){emptyTrash();}
 else if(act==='markAllRead'){
 let c=0;
 mails.forEach(m=>{if(!m.read&&!m.trashed&&!m.archived){m.read=true;c++;}});
-if(c){persistMail();renderAll();toast(`已将 ${c} 封邮件标为已读`);}
+if(c){persistMail();renderAll();toast(typeof t==='function'?t('已将 {n} 封邮件标为已读',{n:c}):`已将 ${c} 封邮件标为已读`);}
 else toast('没有未读邮件');
 }
 });

@@ -743,11 +743,12 @@ var railName=document.getElementById('railMeName');
 if(railName)railName.textContent=_dispName;
 var railBtn=document.getElementById('railMeBtn');
 if(railBtn){
-railBtn.title='我的：'+name;
-railBtn.setAttribute('aria-label','我的：'+name);
+var _meT=(typeof t==='function')?t:null;
+railBtn.title=(_meT?_meT('我的'):'我的')+'：'+name;
+railBtn.setAttribute('aria-label',(_meT?_meT('我的'):'我的')+'：'+name);
 }
 var nameBtn=document.getElementById('meNameBtn');
-if(nameBtn)nameBtn.setAttribute('aria-label','修改昵称，当前为'+name);
+if(nameBtn)nameBtn.setAttribute('aria-label',(typeof t==='function'?t('修改昵称'):'修改昵称')+(typeof i18nLang==='function'&&i18nLang()==='zh-CN'?'，当前为':' · ')+name);
 if(typeof syncDataStat==='function')syncDataStat();
 }
 /* @endregion */

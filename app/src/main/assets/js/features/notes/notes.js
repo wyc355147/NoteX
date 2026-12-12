@@ -72,7 +72,7 @@ toast('已恢复笔记');
 }
 async function delForever(id){
 const n=find(id);if(!n)return;
-const ok=await confirmDlg({title:'彻底删除',msg:`「${n.title||'未命名笔记'}」将被永久删除,无法恢复。`,ok:'永久删除',danger:true});
+const ok=await confirmDlg({title:'彻底删除',msg:(typeof t==='function'?t('「{t}」将被永久删除,无法恢复。',{t:(n.title||t('未命名笔记'))}):`「${n.title||'未命名笔记'}」将被永久删除,无法恢复。`),ok:'永久删除',danger:true});
 if(!ok)return;
 /* 链系统一致性:笔记正文里的内嵌图片以 asset:<id> 引用资源库,
    owner 记为 note:<id>。彻底删除笔记时必须一并回收这些资源,
@@ -320,7 +320,7 @@ const ids=[...selected];if(!ids.length)return;
 ids.forEach(id=>{const n=find(id);if(n)toTrash(n);});
 persist();lastDeleted=ids;exitSelect();
 _flipUpdate(function(){renderAll();});
-toastAct(`已将 ${ids.length} 篇笔记移入回收站`,'撤销',undoDelete);
+toastAct(typeof t==='function'?t('已将 {n} 篇笔记移入回收站',{n:ids.length}):`已将 ${ids.length} 篇笔记移入回收站`,'撤销',undoDelete);
 });
 $('#selRestore').addEventListener('click',()=>{
 if(filter.type==='inbox')return;
@@ -328,12 +328,12 @@ let c=0;
 [...selected].forEach(id=>{const n=find(id);if(n&&n.trashed){n.trashed=false;delete n.trashedAt;c++;}});
 persist();exitSelect();
 _flipUpdate(function(){renderAll();});
-toast(`已恢复 ${c} 篇笔记`);
+toast(typeof t==='function'?t('已恢复 {n} 篇笔记',{n:c}):`已恢复 ${c} 篇笔记`);
 });
 $('#selForever').addEventListener('click',async()=>{
 if(filter.type==='inbox')return;
 const c=selected.size;
-const ok=await confirmDlg({title:'彻底删除',msg:`选中的 ${c} 篇笔记将被永久删除,无法恢复。`,ok:'永久删除',danger:true});
+const ok=await confirmDlg({title:'彻底删除',msg:(typeof t==='function'?t('选中的 {n} 篇笔记将被永久删除,无法恢复。',{n:c}):`选中的 ${c} 篇笔记将被永久删除,无法恢复。`),ok:'永久删除',danger:true});
 if(!ok)return;
 notes=notes.filter(n=>!selected.has(n.id));
 persist();exitSelect();
@@ -348,7 +348,7 @@ _on(document.getElementById('selForeverAlways'),'click',async()=>{
 if(filter.type==='inbox')return;
 const c=selected.size;
 if(!c)return;
-const ok=await confirmDlg({title:'彻底删除',msg:`选中的 ${c} 篇笔记将被永久删除,无法恢复。`,ok:'永久删除',danger:true});
+const ok=await confirmDlg({title:'彻底删除',msg:(typeof t==='function'?t('选中的 {n} 篇笔记将被永久删除,无法恢复。',{n:c}):`选中的 ${c} 篇笔记将被永久删除,无法恢复。`),ok:'永久删除',danger:true});
 if(!ok)return;
 notes=notes.filter(n=>!selected.has(n.id));
 persist();exitSelect();

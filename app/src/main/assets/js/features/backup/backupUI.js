@@ -237,7 +237,7 @@ if(!_backupSelected.size)return;
 var names=[..._backupSelected];
 confirmDlg({
 title:'删除备份',
-msg:'将永久删除选中的 '+names.length+' 个备份文件，此操作无法撤销。',
+msg:(typeof t==='function'?t('将永久删除选中的 {n} 个备份文件，此操作无法撤销。',{n:names.length}):'将永久删除选中的 '+names.length+' 个备份文件，此操作无法撤销。'),
 ok:'删除',
 danger:true
 }).then(function(ok){
@@ -302,7 +302,7 @@ else if(act==='restore')confirmRestore(name);
 else if(act==='del'){
 confirmDlg({
 title:'删除备份',
-msg:'将永久删除「'+name+'」，此操作无法撤销。',
+msg:(typeof t==='function'?t('将永久删除「{f}」，此操作无法撤销。',{f:name}):'将永久删除「'+name+'」，此操作无法撤销。'),
 ok:'删除',
 danger:true
 }).then(function(ok){

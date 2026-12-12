@@ -125,7 +125,7 @@ const _themeSeg=$('#themeSeg');
 if(_themeSeg&&typeof _themeSeg.setByValue!=='function'){
 makeSeg(_themeSeg,v=>{settings.theme=v;saveSettings();applyTheme(true);toast('主题已切换');});
 }
-makeSeg($('#sideSeg'),v=>{settings.side=v;saveSettings();applySide();toast('功能面板已切换到'+(v==='left'?'左侧':'右侧'));});
+makeSeg($('#sideSeg'),v=>{settings.side=v;saveSettings();applySide();toast((typeof t==='function'?t('功能面板已切换到'):'功能面板已切换到')+' '+(typeof t==='function'?t(v==='left'?'左侧':'右侧'):(v==='left'?'左侧':'右侧')));});
 makeSeg($('#fontSeg'),v=>{settings.font=v;saveSettings();applyFont();toast('字号已调整');});
 const vibSwitch=$('#vibSwitch');
 vibSwitch.addEventListener('click',()=>{
@@ -467,7 +467,7 @@ window.open(url,'_blank');
 function copyFeedbackMail(){
 _copyFeedbackText(FEEDBACK_MAIL).then(function(ok){
 if(ok)toastAct('邮箱已复制','发邮件',openFeedbackMail);
-else toast('邮箱：'+FEEDBACK_MAIL);
+else toast((typeof t==='function'?t('邮箱'):'邮箱')+'：'+FEEDBACK_MAIL);
 });
 }
 _on($('#feedbackRow'),'click',copyFeedbackMail);

@@ -341,8 +341,8 @@ if(cur[k])n++;
 if(!!cur[k]!==BK_SCOPE_DEFAULTS[k])same=false;
 if((k==='privateNotes'||k==='privateCfg')&&cur[k])privacy=true;
 }
-if(same)return '默认项';
-return '已选 '+n+' 项'+(privacy?' · 含隐私':'');
+if(same)return typeof t==='function'?t('默认项'):'默认项';
+return (typeof t==='function'?t('已选'):'已选')+' '+n+' '+(typeof t==='function'?t('项'):'项')+(privacy?' · '+(typeof t==='function'?t('含隐私'):'含隐私'):'');
 }
 /* 勾选切换(纯函数):至少保留一项,否则导出会得到空备份;
    返回 empty 时 scope 原样,调用方据 empty 给提示 */

@@ -116,8 +116,8 @@ var exist=(nk!==key)?_tmTagByKey(nk):null;
 if(exist){
 confirmDlg({
 title:'标签已存在',
-msg:'「'+exist.label+'」已经有了，重命名会把两个标签合并成一个，影响 '+(_tmCountHits(key)+_tmCountHits(nk))+' 篇笔记。',
-ok:'合并成「'+exist.label+'」'
+msg:(typeof t==='function'?t('「{a}」已经有了，重命名会把两个标签合并成一个，影响 {n} 篇笔记。',{a:exist.label,n:(_tmCountHits(key)+_tmCountHits(nk))}):'「'+exist.label+'」已经有了，重命名会把两个标签合并成一个，影响 '+(_tmCountHits(key)+_tmCountHits(nk))+' 篇笔记。'),
+ok:(typeof t==='function'?t('合并成「')+exist.label+'」':'合并成「'+exist.label+'」')
 }).then(function(ok){
 if(!ok)return;
 _tmUndoable(function(){TagStore.merge([key],exist.label);},
@@ -153,7 +153,7 @@ if(srcKey===targetKey)return;
 var hits=_tmCountHits(srcKey);
 confirmDlg({
 title:'合并标签',
-msg:'把「'+srcLabel+'」并入「'+targetLabel+'」?影响 '+hits+' 篇笔记，同名标签会自动去重。',
+msg:(typeof t==='function'?t('把「{a}」并入「{b}」?影响 {n} 篇笔记，同名标签会自动去重。',{a:srcLabel,b:targetLabel,n:hits}):'把「'+srcLabel+'」并入「'+targetLabel+'」?影响 '+hits+' 篇笔记，同名标签会自动去重。'),
 ok:'合并'
 }).then(function(ok){
 if(!ok)return;

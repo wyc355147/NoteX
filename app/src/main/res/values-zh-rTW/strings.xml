@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @file strings.xml
+  @description 繁體中文資源（zh-TW 地區）。與 res/values/strings.xml 鍵值一一對應。
+              請保持鍵的對應關係；CI 會檢查鍵的完整性。
+  @version 1.1.0
+-->
+<resources>
+    <string name="app_name">Note 𝗫</string>
+
+    <!-- AlbumBridge：圖片解碼失敗 -->
+    <string name="error_decode_failed">解碼失敗</string>
+    <string name="error_cannot_decode_image">無法解碼圖片</string>
+
+    <!-- DownloadBridge：下載與安裝提示 -->
+    <string name="notification_downloading_update">正在下載更新套件</string>
+    <string name="error_cannot_launch_installer">無法啟動安裝程式：</string>
+    <string name="error_unknown">未知錯誤</string>
+    <string name="install_allow_then_retry">請允許本應用安裝應用，然後返回重試</string>
+    <string name="install_allow_in_app_settings">請在本應用設定中允許安裝應用</string>
+    <string name="install_allow_in_system_settings">請到系統設定中允許本應用安裝應用</string>
+    <string name="toast_download_started">已開始下載更新套件</string>
+
+    <!-- NotificationBridge：通知頻道 -->
+    <string name="notification_channel_name">應用通知</string>
+    <string name="notification_channel_desc">備份檔案位置、系統訊息等提示</string>
+
+    <!-- WebAppBridge：系統分享面板 -->
+    <string name="action_share">分享</string>
+    <string name="action_share_file">分享檔案</string>
+</resources>

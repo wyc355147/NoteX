@@ -43,7 +43,7 @@
    注意 #dlgWrap 只在"正文含用户数据"的调用里被填充,
    按钮文案(取消/确定)由 i18n 表覆盖,这里整体跳过是保守选择:
    宁可让对话框正文保持中文,也不冒把用户笔记标题译错的风险。 */
-const I18N_USER_CONTENT='.note-card,#edTitle,#edContent,#mdView,#spBody,#tagList .tag-item,#edTags,#railMeName,#mailOverlay,.mail-body,.mail-list,[data-i18n-skip]';
+const I18N_USER_CONTENT='.card,#mdView,#spBody,#tagList .tag-item,#edTags,#railMeName,#mailOverlay,.mail-body,.mail-list,[data-i18n-skip]';
 /* 属性白名单:只翻译这三类"界面自述"属性;
    不碰 value(可能是用户输入)、不碰 href/src、不碰 class/style */
 const I18N_ATTRS=['title','placeholder','aria-label'];
@@ -183,7 +183,9 @@ if(!node||node.nodeType!==1)return false;
 if(typeof node.closest==='function'&&node.closest(I18N_USER_CONTENT))return true;
 var tag=node.tagName;
 if(!tag)return false;
-return tag==='SCRIPT'||tag==='STYLE'||tag==='NOSCRIPT'||tag==='TEXTAREA';
+if(tag==='SCRIPT'||tag==='STYLE'||tag==='NOSCRIPT')return true;
+/* textarea 只翻译 placeholder 等界面属性,正文子节点由 _localizeTextNode 拦住 */
+return false;
 }
 /* 翻译单个文本节点。整串命中才替换,不做子串替换——
    子串替换会把"我的删除按钮"这类混合文本切得七零八落。 */
@@ -192,6 +194,7 @@ if(!node||node.nodeType!==3)return;
 var parent=node.parentNode;
 if(!parent)return;
 if(_skipNode(parent))return;
+if(parent.tagName==='TEXTAREA')return;
 var out=translateText(node.nodeValue);
 if(out===null)return;
 /* 记下原文再替换:语言切回中文时靠它还原。

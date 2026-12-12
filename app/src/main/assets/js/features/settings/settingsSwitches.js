@@ -139,7 +139,7 @@ setNavMode(mode);
 if(typeof native!=='undefined'&&native.setEdgeToEdge)native.setEdgeToEdge(true);
 updateNavCards();
 updateNavDesc();
-toast('已切换为'+(mode==='three'?'三键导航':'全面屏手势'));
+toast((typeof t==='function'?t('已切换为'):'已切换为')+' '+(typeof t==='function'?t(mode==='three'?'三键导航':'全面屏手势'):(mode==='three'?'三键导航':'全面屏手势')));
 });
 }
 /* @endregion */
@@ -351,7 +351,7 @@ _syncTrashDaysMenu();
 closeTrashDaysMenu();
 /* 空态文案与临期天数都依赖保留期,回收站视图里立刻重绘 */
 if(filter.type==='trash')renderBoard();
-toast(v==='off'?'已改为永不自动清空，回收站笔记将一直保留':'回收站将在 '+trashDaysLabel(v)+'后自动清空');
+toast(v==='off'?(typeof t==='function'?t('已改为永不自动清空，回收站笔记将一直保留'):'已改为永不自动清空，回收站笔记将一直保留'):(typeof t==='function'?t('回收站将在 {n} 天后自动清空',{n:parseInt(v,10)}):('回收站将在 '+trashDaysLabel(v)+'后自动清空')));
 }
 if(trashDaysBtn){
 _on(trashDaysBtn,'click',function(e){
@@ -398,7 +398,7 @@ var today=_trashTodayKey();
 if(store.get('trashWarnDay','')===today)return false;
 /* 记账放在真正弹出时:被清空提醒挤掉的那天不写标记,第二天仍会提醒 */
 store.set('trashWarnDay',today);
-toastAct(due.length+' 篇回收站笔记将在 3 天内自动清空','去处理',function(){
+toastAct((typeof t==='function'?t('{n} 篇回收站笔记将在 3 天内自动清空',{n:due.length}):(due.length+' 篇回收站笔记将在 3 天内自动清空')),(typeof t==='function'?t('去处理'):'去处理'),function(){
 trashGoTo('expire');
 });
 return true;

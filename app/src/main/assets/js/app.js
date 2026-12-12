@@ -53,7 +53,7 @@ if(typeof fs.setByValue !== 'function') makeSeg(fs, v=>{
 settings.font=v;saveSettings();applyFont();
 if(typeof _invalidateFitCache==='function')_invalidateFitCache();
 if(typeof fitContent==='function'&&typeof editing!=='undefined'&&editing)fitContent();
-toast('字号已调整');
+toast(typeof t==='function'?t('字号已调整'):'字号已调整');
 });
 fs.setByValue(settings.font);
 }
@@ -62,29 +62,78 @@ fs.setByValue(settings.font);
    settings.language 为 'auto' 时,下拉框落在当前生效语言上——
    'auto' 不是用户在这个控件里能选的值,
    它只在用户从未手动选过语言时生效(跟随系统)。 */
-const _langSel=$('#langSelect');
-if(_langSel){
-/* 五种语言的自称,与 i18n.js 的 I18N_LOCALE_NAMES 同源;
-   toast 用 "已切换到 X" 的固定句式,后缀 X 是语言自称(endonym),
-   不随界面语言变化,避免用户看不懂自己刚选的语言名 */
-const _langToastNames={
-'zh-CN':'简体中文','en':'English','ja':'日本語','ru':'Русский','zh-TW':'繁體中文'
+/* 界面语言设置项:与"回收站保留期""系统导航方式"同款的自定义下拉
+   (dd-btn 按钮 + 挂 body 的 share-menu,popover.js 统一管理关闭与定位),
+   不使用原生 select,保证外观与全应用设置项一致;
+   五种语言的自称(endonym)不参与翻译,避免用户看不懂自己刚选的语言名 */
+const _langBtn=$('#langOpenBtn');
+if(_langBtn){
+const _langNames={'zh-CN':'简体中文','en':'English','ja':'日本語','ru':'Русский','zh-TW':'繁體中文'};
+const _langCodes=['zh-CN','en','ja','ru','zh-TW'];
+const _langTxt=document.getElementById('langBtnTxt');
+const _langMenu=(function(){
+let m=document.getElementById('langMenu');
+if(m)return m;
+m=document.createElement('div');
+m.className='share-menu';
+m.id='langMenu';
+m.setAttribute('role','menu');
+m.innerHTML=_langCodes.map(function(code){
+return '<button class="mo ripple" data-lang-code="'+code+'" role="menuitem"><span class="mo-check" data-ico="check"></span>'+_langNames[code]+'</button>';
+}).join('');
+document.body.appendChild(m);
+if(typeof fillIcons==='function')fillIcons(m);
+return m;
+})();
+const _langCur=function(){return settings.language==='auto'?i18nLang():(settings.language||'zh-CN');};
+const _syncLangMenu=function(){
+const cur=_langCur();
+_langMenu.querySelectorAll('[data-lang-code]').forEach(function(b){
+b.classList.toggle('is-on',b.dataset.langCode===cur);
+});
 };
-_langSel.value=settings.language==='auto'?i18nLang():settings.language;
-if(!_langSel.value)_langSel.value='zh-CN';
-_langSel.addEventListener('change',function(){
-const v=_langSel.value;
+const _closeLangMenu=function(){
+_langMenu.classList.remove('open');
+if(typeof popoverUnregister==='function')popoverUnregister(_langMenu);
+_langBtn.classList.remove('open');
+_langBtn.setAttribute('aria-expanded','false');
+};
+const _openLangMenu=function(){
+if(_langMenu.classList.contains('open')){_closeLangMenu();return;}
+_syncLangMenu();
+_langMenu.classList.add('open');
+if(typeof positionMenuAtAnchor==='function'){
+const so=document.getElementById('setOverlay');
+const boundEl=so?so.querySelector('.sheet-panel'):null;
+positionMenuAtAnchor(_langMenu,_langBtn,boundEl);
+}else{
+const r=_langBtn.getBoundingClientRect();
+_langMenu.style.left=r.left+'px';
+_langMenu.style.top=(r.bottom+8)+'px';
+}
+_langBtn.classList.add('open');
+_langBtn.setAttribute('aria-expanded','true');
+if(typeof popoverRegister==='function')popoverRegister(_langMenu,_closeLangMenu,{anchor:_langBtn});
+};
+if(_langTxt)_langTxt.textContent=_langNames[_langCur()]||'简体中文';
+_langBtn.addEventListener('click',function(e){e.stopPropagation();_openLangMenu();});
+_langMenu.addEventListener('click',function(e){
+const b=e.target.closest('[data-lang-code]');
+if(!b)return;
+const v=b.dataset.langCode;
 if(typeof setLanguage!=='function')return;
 setLanguage(v,true);
 if(typeof applyI18n==='function')applyI18n(document);
 if(typeof relocalizeAll==='function')relocalizeAll();
 if(typeof renderAll==='function')renderAll();
-toast((typeof t==='function'?t('已切换到'):'已切换到')+(_langToastNames[v]||v));
+if(_langTxt)_langTxt.textContent=_langNames[v]||v;
+toast((typeof t==='function'?t('已切换到'):'已切换到')+(_langNames[v]||v));
+_closeLangMenu();
 });
 }
 const ss=$('#sideSeg');
 if(ss){
-if(typeof ss.setByValue !== 'function') makeSeg(ss, v=>{settings.side=v;saveSettings();applySide();toast('功能面板已切换到'+(v==='left'?'左侧':'右侧'));});
+if(typeof ss.setByValue !== 'function') makeSeg(ss, v=>{settings.side=v;saveSettings();applySide();toast((typeof t==='function'?t('功能面板已切换到'):'功能面板已切换到')+' '+(typeof t==='function'?t(v==='left'?'左侧':'右侧'):(v==='left'?'左侧':'右侧')));});
 ss.setByValue(settings.side);
 }
 const vs=$('#viewSeg');
@@ -299,7 +348,7 @@ try{location.replace('lock.html');}catch(e){location.href='lock.html';}
    宁可让用户看到一句错误并退回主系统,也不能在没有验证的情况下打开隐私数据。 */
 if(typeof privacyGateCheck!=='function'){
 document.body.classList.remove('locked');
-try{window.alert('隐私系统校验模块未就绪，已阻止进入以保护数据安全');}catch(e){}
+try{var _almsg=(typeof t==='function'?t('隐私系统校验模块未就绪，已阻止进入以保护数据安全'):'隐私系统校验模块未就绪，已阻止进入以保护数据安全');if(typeof confirmDlg==='function'){confirmDlg({title:_almsg,msg:'',ok:'确定'}).then(function(){location.replace('index.html');});}else{window.alert(_almsg);}}catch(e){}
 try{location.replace('index.html');}catch(e){location.href='index.html';}
 }else{
 privacyGateCheck().then(function(ok){
@@ -410,7 +459,7 @@ for(var i=0;i<revoked.length;i++)parts.push(NAMES[revoked[i]]||revoked[i]);
 if(typeof notice==='function'){
 notice({
 title:'权限已被关闭',
-text:parts.join('、')+' 已被系统关闭，重新开启后对应功能会恢复。',
+text:parts.join('、')+' '+(typeof t==='function'?t('已被系统关闭，重新开启后对应功能会恢复。'):'已被系统关闭，重新开启后对应功能会恢复。'),
 action:{label:'去开启',run:function(){if(typeof permRepair==='function')permRepair(revoked[0],function(){});}}
 });
 }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @file strings.xml
+  @description Русские ресурсы (локаль ru). Полное соответствие res/values/strings.xml.
+              Поддерживайте взаимно-однозначное соответствие ключей; CI проверяет паритет.
+  @version 1.1.0
+-->
+<resources>
+    <string name="app_name">Note 𝗫</string>
+
+    <!-- AlbumBridge: ошибки декодирования изображений -->
+    <string name="error_decode_failed">Ошибка декодирования</string>
+    <string name="error_cannot_decode_image">Не удалось декодировать изображение</string>
+
+    <!-- DownloadBridge: загрузка и установка -->
+    <string name="notification_downloading_update">Загрузка обновления</string>
+    <string name="error_cannot_launch_installer">Не удалось открыть установщик: </string>
+    <string name="error_unknown">Неизвестная ошибка</string>
+    <string name="install_allow_then_retry">Разрешите этому приложению устанавливать приложения, затем вернитесь и повторите попытку</string>
+    <string name="install_allow_in_app_settings">Разрешите установку в настройках этого приложения</string>
+    <string name="install_allow_in_system_settings">Разрешите этому приложению устанавливать приложения в системных настройках</string>
+    <string name="toast_download_started">Загрузка обновления начата</string>
+
+    <!-- NotificationBridge: канал уведомлений -->
+    <string name="notification_channel_name">Уведомления приложения</string>
+    <string name="notification_channel_desc">Расположение резервных копий, системные сообщения и другие оповещения</string>
+
+    <!-- WebAppBridge: системное окно «Поделиться» -->
+    <string name="action_share">Поделиться</string>
+    <string name="action_share_file">Поделиться файлом</string>
+</resources>

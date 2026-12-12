@@ -151,9 +151,9 @@ return false;
 /* 隐私空间做不到的动作:不静默拒绝,用 toastAct 给"前往主系统"按钮,
    让用户在通知里一键过去(需求:所有无法在隐私系统完成的功能都这样处理) */
 function _dmAskMain(what){
-var msg=String(what||'此操作')+'需要在主系统中完成';
+var msg=String(what||(typeof t==='function'?t('此操作'):'此操作'))+(typeof t==='function'?t('需要在主系统中完成'):'需要在主系统中完成');
 if(typeof toastAct==='function'){
-toastAct(msg,'前往主系统',function(){
+toastAct(msg,(typeof t==='function'?t('前往主系统'):'前往主系统'),function(){
 _dmGoMain();
 });
 return;
@@ -907,18 +907,19 @@ html+='<button class="dm-act" data-dm-act="'+a.act+'" data-tone="'+(a.tone||'')+
 return html+'</div></div>';
 }
 function _dmRenderClean(state){
+var T=function(s,vars){return typeof t==='function'?t(s,vars):s;};
 var box=document.getElementById('dmCleanList');
 if(!box)return;
 var rows=[];
 if(state.hideMain){
 var t=state.notes||{trashCount:0,trashBytes:0};
 if(t.trashCount>0){
-rows.push(_dmCleanRow('隐私回收站',t.trashCount+' 篇 · '+_dmFmtBytes(t.trashBytes),[
+rows.push(_dmCleanRow('隐私回收站',T('{n} 篇 · {size}',{n:t.trashCount,size:_dmFmtBytes(t.trashBytes)}),[
 {act:'trash',label:'永久删除',tone:'danger',hint:'删除隐私回收站中的全部笔记'}
 ],'只统计与清理隐私内容，主系统数据不可见'));
 }
 if(!rows.length){
-box.innerHTML='<div class="ab-empty">隐私系统暂无可清理的内容</div>';
+box.innerHTML='<div class="ab-empty">'+T('隐私系统暂无可清理的内容')+'</div>';
 return;
 }
 box.innerHTML='<div class="dm-cl-list">'+rows.join('')+'</div>';
@@ -926,9 +927,9 @@ return;
 }
 var b=state.backups;
 if(b&&b.count>0){
-var meta='共 '+b.count+' 个 · '+_dmFmtBytes(b.bytes);
-if(!b.sizeKnown)meta+='（大小部分未知）';
-if((b.manual||0)>0||(b.auto||0)>0)meta+='（手动 '+(b.manual||0)+' · 自动 '+(b.auto||0)+'）';
+var meta=T('共 {n} 个 · {size}',{n:b.count,size:_dmFmtBytes(b.bytes)});
+if(!b.sizeKnown)meta+=T('（大小部分未知）');
+if((b.manual||0)>0||(b.auto||0)>0)meta+='（'+T('手动')+' '+(b.manual||0)+' · '+T('自动')+' '+(b.auto||0)+'）';
 var acts=[{act:'bkKeep1',label:'保留最新',hint:'仅保留最近一份手动备份，其余全部删除'}];
 /* 手动超过 5 份才给这一档:按总数判断会出现"手动只有 3 份也显示保留 5 份"的空档 */
 if((b.manual||0)>5)acts.push({act:'bkKeep5',label:'保留 5 份',hint:'保留最近五份手动备份，其余全部删除'});
@@ -937,23 +938,23 @@ rows.push(_dmCleanRow('备份文件',meta,acts,'自动备份是临时快照，�
 }
 var u=state.unused;
 if(u&&!u.unknown&&u.count>0){
-rows.push(_dmCleanRow('未使用的图片',u.count+' 张 · '+_dmFmtBytes(u.bytes),[
+rows.push(_dmCleanRow('未使用的图片',T('{n} 张 · {size}',{n:u.count,size:_dmFmtBytes(u.bytes)}),[
 {act:'assets',label:'清理',tone:'danger',hint:'删除没有被任何笔记引用的图片'}
 ],'头像与正在被引用的图片不会被删除'));
 }
 if(state.historyCount>0){
-rows.push(_dmCleanRow('搜索历史',state.historyCount+' 条',[
+rows.push(_dmCleanRow('搜索历史',T('{n} 条',{n:state.historyCount}),[
 {act:'history',label:'清空',tone:'warn',hint:'清空全部搜索记录'}
 ]));
 }
 var tr=state.notes;
 if(tr&&tr.trashCount>0){
-rows.push(_dmCleanRow('回收站',tr.trashCount+' 篇 · '+_dmFmtBytes(tr.trashBytes),[
+rows.push(_dmCleanRow('回收站',T('{n} 篇 · {size}',{n:tr.trashCount,size:_dmFmtBytes(tr.trashBytes)}),[
 {act:'trash',label:'永久删除',tone:'danger',hint:'删除回收站中的全部笔记'}
 ],'删除后不可恢复，也不会进入回收站'));
 }
 if(!rows.length){
-box.innerHTML='<div class="ab-empty">暂无可清理的内容</div>';
+box.innerHTML='<div class="ab-empty">'+T('暂无可清理的内容')+'</div>';
 return;
 }
 box.innerHTML='<div class="dm-cl-list">'+rows.join('')+'</div>';
@@ -1017,7 +1018,7 @@ msg='将删除全部 '+names.length+' 份备份文件（含逃生备份）。';
 }
 msg+='删除后不可恢复，也不会进入回收站。';
 confirmDlg({
-title:plan.keep.length?('保留最近 '+plan.keep.length+' 份备份'):'删除全部备份',
+title:plan.keep.length?(typeof t==='function'?t('保留最近 {n} 份备份',{n:plan.keep.length}):'保留最近 '+plan.keep.length+' 份备份'):'删除全部备份',
 msg:msg,
 ok:'删除',
 danger:true
@@ -1073,12 +1074,12 @@ return;
 }
 var unused=_dmUnusedAssets(records);
 if(!unused.count){
-toast('没有未使用的图片');
+toast(typeof t==='function'?t('没有未使用的图片'):'没有未使用的图片');
 return;
 }
 confirmDlg({
 title:'清理未使用的图片',
-msg:'将删除 '+unused.count+' 张没有被任何笔记引用的图片（'+_dmFmtBytes(unused.bytes)+'）。删除后不可恢复。',
+msg:(typeof t==='function'?t('将删除 {n} 张没有被任何笔记引用的图片（{size}）。',{n:unused.count,size:_dmFmtBytes(unused.bytes)}):'将删除 '+unused.count+' 张没有被任何笔记引用的图片（'+_dmFmtBytes(unused.bytes)+'）。删除后不可恢复。'),
 ok:'清理',
 danger:true
 }).then(function(ok){
@@ -1124,7 +1125,7 @@ return;
 }
 confirmDlg({
 title:'清空搜索历史',
-msg:'将清空 '+n+' 条搜索记录。此操作不可恢复。',
+msg:(typeof t==='function'?t('将清空 {n} 条搜索记录。此操作不可恢复。',{n:n}):'将清空 '+n+' 条搜索记录。此操作不可恢复。'),
 ok:'清空',
 danger:true
 }).then(function(ok){
@@ -1168,13 +1169,13 @@ for(i=0;i<list.length;i++){
 if(list[i]&&list[i].trashed)n++;
 }
 if(!n){
-toast('回收站是空的');
+toast(typeof t==='function'?t('回收站是空的'):'回收站是空的');
 return;
 }
 var scope=_dmIsPrivacy()?'隐私回收站':'回收站';
 confirmDlg({
-title:'清空'+scope,
-msg:'将从设备永久删除'+scope+'中的 '+n+' 篇笔记，删除后不可恢复。',
+title:(typeof t==='function'?t('清空{scope}',{scope:t(scope)}):'清空'+scope),
+msg:(typeof t==='function'?t('将从设备永久删除{scope}中的 {n} 篇笔记，删除后无法恢复。',{scope:t(scope),n:n}):'将从设备永久删除'+scope+'中的 '+n+' 篇笔记，删除后不可恢复。'),
 ok:'永久删除',
 danger:true
 }).then(function(ok){
@@ -1499,7 +1500,7 @@ try{
 if(typeof console!=='undefined'&&console.info)console.info('[DataManage] 清空报告:',report);
 }catch(e){}
 if(fails.length){
-toast('部分数据未能清除：'+fails.join('、')+'，请重试');
+toast((typeof t==='function'?t('部分数据未能清除：{detail}，请重试',{detail:fails.join('、')}):'部分数据未能清除：'+fails.join('、')+'，请重试'));
 return {ok:false,report:report};
 }
 toast('已清空全部数据，正在重新启动…');
@@ -1524,9 +1525,7 @@ return _dmVerifyAppLock()
 .then(function(){
 return confirmDlg({
 title:'清空全部数据',
-msg:'将从设备物理删除全部笔记、邮件、图片附件、隐私笔记、备份文件与本机配置。'+
-'此操作不可恢复，不会进入回收站，也不会自动生成备份。'+
-'清空后回到首次安装状态（应用锁与隐私密码会被一并清除）。',
+msg:(typeof t==='function'?(t('将从设备物理删除全部笔记、邮件、图片附件、隐私笔记、备份文件与本机配置。')+t('此操作不可恢复，不会进入回收站，也不会自动生成备份。')+t('清空后回到首次安装状态（应用锁与隐私密码会被一并清除）。')):('将从设备物理删除全部笔记、邮件、图片附件、隐私笔记、备份文件与本机配置。'+'此操作不可恢复，不会进入回收站，也不会自动生成备份。'+'清空后回到首次安装状态（应用锁与隐私密码会被一并清除）。')),
 ok:'清空全部',
 danger:true
 });
@@ -1654,9 +1653,7 @@ return Promise.resolve({ok:false,msg:'隐私空间'});
 }
 return confirmDlg({
 title:'重置所有设置',
-msg:'将把界面、编辑、回收站、备份与隐私相关的全部设置恢复为默认值，'+
-'同时重置列表排序与视图、笔记标记色、标签分组、快捷滚动位置与主题偏好。'+
-'笔记、邮件、图片附件与隐私内容不受影响；完成后 5 秒内可撤销。',
+msg:(typeof t==='function'?(t('将把界面、编辑、回收站、备份与隐私相关的全部设置恢复为默认值，')+t('同时重置列表排序与视图、笔记标记色、标签分组、快捷滚动位置与主题偏好。')+t('笔记、邮件、图片附件与隐私内容不受影响；完成后 5 秒内可撤销。')):('将把界面、编辑、回收站、备份与隐私相关的全部设置恢复为默认值，'+'同时重置列表排序与视图、笔记标记色、标签分组、快捷滚动位置与主题偏好。'+'笔记、邮件、图片附件与隐私内容不受影响；完成后 5 秒内可撤销。')),
 ok:'确认重置',
 danger:true
 }).then(function(ok){
@@ -1705,7 +1702,7 @@ localStorage.removeItem('yunji.theme.pref');
 }catch(e){}
 });
 if(failList.length){
-toast('部分设置重置失败：'+failList.join('、'));
+toast((typeof t==='function'?t('部分设置重置失败：'):'部分设置重置失败：')+failList.join('、'));
 if(snap)_dmApplySnapshot(snap);
 _dmRefresh();
 return {ok:false,okList:okList,failList:failList};

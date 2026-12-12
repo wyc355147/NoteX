@@ -138,7 +138,7 @@ return parseBackupV1(text);
 function confirmRestore(name){
 confirmDlg({
 title:'恢复备份',
-msg:'将使用「'+name+'」恢复数据，请选择恢复方式。',
+msg:(typeof t==='function'?t('将使用「{f}」恢复数据，请选择恢复方式。',{f:name}):'将使用「'+name+'」恢复数据，请选择恢复方式。'),
 ok:'继续',
 danger:false
 }).then(function(ok){

@@ -141,20 +141,20 @@ const ms=[...mailSelected].map(findMail).filter(Boolean);if(!ms.length)return;
 const allRead=ms.every(m=>m.read);
 ms.forEach(m=>{m.read=!allRead;});
 persistMail();renderAll();exitMailSelect();
-toast(allRead?`已标记 ${ms.length} 封为未读`:`已标记 ${ms.length} 封为已读`);
+toast(allRead?(typeof t==='function'?t('已标记 {n} 封为未读',{n:ms.length}):`已标记 ${ms.length} 封为未读`):(typeof t==='function'?t('已标记 {n} 封为已读',{n:ms.length}):`已标记 ${ms.length} 封为已读`));
 });
 _on($('#selMailArchive'),'click',()=>{
 const ms=[...mailSelected].map(findMail).filter(Boolean);if(!ms.length)return;
 const isArchiveView=mailView==='archive';
 ms.forEach(m=>{m.archived=!isArchiveView;});
 persistMail();exitMailSelect();renderAll();
-toast(isArchiveView?`已取消归档 ${ms.length} 封邮件`:`已归档 ${ms.length} 封邮件`);
+toast(isArchiveView?(typeof t==='function'?t('已取消归档 {n} 封邮件',{n:ms.length}):`已取消归档 ${ms.length} 封邮件`):(typeof t==='function'?t('已归档 {n} 封邮件',{n:ms.length}):`已归档 ${ms.length} 封邮件`));
 });
 _on($('#selMailDel'),'click',()=>{
 const ms=[...mailSelected].map(findMail).filter(Boolean);if(!ms.length)return;
 ms.forEach(m=>{m.trashed=true;m.trashedAt=Date.now();});
 persistMail();exitMailSelect();renderAll();
-toastAct(`已将 ${ms.length} 封邮件移入回收站`,'撤销',()=>{
+toastAct(typeof t==='function'?t('已将 {n} 封邮件移入回收站',{n:ms.length}):`已将 ${ms.length} 封邮件移入回收站`,'撤销',()=>{
 ms.forEach(m=>{m.trashed=false;delete m.trashedAt;});
 persistMail();renderAll();
 });
@@ -162,11 +162,11 @@ persistMail();renderAll();
 _on($('#selMailRestore'),'click',()=>{
 const ms=[...mailSelected].map(findMail).filter(Boolean);if(!ms.length)return;
 ms.forEach(m=>{m.trashed=false;delete m.trashedAt;});
-persistMail();exitMailSelect();renderAll();toast(`已恢复 ${ms.length} 封邮件`);
+persistMail();exitMailSelect();renderAll();toast(typeof t==='function'?t('已恢复 {n} 封邮件',{n:ms.length}):`已恢复 ${ms.length} 封邮件`);
 });
 _on($('#selMailForever'),'click',async()=>{
 const c=mailSelected.size;
-const ok=await confirmDlg({title:'彻底删除',msg:`选中的 ${c} 封邮件将被永久删除,无法恢复。`,ok:'永久删除',danger:true});
+const ok=await confirmDlg({title:'彻底删除',msg:(typeof t==='function'?t('选中的 {n} 封邮件将被永久删除,无法恢复。',{n:c}):`选中的 ${c} 封邮件将被永久删除,无法恢复。`),ok:'永久删除',danger:true});
 if(!ok)return;
 [...mailSelected].forEach(id=>{
 const m=findMail(id);

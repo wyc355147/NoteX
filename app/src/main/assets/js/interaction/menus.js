@@ -206,7 +206,7 @@ if(t===(n.title||''))return;
 n.title=t;
 n.updatedAt=Date.now();
 persist();renderAll();
-if(typeof toast==='function')toast('已重命名为「'+(t||'无标题')+'」');
+if(typeof toast==='function')toast((typeof window!=='undefined'&&typeof window.t==='function')?window.t('已重命名为「{t}」',{t:(t||'无标题')}):('已重命名为「'+(t||'无标题')+'」'));
 }).catch(function(){});
 }else{
 openEditor(id);
