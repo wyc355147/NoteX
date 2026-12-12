@@ -191,8 +191,7 @@ confirmText:'导入',
 multiple:false,
 scope:'global',
 extensions:['.nox'],
-hint:'只显示包含 .nox 备份文件的文件夹。备份默认在 '+EXT_BACKUP_DIR+';' +
-  '想找具体文件可用顶部放大镜搜索，或点路径栏直接粘贴完整路径跳转。'
+hint:(typeof t==='function'?t('只显示包含 .nox 备份文件的文件夹。备份默认在 {dir};想找具体文件可用顶部放大镜搜索，或点路径栏直接粘贴完整路径跳转。',{dir:EXT_BACKUP_DIR}):('只显示包含 .nox 备份文件的文件夹。备份默认在 '+EXT_BACKUP_DIR+';' +'想找具体文件可用顶部放大镜搜索，或点路径栏直接粘贴完整路径跳转。'))
 }).then(function(result){
 if(!result||!result.length){toast('已取消导入');return;}
 var item=result[0];
@@ -209,7 +208,7 @@ _fallbackImport();
 }
 function _fallbackImport(){
 _notifyBackupPath('import');
-toast('备份文件位于 '+EXT_BACKUP_DIR);
+toast((typeof t==='function'?t('备份文件位于 {dir}',{dir:EXT_BACKUP_DIR}):('备份文件位于 '+EXT_BACKUP_DIR)));
 setTimeout(_importFromInput,300);
 }
 let _importingInput=null;

@@ -183,7 +183,7 @@ toast('安全问题已设置');
 }catch(e){
 var msg=(e&&e.message)||'未知错误';
 if(btn){btn.disabled=false;btn.textContent='保存并启用';}
-toast('设置失败：'+msg);
+toast((typeof t==='function'?t('设置失败：{msg}',{msg:msg}):('设置失败：'+msg)));
 /* 环境不支持/缺少模块这类错误重试无意义:放行并回滚,
    否则强制模式下用户会被永久困在一个不可能成功的界面里 */
 if(/不支持|未就绪|丢失/.test(msg))_sqAbort(false);
@@ -252,7 +252,7 @@ _sqClose(true);
 toast('安全问题已修改');
 }catch(e){
 if(btn){btn.disabled=false;btn.textContent='保存修改';}
-toast('修改失败：'+(e&&e.message||'未知错误'));
+toast((typeof t==='function'?t('修改失败：{msg}',{msg:(e&&e.message)||(typeof t==='function'?t('未知错误'):'未知错误')}):('修改失败：'+(e&&e.message||'未知错误'))));
 }
 }
 /* @endregion */
@@ -314,14 +314,14 @@ await SecurityQuestions.unlockWithAnswers(st.scope,A);
 /* 区分三种失败:锁定中 / 答案错 / 其它。
    锁定中不再允许点击,避免用户以为"多点几次就能中" */
 if(e&&e.code==='SQ_LOCKED'){
-toast('尝试次数过多，请 '+Math.ceil((e.remainMs||0)/60000)+' 分钟后再试');
+toast((typeof t==='function'?t('尝试次数过多，请 {s} 分钟后再试',{s:Math.ceil((e.remainMs||0)/60000)}):('尝试次数过多，请 '+Math.ceil((e.remainMs||0)/60000)+' 分钟后再试')));
 var rb=$('#sqRecoverBtn');
 if(rb){rb.disabled=true;rb.textContent='已锁定';}
 return;
 }
 if(e&&e.code==='SQ_WRONG'){
 if(e.remainMs>0){
-toast('答案不正确，已暂时锁定 '+Math.ceil(e.remainMs/60000)+' 分钟');
+toast((typeof t==='function'?t('答案不正确，已暂时锁定 {n} 分钟',{n:Math.ceil(e.remainMs/60000)}):('答案不正确，已暂时锁定 '+Math.ceil(e.remainMs/60000)+' 分钟')));
 var rb2=$('#sqRecoverBtn');
 if(rb2){rb2.disabled=true;rb2.textContent='已锁定';}
 }else{
@@ -329,7 +329,7 @@ toast('答案不正确，请重试');
 }
 return;
 }
-toast('答案校验失败：'+((e&&e.message)||'未知错误'));
+toast((typeof t==='function'?t('答案校验失败：{msg}',{msg:(e&&e.message)||(typeof t==='function'?t('未知错误'):'未知错误')}):('答案校验失败：'+((e&&e.message)||'未知错误'))));
 return;
 }
 /* 答案正确：先关掉向导面板，避免全屏遮罩(z-index:270)盖住新密码对话框。
@@ -353,7 +353,7 @@ var Q=meta.questions.slice();
 await SecurityQuestions.rewrapWithAnswers(st.scope,A,pin,Q,A);
 }catch(e){
 /* 凭证库没换成,就绝不往下改锁密码,保证用户还能再走一次找回 */
-toast('重置失败，原密码与数据均未变更：'+(e&&e.message||'未知错误'));
+toast((typeof t==='function'?t('重置失败，原密码与数据均未变更：{msg}',{msg:(e&&e.message)||(typeof t==='function'?t('未知错误'):'未知错误')}):('重置失败，原密码与数据均未变更：'+(e&&e.message||'未知错误'))));
 if(done)done(false);return;
 }
 /* 至此凭证库已用新密码重新包装,DEK 未变,零知识备份的解锁能力保持不变。

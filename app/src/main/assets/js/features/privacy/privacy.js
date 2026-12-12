@@ -186,14 +186,14 @@ function _privacyAttemptReset(){
 _privacyAttemptWrite({failCount:0,lockUntil:0});
 }
 function _privacyFormatRemain(ms){
-if(!(ms>0))return '0 秒';
+if(!(ms>0))return (typeof t==='function'?t('0 秒',{}):('0 秒'));
 var s=Math.ceil(ms/1000);
-if(s<60)return s+' 秒';
+if(s<60)return (typeof t==='function'?t('{n} 秒',{n:s}):(s+' 秒'));
 var m=Math.ceil(s/60);
-if(m<60)return m+' 分钟';
+if(m<60)return (typeof t==='function'?t('{n} 分钟',{n:m}):(m+' 分钟'));
 var h=Math.ceil(m/60);
-if(h<24)return h+' 小时';
-return Math.ceil(h/24)+' 天';
+if(h<24)return (typeof t==='function'?t('{n} 小时',{n:h}):(h+' 小时'));
+return (typeof t==='function'?t('{n} 天',{n:Math.ceil(h/24)}):(Math.ceil(h/24)+' 天'));
 }
 /* @endregion */
 /* @region 主系统设置入口 */
@@ -317,7 +317,7 @@ wrap.addEventListener('click',function(e){if(e.target===wrap)done('cancel');});
 }
 async function privacyDisableFlow(){
 if(!privacyIsEnabled())return;
-var ok=await _privacyPromptVerify('请输入隐私密码以关闭隐私系统');
+var ok=await _privacyPromptVerify((typeof t==='function'?t('请输入隐私密码以关闭隐私系统',{}):('请输入隐私密码以关闭隐私系统')));
 if(!ok)return;
 /* 先读出篇数:关闭流程里的三个选项都直接决定这批笔记的去向,
    用户需要看到"到底有多少篇"才能判断自己在选什么 */
@@ -546,7 +546,7 @@ return;
 }
 if(pad)pad.classList.add('is-locked');
 if(dots)dots.classList.add('dim');
-showCountdown('请等待 '+_privacyFormatRemain(s.remainMs));
+showCountdown((typeof t==='function'?t('请等待 {s}',{s:_privacyFormatRemain(s.remainMs)}):('请等待 '+_privacyFormatRemain(s.remainMs))));
 };
 tick();
 countdownTimer=setInterval(tick,1000);
@@ -624,7 +624,7 @@ var r=_privacyAttemptFail();
 if(r.locked){
 startCountdown();
 }else{
-showError('密码错误，还可尝试 '+r.remaining+' 次');
+showError((typeof t==='function'?t('密码错误，还可尝试 {n} 次',{n:r.remaining}):('密码错误，还可尝试 '+r.remaining+' 次')));
 }
 }
 function press(k){
@@ -848,7 +848,7 @@ wrap.innerHTML=
 '</div>'+
 '<div class="pick-body" id="ppBody"></div>'+
 '<footer class="pick-foot">'+
-'<span class="pick-count" id="ppCount">未选择</span>'+
+'<span class="pick-count" id="ppCount">'+(typeof t==='function'?t('未选择',{}):('未选择'))+'</span>'+
 '<button class="btn ripple" id="ppCancel">取消</button>'+
 '<button class="btn btn-accent ripple" id="ppOk" disabled>移入</button>'+
 '</footer>'+
@@ -913,9 +913,9 @@ _ppSync();
 }
 function _ppSync(){
 var n=Object.keys(picked).length;
-cntEl.textContent=n?('已选 '+n+' 篇'):'未选择';
+cntEl.textContent=n?(typeof t==='function'?t('已选 {n} 篇',{n:n}):('已选 '+n+' 篇')):(typeof t==='function'?t('未选择',{}):('未选择'));
 okBtn.disabled=!n;
-okBtn.textContent=n?('移入 '+n+' 篇'):'移入';
+okBtn.textContent=n?(typeof t==='function'?t('移入 {n} 篇',{n:n}):('移入 '+n+' 篇')):(typeof t==='function'?t('移入',{}):('移入'));
 var cards=bodyEl.querySelectorAll('.pick-card');
 for(var i=0;i<cards.length;i++){
 var idx=parseInt(cards[i].getAttribute('data-pick'),10);
@@ -925,7 +925,7 @@ else cards[i].classList.remove('selected');
 }
 var allShown=shown.length>0&&shown.every(function(x){return picked[x.id];});
 allBtn.textContent=allShown?'清空':'全选';
-subEl.textContent=(searchEl.value.trim()?('匹配 '+shown.length+' 篇'):('共 '+list.length+' 篇'))+' · 点卡片勾选，长按或点角标查看内容';
+subEl.textContent=(searchEl.value.trim()?(typeof t==='function'?t('匹配 {n} 篇',{n:shown.length}):('匹配 '+shown.length+' 篇')):(typeof t==='function'?t('共 {n} 篇',{n:list.length}):('共 '+list.length+' 篇')))+(typeof t==='function'?t(' · 点卡片勾选，长按或点角标查看内容',{}):(' · 点卡片勾选，长按或点角标查看内容'));
 }
 function done(){
 wrap.classList.remove('open');
@@ -1060,7 +1060,7 @@ renderAll();
 /* 主系统的统计账本在主系统页,这里只能维护共用的停放表;
    主系统下次对账时会读到它,不再把这些笔记算成删除 */
 if(typeof StatsData!=='undefined'&&StatsData&&StatsData.ghostAdd)StatsData.ghostAdd(picked.map(function(n){return n.id;}),moved.map(function(c){return c.id;}));
-toast('已移入 '+picked.length+' 篇到隐私系统');
+toast((typeof t==='function'?t('已移入 {n} 篇到隐私系统',{n:picked.length}):('已移入 '+picked.length+' 篇到隐私系统')));
 }
 async function _privacyMoveIn(id){
 return _privacyMoveInMany([id]);
@@ -1082,11 +1082,11 @@ if(!privacyIsEnabled()){toast('请先启用隐私系统');return false;}
    不能因为入口不同就变成可以无限次试密码的地方 */
 var st=_privacyAttemptState();
 if(st.locked){
-toast('尝试次数过多，请 '+_privacyFormatRemain(st.remainMs)+'后再试');
+toast((typeof t==='function'?t('尝试次数过多，请 {s}后再试',{s:_privacyFormatRemain(st.remainMs)}):('尝试次数过多，请 '+_privacyFormatRemain(st.remainMs)+'后再试')));
 return false;
 }
 var pin=await _appLockOpenDialog({
-title:'请输入隐私密码以'+(action==='out'?'移出':'移入'),
+title:(typeof t==='function'?t('请输入隐私密码以{action}',{action:(action==='out'?(typeof t==='function'?t('移出',{}):('移出')):(typeof t==='function'?t('移入',{}):('移入')))}):('请输入隐私密码以'+(action==='out'?'移出':'移入'))),
 mode:'verify',
 verifyFn:async function(p){
 var ok=false;
@@ -1096,10 +1096,10 @@ var r=_privacyAttemptFail();
 if(r.locked){
 setTimeout(function(){
 if(typeof _appLockDlgClose==='function')_appLockDlgClose(null);
-toast('密码错误次数过多，已锁定 '+_privacyFormatRemain(r.remainMs));
+toast((typeof t==='function'?t('密码错误次数过多，已锁定 {s}',{s:_privacyFormatRemain(r.remainMs)}):('密码错误次数过多，已锁定 '+_privacyFormatRemain(r.remainMs))));
 },220);
 }else{
-toast('密码错误，还可尝试 '+r.remaining+' 次');
+toast((typeof t==='function'?t('密码错误，还可尝试 {n} 次',{n:r.remaining}):('密码错误，还可尝试 '+r.remaining+' 次')));
 }
 return false;
 }
@@ -1144,7 +1144,7 @@ rows+='<li class="imp-row" style="cursor:default">'+
 var wrap=document.createElement('div');
 wrap.className='dlg-wrap';wrap.id='privacyNoticeWrap';
 wrap.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-label="已移入笔记">'+
-'<h3>已移入 '+arr.length+' 篇笔记</h3>'+
+'<h3>'+(typeof t==='function'?t('已移入 {n} 篇笔记',{n:arr.length}):('已移入 '+arr.length+' 篇笔记'))+'</h3>'+
 '<p>来自主系统，现在只在隐私系统可见。</p>'+
 '<ul class="imp-list" style="list-style:none;padding:6px;margin:0 0 14px">'+rows+'</ul>'+
 '<div class="dlg-acts"><button class="btn btn-accent ripple" id="privNoticeOk">知道了</button></div>'+
@@ -1200,7 +1200,7 @@ _privacyNoticeQueue(copies.map(function(c){return c.title;}));
 /* 这批笔记从主系统消失是"搬移"而非"删除":登记到统计的隐私停放表,
    否则每搬一次就被记成一整篇的删减,移出时又不加回,净增会变成负数 */
 if(typeof StatsData!=='undefined'&&StatsData&&StatsData.ghostAdd)StatsData.ghostAdd(ids,copies.map(function(c){return c.id;}));
-toast('已移入 '+copies.length+' 篇到隐私系统');
+toast((typeof t==='function'?t('已移入 {n} 篇到隐私系统',{n:copies.length}):('已移入 '+copies.length+' 篇到隐私系统')));
 }
 /* 兼容旧调用点:长按菜单的"移入隐私系统"走单篇入口 */
 async function privacyMoveInFromMain(id){

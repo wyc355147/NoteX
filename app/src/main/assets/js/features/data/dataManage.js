@@ -713,7 +713,7 @@ apkBytes=0;
 }else{
 items.push({
 key:'notes',label:'笔记正文',bytes:notesInfo.bytes,color:DM_COLORS.notes,est:true,
-tip:'标题、正文与标签按 UTF-8 字节估算，含回收站 '+notesInfo.trashCount+' 篇'
+tip:(typeof t==='function'?t('标题、正文与标签按 UTF-8 字节估算，含回收站 {n} 篇',{n:notesInfo.trashCount}):'标题、正文与标签按 UTF-8 字节估算，含回收站 '+notesInfo.trashCount+' 篇')
 });
 items.push({
 key:'assets',label:'图片附件',bytes:assets.bytes,color:DM_COLORS.assets,est:false,
@@ -820,7 +820,7 @@ if(head)head.style.display='none';
 if(note){
 note.style.display='';
 if(state.hideMain)note.textContent='隐私空间只统计隐私内容，不读取设备存储信息';
-else if(state.appBytes>0)note.textContent='已统计本应用占用 '+_dmFmtBytes(state.appBytes)+'；设备存储空间无法读取，环形占比已隐藏';
+else if(state.appBytes>0)note.textContent=(typeof t==='function'?t('已统计本应用占用 {size}；设备存储空间无法读取，环形占比已隐藏',{size:_dmFmtBytes(state.appBytes)}):'已统计本应用占用 '+_dmFmtBytes(state.appBytes)+'；设备存储空间无法读取，环形占比已隐藏');
 else note.textContent='设备存储空间无法读取，环形占比已隐藏';
 }
 return;
@@ -1011,10 +1011,10 @@ return;
 }
 var msg;
 if(plan.keep.length){
-msg='将保留最近 '+plan.keep.length+' 份手动备份，删除其余 '+names.length+' 份（含定时自动备份）。';
+msg=(typeof t==='function'?t('将保留最近 {n} 份手动备份，删除其余 {m} 份（含定时自动备份）。',{n:plan.keep.length,m:names.length}):'将保留最近 '+plan.keep.length+' 份手动备份，删除其余 '+names.length+' 份（含定时自动备份）。');
 msg+='清空数据之前的逃生备份会保留，不受这次清理影响。';
 }else{
-msg='将删除全部 '+names.length+' 份备份文件（含逃生备份）。';
+msg=(typeof t==='function'?t('将删除全部 {n} 份备份文件（含逃生备份）。',{n:names.length}):'将删除全部 '+names.length+' 份备份文件（含逃生备份）。');
 }
 msg+='删除后不可恢复，也不会进入回收站。';
 confirmDlg({
@@ -1041,8 +1041,8 @@ done=false;
 if(done)okN++;
 else failN++;
 }
-if(failN)toast('已删除 '+okN+' 个，'+failN+' 个失败');
-else toast('已删除 '+okN+' 个备份文件');
+if(failN)toast((typeof t==='function'?t('已删除 {ok} 个，{fail} 个失败',{ok:okN,fail:failN}):'已删除 '+okN+' 个，'+failN+' 个失败'));
+else toast((typeof t==='function'?t('已删除 {n} 个备份文件',{n:okN}):'已删除 '+okN+' 个备份文件'));
 _dmRefresh();
 }).catch(_dmHandleError);
 }
@@ -1105,8 +1105,8 @@ failN++;
 });
 });
 return chain.then(function(){
-if(failN)toast('已清理 '+okN+' 张，'+failN+' 张失败');
-else toast('已清理 '+okN+' 张未使用的图片');
+if(failN)toast((typeof t==='function'?t('已清理 {ok} 张，{fail} 张失败',{ok:okN,fail:failN}):'已清理 '+okN+' 张，'+failN+' 张失败'));
+else toast((typeof t==='function'?t('已清理 {n} 张未使用的图片',{n:okN}):'已清理 '+okN+' 张未使用的图片'));
 _dmRefresh();
 return {ok:okN,fail:failN};
 });
@@ -1202,7 +1202,7 @@ if(purgedIds[q])assetRemoveByOwner('note:'+purgedIds[q]);
 }
 }
 }catch(e){}
-toast('已永久删除 '+removed+' 篇笔记');
+toast((typeof t==='function'?t('已永久删除 {n} 篇笔记',{n:removed}):'已永久删除 '+removed+' 篇笔记'));
 try{
 if(typeof renderAll==='function')renderAll();
 }catch(e){}
@@ -1334,7 +1334,7 @@ os.clear();
 });
 tx.oncomplete=function(){
 try{db.close();}catch(e){}
-report.push({step:name+' 数据',ok:true,note:'已清除 '+cleared+' 条记录'});
+report.push({step:name+' 数据',ok:true,note:(typeof t==='function'?t('已清除 {n} 条记录',{n:cleared}):'已清除 '+cleared+' 条记录')});
 res();
 };
 tx.onerror=function(){
@@ -1413,7 +1413,7 @@ removed++;
 fail++;
 }
 }
-report.push({step:'本地配置',ok:fail===0,note:'已删除 '+removed+' 项'+(fail?('，'+fail+' 项失败'):'')});
+report.push({step:'本地配置',ok:fail===0,note:(typeof t==='function'?t('已删除 {n} 项{m}',{n:removed,m:fail?(t('，{n} 项失败',{n:fail})):''}):'已删除 '+removed+' 项'+(fail?('，'+fail+' 项失败'):''))});
 return Promise.resolve();
 }
 /* 会话级缓存:筛选条件等 sessionStorage 键,重载即失效,顺手清掉更干净 */
@@ -1433,7 +1433,7 @@ removed++;
 }catch(e){}
 }
 }catch(e){}
-report.push({step:'会话缓存',ok:true,note:'已清理 '+removed+' 项'});
+report.push({step:'会话缓存',ok:true,note:(typeof t==='function'?t('已清理 {n} 项',{n:removed}):'已清理 '+removed+' 项')});
 return Promise.resolve();
 }
 /* 备份文件:目录下全部 .nox(含自动备份)一并删除 */
@@ -1462,7 +1462,7 @@ if(!done)fail++;
 report.push({
 step:'备份文件',
 ok:fail===0,
-note:(fail?('删除 '+fail+' 项失败'):('已删除 '+names.length+' 项'))
+note:(typeof t==='function'?(fail?t('删除 {n} 项失败',{n:fail}):t('已删除 {n} 项',{n:names.length})):(fail?('删除 '+fail+' 项失败'):('已删除 '+names.length+' 项')))
 });
 return Promise.resolve();
 }
@@ -1866,7 +1866,7 @@ if(e&&e.aborted){
 toast(String(e.message||'已取消'));
 return;
 }
-toast('操作失败：'+String((e&&e.message)||e));
+toast((typeof t==='function'?t('操作失败：{detail}',{detail:String((e&&e.message)||e)}):'操作失败：'+String((e&&e.message)||e)));
 try{
 if(typeof console!=='undefined'&&console.warn)console.warn('[DataManage] 操作失败:',e);
 }catch(_){}

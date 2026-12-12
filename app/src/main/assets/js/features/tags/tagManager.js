@@ -91,8 +91,8 @@ if(!pal.length)return;
 var idx=cur?pal.indexOf(cur):-1;
 var next=idx<0?pal[0]:(idx+1>=pal.length?'':pal[idx+1]);
 var cname=(next&&typeof paletteName==='function')?paletteName(next):'';
-var msg=next?(cname?('「'+label+'」换成'+cname):'「'+label+'」换了一个颜色'):('「'+label+'」恢复自动配色');
-_tmUndoable(function(){TagStore.setColor(key,next,label);},msg,'已撤回，「'+label+'」的配色复原');
+var msg=next?(cname?((typeof t==='function'?t('「{a}」换成{b}',{a:label,b:cname}):'「'+label+'」换成'+cname)):(typeof t==='function'?t('「{a}」换了一个颜色',{a:label}):'「'+label+'」换了一个颜色')):((typeof t==='function'?t('「{a}」恢复自动配色',{a:label}):'「'+label+'」恢复自动配色'));
+_tmUndoable(function(){TagStore.setColor(key,next,label);},msg,(typeof t==='function'?t('已撤回，「{a}」的配色复原',{a:label}):'已撤回，「'+label+'」的配色复原'));
 }
 function _tmRename(key,label){
 if(typeof promptDlg!=='function'){
@@ -117,24 +117,24 @@ if(exist){
 confirmDlg({
 title:'标签已存在',
 msg:(typeof t==='function'?t('「{a}」已经有了，重命名会把两个标签合并成一个，影响 {n} 篇笔记。',{a:exist.label,n:(_tmCountHits(key)+_tmCountHits(nk))}):'「'+exist.label+'」已经有了，重命名会把两个标签合并成一个，影响 '+(_tmCountHits(key)+_tmCountHits(nk))+' 篇笔记。'),
-ok:(typeof t==='function'?t('合并成「')+exist.label+'」':'合并成「'+exist.label+'」')
+ok:(typeof t==='function'?t('合并成「')+exist.label+'」':(typeof t==='function'?t('合并成「{a}」',{a:exist.label}):'合并成「'+exist.label+'」'))
 }).then(function(ok){
 if(!ok)return;
 _tmUndoable(function(){TagStore.merge([key],exist.label);},
-'已并入「'+exist.label+'」','已撤回，「'+label+'」恢复为独立标签');
+(typeof t==='function'?t('已并入「{a}」',{a:exist.label}):'已并入「'+exist.label+'」'),(typeof t==='function'?t('已撤回，「{a}」恢复为独立标签',{a:label}):'已撤回，「'+label+'」恢复为独立标签'));
 });
 return;
 }
 _tmUndoable(function(){return TagStore.rename(key,v);},
-function(hits){return hits>0?('已重命名为「'+nv+'」，影响 '+hits+' 篇'):('已重命名为「'+nv+'」');},
-'已撤回，标签名恢复为「'+label+'」');
+function(hits){return hits>0?((typeof t==='function'?t('已重命名为「{a}」，影响 {n} 篇',{a:nv,n:hits}):'已重命名为「'+nv+'」，影响 '+hits+' 篇')):((typeof t==='function'?t('已重命名为「{a}」',{a:nv}):'已重命名为「'+nv+'」'));},
+(typeof t==='function'?t('已撤回，标签名恢复为「{a}」',{a:label}):'已撤回，标签名恢复为「'+label+'」'));
 });
 }
 function _tmTogglePin(key,label){
 var t=_tmTagByKey(key);
 var next=!(t&&t.pinned);
-var msg=next?('已将「'+label+'」固定到顶部'):('已取消固定「'+label+'」');
-_tmUndoable(function(){TagStore.setPinned(key,next,label);},msg,next?'已撤回，「'+label+'」不再固定':'已撤回，「'+label+'」重新固定');
+var msg=next?((typeof t==='function'?t('已将「{a}」固定到顶部',{a:label}):'已将「'+label+'」固定到顶部')):((typeof t==='function'?t('已取消固定「{a}」',{a:label}):'已取消固定「'+label+'」'));
+_tmUndoable(function(){TagStore.setPinned(key,next,label);},msg,next?(typeof t==='function'?t('已撤回，「{a}」不再固定',{a:label}):'已撤回，「'+label+'」不再固定'):(typeof t==='function'?t('已撤回，「{a}」重新固定',{a:label}):'已撤回，「'+label+'」重新固定'));
 }
 function _tmConfirmDelete(key,label){
 var hits=_tmCountHits(key);
@@ -145,7 +145,7 @@ ok:'删除',
 danger:true
 }).then(function(ok){
 if(!ok)return;
-_tmUndoable(function(){TagStore.remove(key);},'已删除标签「'+label+'」','已撤回，标签「'+label+'」与笔记上的标记都已恢复');
+_tmUndoable(function(){TagStore.remove(key);},(typeof t==='function'?t('已删除标签「{a}」',{a:label}):'已删除标签「'+label+'」'),(typeof t==='function'?t('已撤回，标签「{a}」与笔记上的标记都已恢复',{a:label}):'已撤回，标签「'+label+'」与笔记上的标记都已恢复'));
 });
 }
 function _tmDoMerge(srcKey,srcLabel,targetKey,targetLabel){
@@ -158,7 +158,7 @@ ok:'合并'
 }).then(function(ok){
 if(!ok)return;
 _tmUndoable(function(){TagStore.merge([srcKey],targetLabel);},
-'已并入「'+targetLabel+'」','已撤回，「'+srcLabel+'」已从「'+targetLabel+'」里拆回来');
+'已并入「'+targetLabel+'」',(typeof t==='function'?t('已撤回，「{a}」已从「{b}」里拆回来',{a:srcLabel,b:targetLabel}):'已撤回，「'+srcLabel+'」已从「'+targetLabel+'」里拆回来'));
 });
 }
 function _tmClean(){
@@ -168,11 +168,11 @@ var removed=TagStore.cleanUnused();
 renderAll();
 if(!removed){if(typeof toast==='function')toast('没有可清理的标签');return;}
 if(snap&&typeof TagStore.restore==='function'&&typeof toastAct==='function'){
-toastAct('已清理 '+removed+' 个未使用标签','撤回',function(){
+toastAct((typeof t==='function'?t('已清理 {n} 个未使用标签',{n:removed}):'已清理 '+removed+' 个未使用标签'),'撤回',function(){
 TagStore.restore(snap);
 if(typeof toast==='function')toast('已撤回，被清理的标签已恢复');
 });
-}else if(typeof toast==='function')toast('已清理 '+removed+' 个未使用标签');
+}else if(typeof toast==='function')toast((typeof t==='function'?t('已清理 {n} 个未使用标签',{n:removed}):'已清理 '+removed+' 个未使用标签'));
 }
 /* @endregion */
 
@@ -295,7 +295,7 @@ var r=TagStore.create(raw);
 done=!!(r&&r.ok);
 return r;
 },function(r){
-return (r&&r.ok)?('已创建标签「'+r.label+'」'):((r&&r.msg)||'创建失败');
+return (r&&r.ok)?((typeof t==='function'?t('已创建标签「{a}」',{a:r.label}):'已创建标签「'+r.label+'」')):((r&&r.msg)||'创建失败');
 },'已撤销创建');
 if(!done)return false;
 if(typeof tagManagerSearching==='function'&&tagManagerSearching())_tmCloseTagSearch();
@@ -398,7 +398,7 @@ if(act==='tagDel'){_tmConfirmDelete(t.key,t.label);return;}
 if(act==='tagMerge'){
 _tmMergeSrc=t.key;
 if(typeof renderAll==='function')renderAll();
-if(typeof toast==='function')toast('点另一个标签，把「'+t.label+'」并过去');
+if(typeof toast==='function')toast((typeof t==='function'?t('点另一个标签，把「{a}」并过去',{a:t.label}):'点另一个标签，把「'+t.label+'」并过去'));
 return;
 }
 if(act==='tagFilter'){

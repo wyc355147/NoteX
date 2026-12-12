@@ -139,13 +139,13 @@ function bkEveryLabel(h){
 for(var i=0;i<BK_EVERY_OPTS.length;i++){
 if(BK_EVERY_OPTS[i].val===h)return BK_EVERY_OPTS[i].label;
 }
-return '每 '+h+' 小时';
+return (typeof t==='function'?t('每 {n} 小时',{n:h}):('每 '+h+' 小时'));
 }
 function bkLimitLabel(n){
 for(var i=0;i<BK_LIMIT_OPTS.length;i++){
 if(BK_LIMIT_OPTS[i].val===n)return BK_LIMIT_OPTS[i].label;
 }
-return n+' 个';
+return (typeof t==='function'?t('{n} 个',{n:n}):(n+' 个'));
 }
 /* @endregion */
 
@@ -587,7 +587,7 @@ if(box)box.innerHTML=html;
 var hasAny=res.total>0||c.applock>0;
 var note=document.getElementById('bkprevNote');
 if(note){
-if(res.total>0)note.textContent='共 '+res.total+' 条记录会加密写入备份文件。';
+if(res.total>0)note.textContent=(typeof t==='function'?t('共 {n} 条记录会加密写入备份文件。',{n:res.total}):('共 '+res.total+' 条记录会加密写入备份文件。'));
 else if(c.applock)note.textContent='本次只包含应用锁校验信息，不含任何笔记或设置数据。';
 else note.textContent='没有可导出的内容，无法生成备份文件。';
 }
@@ -789,7 +789,7 @@ saveSettings();
 _bkSyncEveryMenu();
 _bkSyncAutoUI();
 _bkCloseMenu(BK_EVERY_MENU_ID,document.getElementById('autoBackupEveryBtn'));
-toast('自动备份间隔已改为'+bkEveryLabel(v));
+toast((typeof t==='function'?t('自动备份间隔已改为{every}',{every:bkEveryLabel(v)}):('自动备份间隔已改为'+bkEveryLabel(v))));
 }
 function bkSetLimit(v){
 settings.backupLimit=v;
@@ -798,7 +798,7 @@ _bkSyncLimitMenu();
 _bkSyncAutoUI();
 _bkCloseMenu(BK_LIMIT_MENU_ID,document.getElementById('backupLimitBtn'));
 var removed=bkPrune();
-toast(removed>0?('上限已改为'+bkLimitLabel(v)+'，清理了 '+removed+' 份旧备份'):('上限已改为'+bkLimitLabel(v)));
+toast(removed>0?(typeof t==='function'?t('上限已改为{limit}，清理了 {n} 份旧备份',{limit:bkLimitLabel(v),n:removed}):('上限已改为'+bkLimitLabel(v)+'，清理了 '+removed+' 份旧备份')):(typeof t==='function'?t('上限已改为{limit}',{limit:bkLimitLabel(v)}):('上限已改为'+bkLimitLabel(v))));
 }
 function _bkOpenEveryMenu(){
 _bkOpenMenu(BK_EVERY_MENU_ID,BK_EVERY_OPTS,document.getElementById('autoBackupEveryBtn'),_bkSyncEveryMenu,bkSetEvery);

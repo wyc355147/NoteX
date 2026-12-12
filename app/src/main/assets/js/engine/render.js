@@ -75,8 +75,8 @@ const sameYear=d.getFullYear()===now.getFullYear();
 return new Intl.DateTimeFormat(i18nLocaleTag(),sameYear?{month:'short',day:'numeric'}:{year:'numeric',month:'short',day:'numeric'}).format(d);
 }
 }catch(e){}
-const md=(d.getMonth()+1)+' 月 '+d.getDate()+' 日';
-return d.getFullYear()===now.getFullYear()?md:(d.getFullYear()+' 年 '+md);
+var L=(typeof i18nLang==='function')?i18nLang():'zh-CN';var md;try{md=new Intl.DateTimeFormat(L==='en'?'en-US':L,{month:'short',day:'numeric'}).format(d);}catch(e){md=(d.getMonth()+1)+'/'+d.getDate();}
+return d.getFullYear()===now.getFullYear()?md:(function(L){try{return new Intl.DateTimeFormat(L==='en'?'en-US':L,{year:'numeric',month:'short',day:'numeric'}).format(d);}catch(e){return d.getFullYear()+'年'+md;}})((typeof i18nLang==='function')?i18nLang():'zh-CN');
 }
 /* @endregion */
 /* @region 数据筛选与持久化 */
@@ -315,7 +315,7 @@ const msg=filter.type==='trash'?'回收站是空的':'这里还没有内容';
 /* 空态文案里的保留期跟着设置走:写死"30 天"在用户改过保留期后就是错的 */
 const _keepDays=trashRetentionDays();
 const sub=filter.type==='trash'
-?(_keepDays>0?'删除的笔记会在这里保留 '+_keepDays+' 天。':'删除的笔记会一直保留，直到手动清空。')
+?(_keepDays>0?(typeof t==='function'?t('删除的笔记会在这里保留 {n} 天。',{n:_keepDays}):('删除的笔记会在这里保留 '+_keepDays+' 天。')):'删除的笔记会一直保留，直到手动清空。')
 :'换个分类看看，或创建一篇新笔记。';
 board.innerHTML=`<div class="empty"><div class="empty-orb"></div><h2>${msg}</h2><p>${sub}</p></div>`;return;
 }
@@ -480,7 +480,7 @@ document.body.classList.toggle('tag-multi',multi);
    还挂着上一次的标签名 */
 const cnt=$('#selCount');
 if(cnt&&!(_sel&&!multi))cnt.textContent=multi
-?(_ft.map(function(t){return '#'+t;}).join(' ')+' ×'+_ft.length+' 个')
+?(_ft.map(function(t){return '#'+t;}).join(' ')+(typeof t==='function'?t(' ×{n} 个',{n:_ft.length}):(' ×'+_ft.length+' 个')))
 :'已选 0 篇';
 const _mb=$('#selTagMode');
 if(_mb){
@@ -491,7 +491,7 @@ if(_mt)_mt.textContent=(mode==='or'?'或':'且');
 _mb.classList.toggle('off',_ft.length<2);
 _mb.title=_ft.length<2
 ?'需要两个以上标签才能组合'
-:('当前:'+(mode==='or'?'满足任一标签':'需同时具备全部标签'));
+:(typeof t==='function'?t('当前:{m}',{m:(mode==='or'?(typeof t==='function'?t('满足任一标签',{}):('满足任一标签')):(typeof t==='function'?t('需同时具备全部标签',{}):('需同时具备全部标签')))}):(('当前:'+(mode==='or'?'满足任一标签':'需同时具备全部标签'))));
 }
 if(!bar)return;
 if(!multi){bar.hidden=true;bar.innerHTML='';return;}

@@ -37,7 +37,7 @@ var b=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
 var diff=Math.round((a-b)/864e5);
 if(diff<=0)return '今天';
 if(diff===1)return '昨天';
-if(diff<30)return diff+' 天前';
+if(diff<30)return (typeof t==='function'?t('{n} 天前',{n:diff}):(diff+' 天前'));
 return d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate());
 }
 /* 有符号数字:净增/净减要一眼看出方向 */
@@ -160,7 +160,7 @@ var items=[
 return _stSec('概览',_stTiles(items)+
 _stRow('最近编辑',_fmtWhen(s.lastEdit))+
 _stRow('首篇记录',s.firstAt?_fmtWhen(s.firstAt):'暂无'),
-s.hasData?('共 '+_fmtNum(s.days)+' 天'):'还没有记录','st-summary');
+s.hasData?((typeof t==='function'?t('共 {n} 天',{n:_fmtNum(s.days)}):('共 '+_fmtNum(s.days)+' 天'))):'还没有记录','st-summary');
 }
 /* 习惯:回答"我是怎么用它的" */
 function _buildHabit(){
@@ -174,7 +174,7 @@ var items=[
 ];
 return _stSec('记录习惯',_stTiles(items)+
 _stRow('今日',h.todayDone?'已记录':'尚未记录')+
-_stRow('累计记录',_fmtNum(h.totalDays)+' 天'),
+_stRow('累计记录',(typeof t==='function'?t('{n} 天',{n:_fmtNum(h.totalDays)}):(_fmtNum(h.totalDays)+' 天'))),
 '','st-habit');
 }
 /* 活跃日历:范围无上限,最早一条记录那天就是左边界 */
@@ -183,9 +183,9 @@ function _stDayTip(rw){
 if(!rw)return '这天没有写作记录';
 var p=Math.round(rw.p||0),m=Math.round(rw.m||0),mi=Math.round(rw.min||0);
 if(!p&&!m&&mi<=0)return '这天没有写作记录';
-var t='写 '+_fmtNum(p)+' 字';
-if(m>0)t+=' · 删 '+_fmtNum(m)+' 字';
-if(mi>0)t+=' · '+_fmtNum(mi)+' 分钟';
+var t=(typeof t==='function'?t('写 {n} 字',{n:_fmtNum(p)}):('写 '+_fmtNum(p)+' 字'));
+if(m>0)t+=(typeof t==='function'?t(' · 删 {n} 字',{n:_fmtNum(m)}):(' · 删 '+_fmtNum(m)+' 字'));
+if(mi>0)t+=(typeof t==='function'?t(' · {n} 分钟',{n:_fmtNum(mi)}):(' · '+_fmtNum(mi)+' 分钟'));
 return t;
 }
 function _buildHeat(){
@@ -222,7 +222,7 @@ return _stSec('活跃日历',
 '<i class="hm-cell hm-lv0"></i><i class="hm-cell hm-lv1"></i>'+
 '<i class="hm-cell hm-lv2"></i><i class="hm-cell hm-lv3"></i><i class="hm-cell hm-lv4"></i>'+
 '<span>多</span></div></div>',
-'共 '+_fmtNum(weeks)+' 周 · 颜色越深当天写得越多','st-heat');
+(typeof t==='function'?t('共 {n} 周 · 颜色越深当天写得越多',{n:_fmtNum(weeks)}):('共 '+_fmtNum(weeks)+' 周 · 颜色越深当天写得越多')),'st-heat');
 }
 /* 趋势:一个曲线区 + 一个口径下拉,口径由下拉切换而不是七张小图 */
 function _buildTrend(prefs,data){
@@ -231,8 +231,8 @@ return _stSec('趋势',_trendShell(),_trendSubText(data),'st-trend',extra);
 }
 function _trendSubText(data){
 var stepText=data.step==='day'?'按日统计':(data.step==='week'?'按周统计':'按月统计');
-if(data.empty)return stepText+' · 还没有数据';
-return stepText+' · 共 '+_fmtNum(data.spots.length)+' 个数据点 · 点按曲线查看明细';
+if(data.empty)return (typeof t==='function'?t('{s} · 还没有数据',{s:stepText}):(stepText+' · 还没有数据'));
+return (typeof t==='function'?t('{s} · 共 {n} 个数据点 · 点按曲线查看明细',{s:stepText,n:_fmtNum(data.spots.length)}):(stepText+' · 共 '+_fmtNum(data.spots.length)+' 个数据点 · 点按曲线查看明细'));
 }
 function _trendShell(){
 return '<div class="st-chart">'+
@@ -245,7 +245,7 @@ return '<div class="st-chart">'+
 function _buildTags(){
 var t=StatsData.tags();
 var prefs=StatsData.prefs();
-var sub=t.kinds?'按使用次数排序 · 共 '+_fmtNum(t.kinds)+' 个标签':'';
+var sub=t.kinds?(typeof t==='function'?t('按使用次数排序 · 共 {n} 个标签',{n:_fmtNum(t.kinds)}):('按使用次数排序 · 共 '+_fmtNum(t.kinds)+' 个标签')):'';
 if(!t.items.length){
 return _stSec('标签分布','<div class="stats-empty">还没有给笔记打标签。打上标签后，这里会按使用次数排出你的分类分布。</div>','','st-tags');
 }
@@ -281,7 +281,7 @@ var m;
 while((m=re.exec(body))!==null)imgCount++;
 });
 return _stSec('图片与存储',
-_stRow('正文图片',_fmtNum(imgCount)+' 张')+
+_stRow('正文图片',(typeof t==='function'?t('{n} 张',{n:_fmtNum(imgCount)}):(_fmtNum(imgCount)+' 张')))+
 '<div class="stats-row"><span class="stats-lab">图片占用</span>'+
 '<span class="stats-val" id="statsAssetSize">统计中…</span></div>',
 '','st-store');
@@ -302,10 +302,10 @@ if(!isPrivacy&&typeof mails!=='undefined'){
 mails.forEach(function(m){if(!m.trashed)mailCount++;});
 }
 return _stSec('归档状态',
-_stRow('置顶',_fmtNum(pinned)+' 篇')+
-_stRow('收藏',_fmtNum(fav)+' 篇')+
-_stRow('回收站',_fmtNum(trashed)+' 篇')+
-(isPrivacy?'':_stRow('邮件',_fmtNum(mailCount)+' 封')),
+_stRow('置顶',(typeof t==='function'?t('{n} 篇',{n:_fmtNum(pinned)}):(_fmtNum(pinned)+' 篇')))+
+_stRow('收藏',(typeof t==='function'?t('{n} 篇',{n:_fmtNum(fav)}):(_fmtNum(fav)+' 篇')))+
+_stRow('回收站',(typeof t==='function'?t('{n} 篇',{n:_fmtNum(trashed)}):(_fmtNum(trashed)+' 篇')))+
+(isPrivacy?'':_stRow('邮件',(typeof t==='function'?t('{n} 封',{n:_fmtNum(mailCount)}):(_fmtNum(mailCount)+' 封')))),
 '','st-archive');
 }
 /* 隐私空间提示:两套系统的数据完全独立,必须讲清楚。
@@ -474,11 +474,11 @@ if(_stDescEl)_stDescEl.classList.remove('open');
 function _stShowTip(data,spot,cx,cy){
 var t=_stTip();
 var body='';
-if(data.metric.id==='change')body='增量 '+_fmtNum(spot.plus)+' · 删减 '+_fmtNum(spot.minus);
-else if(data.metric.id==='words')body='累计 '+_fmtNum(spot.words)+' 字';
-else if(data.metric.id==='minutes')body='写作 '+_fmtNum(spot.minutes)+' 分钟';
-else if(data.metric.id==='active')body='活跃 '+_fmtNum(spot.active)+' 天';
-else body='新建 '+_fmtNum(spot.created)+' 篇';
+if(data.metric.id==='change')body=(typeof t==='function'?t('增量 {n} · 删减 {m}',{n:_fmtNum(spot.plus),m:_fmtNum(spot.minus)}):('增量 '+_fmtNum(spot.plus)+' · 删减 '+_fmtNum(spot.minus)));
+else if(data.metric.id==='words')body=(typeof t==='function'?t('累计 {n} 字',{n:_fmtNum(spot.words)}):('累计 '+_fmtNum(spot.words)+' 字'));
+else if(data.metric.id==='minutes')body=(typeof t==='function'?t('写作 {n} 分钟',{n:_fmtNum(spot.minutes)}):('写作 '+_fmtNum(spot.minutes)+' 分钟'));
+else if(data.metric.id==='active')body=(typeof t==='function'?t('活跃 {n} 天',{n:_fmtNum(spot.active)}):('活跃 '+_fmtNum(spot.active)+' 天'));
+else body=(typeof t==='function'?t('新建 {n} 篇',{n:_fmtNum(spot.created)}):('新建 '+_fmtNum(spot.created)+' 篇'));
 t.querySelector('.st-tip-t').textContent=spot.full;
 t.querySelector('.st-tip-b').textContent=body;
 t.classList.add('open');
@@ -714,7 +714,7 @@ AssetDB.usage().then(function(u){
 var cur=document.getElementById('statsAssetSize');
 if(!cur)return;
 if(!u){cur.textContent='—';return;}
-cur.textContent=u.count?_fmtBytes(u.bytes)+'（'+_fmtNum(u.count)+' 个文件）':'暂无图片';
+cur.textContent=u.count?(typeof t==='function'?t('{size}（{n} 个文件）',{size:_fmtBytes(u.bytes),n:_fmtNum(u.count)}):_fmtBytes(u.bytes)+'（'+_fmtNum(u.count)+' 个文件）'):(typeof t==='function'?t('暂无图片',{}):('暂无图片'));
 }).catch(function(){});
 }else{
 el.textContent='—';

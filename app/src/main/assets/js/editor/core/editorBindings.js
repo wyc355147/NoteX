@@ -175,7 +175,7 @@ commitTagDraft();
    此前是静默删除,用户容易以为只是删了光标而丢掉一个标签 */
 const gone=n.tags.pop();n.updatedAt=Date.now();
 persist();renderEdTags(n);updateEdMeta(n);renderAll();
-toast('已移除标签 #'+gone);
+toast((typeof t==='function'?t('已移除标签 #{tag}',{tag:gone}):('已移除标签 #'+gone)));
 }
 });
 _on(tagInput,'blur',commitTagDraft);
@@ -282,7 +282,7 @@ NoteFile.pack(n).then(function(p){
 if(!p||!p.text){toast('导出失败');return;}
 var dlName=String(p.name||'未命名笔记').replace(/[\\/:*?"<>|\x00-\x1F]/g,'_').slice(0,80)||'未命名笔记';
 download(dlName+'.md',p.text);
-if(p.missing)toast('已导出，有 '+p.missing+' 张图片未能内嵌');
+if(p.missing)toast((typeof t==='function'?t('已导出，有 {n} 张图片未能内嵌',{n:p.missing}):('已导出，有 '+p.missing+' 张图片未能内嵌')));
 else toast('已导出含图片的 Markdown');
 }).catch(function(){toast('导出失败');});
 return;

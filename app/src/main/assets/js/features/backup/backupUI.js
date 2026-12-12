@@ -74,8 +74,8 @@ var wrap=document.getElementById('restoreDlgWrap');
 var sum=document.getElementById('restoreDlgSummary');
 if(sum){
 var time=_formatBackupTime(parsed.exportedAt);
-var head=time?'（'+time+' 导出）':'';
-sum.textContent='「'+name+'」'+head+' 包含 '+_buildBackupSummary(parsed)+'。请选择恢复方式。';
+var head=time?(typeof t==='function'?t('（{time} 导出）',{time:time}):('（'+time+' 导出）')):'';
+sum.textContent=(typeof t==='function'?t('「{name}」{head} 包含 {summary}。请选择恢复方式。',{name:name,head:head,summary:_buildBackupSummary(parsed)}):('「'+name+'」'+head+' 包含 '+_buildBackupSummary(parsed)+'。请选择恢复方式。'));
 }
 if(_restoreDlgSeg&&_restoreDlgSeg.setByValue)_restoreDlgSeg.setByValue('merge');
 var desc=document.getElementById('restoreDlgModeDesc');
@@ -223,7 +223,7 @@ el.classList.toggle('is-selected',_backupSelected.has(el.dataset.backup));
 });
 }
 var cnt=document.getElementById('backupSelCount');
-if(cnt)cnt.textContent='已选 '+_backupSelected.size+' 项';
+if(cnt)cnt.textContent=(typeof t==='function'?t('已选 {n} 项',{n:_backupSelected.size}):('已选 '+_backupSelected.size+' 项'));
 }
 _on(document.getElementById('backupSelCancel'),'click',_exitBackupSel);
 _on(document.getElementById('backupSelAll'),'click',function(){
@@ -246,7 +246,7 @@ var success=0;
 names.forEach(function(n){if(extDelete(EXT_BACKUP_DIR+n))success++;});
 _exitBackupSel();
 renderBackupList();
-toast('已删除 '+success+' 个备份文件');
+toast((typeof t==='function'?t('已删除 {n} 个备份文件',{n:success}):('已删除 '+success+' 个备份文件')));
 });
 });
 /* @endregion */
