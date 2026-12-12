@@ -239,8 +239,8 @@ transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ea
 .dm-cl{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
 .dm-cl:first-child{border-top:0;padding-top:2px}
 .dm-cl-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.dm-cl-name{font:500 13px var(--font-b);color:var(--ink)}
-.dm-cl-meta{flex:none;font:500 12px var(--font-b);color:var(--ink2);font-variant-numeric:tabular-nums}
+.dm-cl-name{flex:1;min-width:0;font:500 13px var(--font-b);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-cl-meta{flex:none;max-width:62%;font:500 12px var(--font-b);color:var(--ink2);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dm-cl-note{font:400 11px var(--font-b);color:var(--ink2);line-height:1.5}
 .dm-cl-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 .dm-act{
