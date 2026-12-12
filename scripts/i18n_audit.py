@@ -117,6 +117,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--limit', type=int, default=40, help='每文件最多列出多少条（0 = 全部）')
     ap.add_argument('--check', action='store_true', help='CI 模式：超过基线则失败')
+    ap.add_argument('--update', action='store_true', help='用当前扫描结果刷新基线快照（文案入包后运行）')
     args = ap.parse_args()
 
     per_file = {}
@@ -129,6 +130,18 @@ def main():
             total += len(hits)
 
     ordered = sorted(per_file.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+
+    if args.update:
+        data = {
+            'total': total,
+            'files': len(per_file),
+            'note': '中文原文即源码字面量（运行时由 i18nDom 查表翻译）；覆盖率由 i18n_build.py --check 把关，此处只防新增文案漏进语言包',
+        }
+        with open(BASELINE, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+            f.write('\n')
+        print(f'i18n audit: baseline updated -> {total} strings / {len(per_file)} files')
+        return 0
 
     if args.check:
         baseline = {}
