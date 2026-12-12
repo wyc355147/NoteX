@@ -55,6 +55,24 @@ aarch64 环境（Termux 等）需在 `~/.gradle/gradle.properties` 里用
    再实现，再改前端调用点。
 5. **文档双语**：改 `docs/zh-CN/` 必须同步改 `docs/en/`，反之亦然。
 6. **注释讲原因**：源码注释用中文，解释意图而不是复述代码。
+7. **UI 双语**：每个面向用户的字符串都必须放进资源文件——Web 文案放 `i18n/en.json`，
+   原生文案同时放 `res/values/strings.xml` 与 `res/values-en/strings.xml`。绝不内联可见字面量。
+   CI 遇到缺失翻译或键不对齐会失败，英文构建绝不会回退到中文。
+
+## 提交 PR 前自检
+
+开 PR 前在本地跑完整套检查——CI 执行的是同样的命令：
+
+```bash
+python3 scripts/check_docs.py                 # 链接、文档配对、文件头
+python3 scripts/i18n_build.py --check         # Web 翻译 100% 完整
+python3 scripts/i18n_audit.py --check         # 没有新增硬编码 UI 字符串
+python3 scripts/check_native_i18n.py --check  # Kotlin 无字面量；values/values-en 键对齐
+./gradlew assembleDebug
+```
+
+GitHub 仓库是生成的发布副本：由维护者用 `scripts/export_release_repo.py --verify` 重新生成，
+贡献者绝不手工改动。完整模型见 [`docs/zh-CN/repository-guide.md`](docs/zh-CN/repository-guide.md)。
 
 ## 提交 PR
 

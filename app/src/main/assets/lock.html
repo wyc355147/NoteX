@@ -1,7 +1,7 @@
 <!--
 * @file       lock.html
 * @description 应用锁独立解锁页面：内置数字键盘，无系统键盘，防枚举限制，解锁后回跳来源页
-* @version     1.8.6
+* @version     1.9.0
 -->
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
@@ -19,9 +19,21 @@
      状态栏/导航栏配色在本脚本内立即同步一次,不再等到页面底部脚本执行,
      避免从后台返回解锁页时先露出上一屏留下的旧配色。 -->
 <script src="js/core/themeBoot.js"></script>
+<!-- 首帧语言抢占:与主题抢占同理,必须在任何界面文案渲染之前确定语言,
+     否则解锁页会先出中文、随后整体翻成英文,出现"中文闪一下变英文";
+     它读取明文偏好 yunji.lang 与系统语言,最终权威来源仍是 settings.language -->
+<script src="js/core/i18nBoot.js"></script>
 <script src="js/core/pinHash.js"></script>
 <script src="js/core/syncCrypto.js"></script>
 <script src="js/core/crypto.js"></script>
+<!-- 语言包与内核:解锁页的静态文案(应用已锁定/数字键盘/删除/忘记密码?/0 秒)
+     由 i18nDom 在渲染后统一本地化,故内核必须先于 body 内联脚本就绪;
+     语言包以普通 script 提供 window.__NOTEX_LOCALES__,不发起任何请求,离线可用 -->
+<script src="i18n/en.js"></script>
+<script src="i18n/ja.js"></script>
+<script src="i18n/ru.js"></script>
+<script src="i18n/zh-TW.js"></script>
+<script src="js/core/i18n.js"></script>
 <script>
 (function(){
 'use strict';
@@ -671,5 +683,10 @@ startCountdown();
 
 })();
 </script>
+<!-- i18nDom 放在最后:它加载完立即对整页做一次本地化,
+     此时键盘(buildPad)、密码点(renderDots)、锁定倒计时都已渲染完毕,
+     一次遍历即可覆盖全部静态文案;随后挂上 MutationObserver,
+     兜住 showMsg/showError 写入的动态提示与倒计时秒数变化 -->
+<script src="js/core/i18nDom.js"></script>
 </body>
 </html>

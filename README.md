@@ -53,7 +53,34 @@ functions and version constraints of the Web App platform.
 - Method contract between native and frontend: [`docs/en/bridge-contract.md`](docs/en/bridge-contract.md)
 - Coding and commit conventions: [`docs/en/development.md`](docs/en/development.md)
 - Third-party components and licences: [`docs/en/third-party.md`](docs/en/third-party.md)
+- Two-repository model, language policy and release checklist: [`docs/en/repository-guide.md`](docs/en/repository-guide.md)
 - Full documentation index: [`docs/README.md`](docs/README.md)
+
+## Languages
+
+The app ships in **five languages, all first-class**: Simplified Chinese (`zh-CN`, baseline),
+English (`en`), Japanese (`ja`), Russian (`ru`) and Traditional Chinese (`zh-TW`).
+
+- **Where to switch** — the first onboarding step asks for the language right away, and
+  Settings → Appearance & Layout → Language (`auto | zh-CN | en | ja | ru | zh-TW`) can change
+  it at any time. `auto` follows the system locale (`navigator.languages`), and the first frame
+  is resolved before the skeleton renders, so the UI never flashes the wrong language.
+- **Language names are endonyms** — the selector always shows "简体中文 / English / 日本語 /
+  Русский / 繁體中文", so users can find their language even when the current UI is in another
+  one.
+- **Two translation layers, both bidirectional** — native strings live in `res/values/` and
+  `res/values-{en,ja,ru,zh-TW}/strings.xml`; the web UI is translated through
+  `i18n/{en,ja,ru,zh-TW}.json` (keyed by the Chinese source string, the gettext msgid approach)
+  and compiled to `i18n/{en,ja,ru,zh-TW}.js` by `scripts/i18n_build.py`. Text rendered from JS
+  (toasts, counters, composed labels) is frozen to the language in effect when it was rendered
+  and re-translated when the language changes (see `js/core/i18nDom.js`); user content is never
+  translated.
+- **Every layer is checked in CI** — `i18n_build.py --check` verifies key-set parity across all
+  four packs (currently 1,487 keys, 99.9% render coverage), `check_native_i18n.py` keeps native
+  strings keyed, and `i18n_audit.py` lists any web string still missing a translation.
+
+The full contributor policy (adding a language, editing a translation) is in
+[`docs/en/development.md`](docs/en/development.md).
 
 ## Build
 
@@ -124,7 +151,7 @@ them the release build stays **unsigned** rather than silently falling back to t
 │   ├── README.md                 Documentation index
 │   ├── en/                       English documentation
 │   └── zh-CN/                    Chinese documentation
-├── scripts/                      Build helpers: zipalign, repository self-check
+├── scripts/                      Build helpers, repository self-checks, release export
 ├── .github/                      CI workflow, issue forms, PR template
 ├── build.sh                      Convenience build entry point
 ├── gradle/wrapper/

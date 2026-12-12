@@ -178,6 +178,10 @@ quickScroll:true,quickScrollReverse:false,smartScroll:true,indentFirst:true,inde
 shareMode:'text',shareFormat:'auto',shareThreshold:200,privacyQuickIn:false,
 trashDays:'30',trashExpireWarn:false,trashClearNotice:false,
 autoCheckUpdate:true,
+/* language:'auto' 表示跟随系统语言(navigator.language);
+   显式取值为 'zh-CN' 或 'en'。'auto' 是合法状态而非缺失值,
+   用户从未进过设置面板时也应为 auto,这样系统切成英文即自动跟随 */
+language:'auto',
 humanCare:false,careInbox:true,careNight:true,careNightEdit:true},store.get('settings',{}));
 /* careVer 迁移到 3:旧的 careInbox 语义是"使用内部通知",旧 true 表示
    只收进关注入口、不弹浮窗——新版本渠道统一为应用内通知(固定渠道),

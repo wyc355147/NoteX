@@ -1,7 +1,7 @@
 /*
 * @file       js/resources/agreements.js
-* @description 用户协议与隐私协议正文原始数据
-* @version     1.1.1
+* @description 用户协议与隐私协议正文原始数据（中文基线 + 完整英文）
+* @version     1.2.0
 */
 'use strict';
 /* @region 协议原始数据 */
@@ -17,8 +17,11 @@ const AGREEMENT_TITLES={
 user:'Note 𝗫 用户协议',
 privacy:'Note 𝗫 隐私协议'
 };
-const AGREEMENTS={
-user:`**版本 1.0.24_Beta｜最后更新：${AGREEMENT_UPDATED_AT}｜生效日期：${AGREEMENT_UPDATED_AT}**
+/* 中英协议共用同一版本号与更新日期:法律状态只有一份,语言只是呈现形式。
+   AGREEMENTS_BASE 是中文基线,AGREEMENTS_EN 是完整英文正文,
+   agreementText(type,lang) 按生效语言选取,两者缺一不可。 */
+const AGREEMENTS_BASE={
+user:`**版本 2.0.0-alpha01｜最后更新：${AGREEMENT_UPDATED_AT}｜生效日期：${AGREEMENT_UPDATED_AT}**
 
 欢迎使用 Note 𝗫（以下简称"本软件"）。本软件由白云工作室（BaiyunStudio，以下简称"我们"）开发与维护。
 
@@ -84,7 +87,7 @@ user:`**版本 1.0.24_Beta｜最后更新：${AGREEMENT_UPDATED_AT}｜生效日�
 ---
 
 **感谢您选择 Note 𝗫，祝您书写愉快。**`,
-privacy:`**版本 1.0.24_Beta｜最后更新：${AGREEMENT_UPDATED_AT}｜生效日期：${AGREEMENT_UPDATED_AT}**
+privacy:`**版本 2.0.0-alpha01｜最后更新：${AGREEMENT_UPDATED_AT}｜生效日期：${AGREEMENT_UPDATED_AT}**
 
 白云工作室（BaiyunStudio，以下简称"我们"）重视您的隐私。本协议说明 Note 𝗫（以下简称"本软件"）如何处理与您有关的信息。请您在使用前仔细阅读。
 
@@ -170,4 +173,182 @@ privacy:`**版本 1.0.24_Beta｜最后更新：${AGREEMENT_UPDATED_AT}｜生效�
 
 **感谢您信任 Note 𝗫，我们会持续保护您的隐私。**`
 };
+/* @endregion */
+/* @region 英文协议正文 */
+/* 英文界面下查看协议必须看到英文正文,而不是中文原文的机器翻译残留。
+   两份协议与中文版逐条对应;版本号 AGREEMENT_VERSION 共用,因此一次更新
+   同时覆盖两种语言,不存在"中文更新了英文没跟上"的漂移。
+   与 i18n 短语表分离的原因:协议是成篇的法律文本,按段落整体替换比
+   按短语匹配可靠得多,也避免把条款措辞译走样。 */
+const AGREEMENT_UPDATED_AT_EN='November 19, 2026';
+const AGREEMENTS_EN={
+user:`**Version 2.0.0-alpha01 | Last updated: ${AGREEMENT_UPDATED_AT_EN} | Effective: ${AGREEMENT_UPDATED_AT_EN}**
+
+Welcome to Note 𝗫 (the "App"), developed and maintained by BaiyunStudio ("we", "us").
+
+Please read this agreement in full before using the App. **By installing, launching, or continuing to use the App, you confirm that you have read and agreed to all of its terms.** If you do not agree, please stop using and uninstall the App.
+
+## 1. Scope of this agreement
+
+1. This agreement is an understanding between you and us regarding use of the App; together with the Note 𝗫 Privacy Policy it forms the complete agreement.
+2. Both documents are available at any time under Settings → About → Terms of Service / Privacy Policy, and in the first-launch onboarding screen.
+3. When the agreement is updated, we send you an explanation through the in-app "Mail" module and mark the new update date and version number at the top of the document.
+
+## 2. Licence to use
+
+1. We grant you a personal, non-exclusive, non-transferable, non-sublicensable licence to install and use the App on devices you own or control.
+2. The App is provided free of charge, with no in-app purchases, subscriptions, or advertising. **Commercial use is not permitted without written permission**, including resale, rental, redistribution, or pre-installation for sale; contact us about commercial partnerships.
+3. You may not reverse engineer, decompile, unpack, modify, or create derivative works of the App, nor remove or alter copyright notices and licence declarations.
+
+## 3. Your data and backup responsibility
+
+1. You **own** the notes, mail, tags, images, attachments, and settings you create in the App.
+2. The App provides no cloud account or server storage; data stays locally on your device. We cannot access, export, back up, or restore any of it.
+3. Data may be lost through device failure, system upgrades, accidental deletion, uninstalling, forgotten passwords, or storage cleanup. **Use Settings → Data & Backup → Export backup regularly to back it up yourself** — this is the most reliable protection available.
+4. Password-derived information (app lock, private space) is not stored in a recoverable form and **cannot be retrieved if forgotten**: the app lock can be reset, while the private space can only be reset, clearing its data.
+
+## 4. Functions and limits of use
+
+1. **Local first**: apart from "Check for updates", all core functions — writing, organising, searching, statistics, backup, app lock, and private space — run on your device without a network.
+2. **In-app "Mail"**: a local messaging module bundled with the App for release notes and feature notices. It is **not a real email service**, connects to no mail server, and sends or receives nothing to or from external addresses.
+3. **Check for updates**: only when you actively tap it does the App request the latest release information from GitHub; see "Network and third parties" in the Privacy Policy.
+4. **Human touches**: greetings and reminders are generated entirely on-device, call no model, and read no note content — only counts such as note count, word count, and time.
+5. **Backup files**: exported backups are your responsibility and contain your note content (encrypted). Do not upload them to public locations or share them with others.
+6. You undertake not to use the App to store, create, or distribute content that violates laws, infringes others' legitimate rights, or contains malicious code.
+
+## 5. Disclaimer
+
+1. The App is provided "as is". We will keep improving it but **do not guarantee** it is error-free, uninterrupted, or compatible with all devices and system versions.
+2. To the maximum extent permitted by law, we are not liable for indirect loss, data loss, or loss of profit arising from use or inability to use the App, except for loss caused by our intent or gross negligence.
+3. You are responsible for protecting your data using the backup function.
+
+## 6. Changes and notices
+
+1. We may update this agreement due to legal or functional changes, marking the new update date and version number at the top.
+2. **After an update, you will receive a notice email in the in-app "Mail" the next time you open the App**, summarising the changes.
+3. Continued use after an update means you accept the updated agreement; if you do not accept it, please stop using the App.
+
+## 7. Termination
+
+1. You may terminate this agreement at any time by uninstalling the App, which also deletes its local data from the device.
+2. If you seriously violate this agreement, we may terminate your right to use the App.
+
+## 8. Governing law and disputes
+
+1. This agreement is governed by the laws of the People's Republic of China.
+2. Disputes arising from this agreement should first be resolved through friendly negotiation; failing that, either party may bring a lawsuit before a people's court with jurisdiction at our location.
+
+## 9. Contact us
+
+**Developer:** BaiyunStudio
+**Contact email:** wyc_355147@petalmail.com
+
+We reply within 15 business days.
+
+---
+
+**Thank you for choosing Note 𝗫. Happy writing.**`,
+privacy:`**Version 2.0.0-alpha01 | Last updated: ${AGREEMENT_UPDATED_AT_EN} | Effective: ${AGREEMENT_UPDATED_AT_EN}**
+
+BaiyunStudio ("we", "us") values your privacy. This policy explains how Note 𝗫 (the "App") handles information about you. Please read it carefully before use.
+
+## 1. General
+
+1. The App is **local first**: no account registration, no phone number or email binding, no third-party analytics or advertising SDKs.
+2. **We do not collect, upload, or share your personal information or usage data.**
+3. This policy, together with the Note 𝗫 Terms of Service, forms the complete agreement.
+
+## 2. Data kept on your device
+
+The following are stored only on your device and are inaccessible to us:
+
+- **Notes**: titles, bodies, tags, colour markers, pinned and starred status, and creation and update times;
+- **Mail**: titles, bodies, and read status of in-app messages (a local messaging module, not real email);
+- **Images and attachments**: note images, avatars, and other resources;
+- **Settings**: theme, editing preferences, backup settings, reminder switches, and so on;
+- **Usage counters**: note count, word count, days in use, editing time slots, and similar counts used for statistics and reminders;
+- **Password verification values**: values derived for the app lock and private space (cannot be reversed into the password);
+- **Backup files**: generated only when you actively export them, stored where you choose.
+
+Additional notes:
+
+- Local data is encrypted, with the decryption key kept on the device — never written in plaintext or uploaded;
+- Backups are encrypted too. **A system protected by a password can only be opened with your password; we cannot decrypt it.** Parts without a password rely on the on-device key and may not be recoverable on another device — set a password for important data;
+- Uninstalling the App deletes the local data above (except backup files you exported separately).
+
+## 3. Permissions
+
+- **Storage and file access**: used to save notes and attachments and to export and import backups. Required for core functions; refusing it disables backup and attachment features.
+- **System notification channel** (where supported): used to present locally generated notices such as backup completion as system notifications. Optional; falls back to in-app notices when not granted.
+
+We **do not request** permissions unrelated to functionality: no microphone, camera, contacts, SMS, or location, and no collection of device identifiers (IMEI, MAC address, Android ID, OAID, etc.).
+
+## 4. Network and third parties
+
+1. **The only network activity is "Check for updates"**: when you actively tap it, the App requests the latest release information from GitHub. That request sends ordinary technical information (such as IP address, User-Agent, and current version) to GitHub, handled under GitHub's own privacy policy. The App makes no other network requests.
+2. The App **contains no advertising SDK, analytics SDK, social-login component, or push service**.
+3. Bundled third-party components (markdown-it, LXGW WenKai, MiSans Global) ship with the App and **neither connect to the network nor report data at runtime**; their licences are available under Settings → About → Third-party licences.
+4. When you share a note to another app through the system share sheet, the content is handled by the app you choose and is no longer covered by this policy.
+
+## 5. Data security
+
+1. Local data is encrypted with a randomly generated key kept on the device, never written in plaintext.
+2. The app lock and private space store only a password verification value — **the password itself is neither stored nor reversible**.
+3. The private space uses its own encryption key and password; its content never enters the main system's lists, search, statistics, or reminders.
+4. Because data stays local, risks mainly come from the device itself: use a screen lock, avoid storing sensitive content on public or shared devices, and export backups regularly.
+
+## 6. Sharing and disclosure
+
+1. We do not sell, share, or transfer any of your data — because we do not hold it.
+2. Content leaves the App only when you actively export, share, or back it up, and its destination is up to you.
+3. If the law requires information we do not hold, we cannot provide it.
+
+## 7. Deletion and retention
+
+- **Deleting a single note**: it first moves to the trash and can be restored; once permanently deleted, it cannot be recovered.
+- **Uninstalling the App**: local data on the device is deleted with it.
+- **Exported backup files**: managed by you; whether to delete them is entirely your decision.
+
+## 8. Children
+
+The App does not provide services designed specifically for children under 14. If you are a minor, use it under a guardian's guidance and ask your guardian to read this policy.
+
+## 9. Updates to this policy
+
+1. We update this policy when functions or regulations change, marking the new update date and version number at the top.
+2. **After an update, you will receive an in-app notice the next time you open the App**, summarising the changes.
+3. Continued use means you accept the updated policy.
+
+## 10. Your rights
+
+Because data stays on your device, you may at any time view, edit, export, and delete notes and attachments; turn off reminders; refuse or revoke permissions; clear all data; or uninstall the App. None of these requires asking us.
+
+## 11. Contact us
+
+**Developer:** BaiyunStudio
+**Contact email:** wyc_355147@petalmail.com
+
+We reply within 15 business days.
+
+---
+
+**Thank you for trusting Note 𝗫. We will keep protecting your privacy.**`
+};
+/* @endregion */
+/* @region 按当前语言取协议 */
+/* 英文界面下必须显示英文协议,否则"完整英文支持"在设置→关于这一页断裂。
+   取用时才判断语言(而非初始化时快照),这样运行期切换语言后再次打开
+   协议面板也能立刻拿到正确语言,无需重载应用。
+   i18nLang() 在 i18n.js 之前不可用时回落到汉语基线,保证首屏不空。 */
+const AGREEMENT_TITLES_EN={
+user:'Note 𝗫 Terms of Service',
+privacy:'Note 𝗫 Privacy Policy'
+};
+function agreementTexts(){
+var en=(typeof i18nLang==='function'&&i18nLang()==='en');
+return {
+titles:en?AGREEMENT_TITLES_EN:AGREEMENT_TITLES,
+bodies:en?AGREEMENTS_EN:AGREEMENTS_BASE
+};
+}
 /* @endregion */

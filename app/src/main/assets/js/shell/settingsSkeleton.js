@@ -91,6 +91,25 @@ document.body.insertAdjacentHTML('beforeend',
 '<button data-value="light">浅色</button><button data-value="auto">自动</button><button data-value="dark">深色</button>'+
 '</div>'+
 '</div>'+
+/* 界面语言:选项文案用各语言的自称(endonym)且固定不译,
+   按 i18n.js 的 I18N_LOCALE_NAMES 顺序展示全部 5 种语言:
+   简体中文 → English → 日本語 → Русский → 繁體中文;
+   用当前界面语言去翻译语言名,会让用户在一屏外文里找不到自己的语言;
+   data-i18n-skip 让运行期本地化器跳过这几个自述标签。
+   CSS 用独立的 .lang-seg 样式,5 个自称在窄屏上分两行排布。 */
+'<div class="set-row">'+
+'<div class="set-row-main">'+
+'<span class="lab-ico" data-ico="language"></span>'+
+'<div><div class="lab">界面语言</div><div class="sub">切换应用的显示语言，立即生效</div></div>'+
+'</div>'+
+'<div class="seg seg-sm lang-seg" id="langSeg" data-i18n-skip>'+
+'<button data-value="zh-CN">简体中文</button>'+
+'<button data-value="en">English</button>'+
+'<button data-value="ja">日本語</button>'+
+'<button data-value="ru">Русский</button>'+
+'<button data-value="zh-TW">繁體中文</button>'+
+'</div>'+
+'</div>'+
 '<div class="set-row">'+
 '<div class="set-row-main">'+
 '<span class="lab-ico" data-ico="gesture"></span>'+

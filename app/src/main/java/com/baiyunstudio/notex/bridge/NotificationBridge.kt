@@ -6,6 +6,7 @@
  */
 package com.baiyunstudio.notex.bridge
 
+import com.baiyunstudio.notex.R
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -23,8 +24,8 @@ object NotificationBridge {
 
     private fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ch = NotificationChannel(CHANNEL_ID, "应用通知", NotificationManager.IMPORTANCE_DEFAULT)
-            ch.description = "备份文件位置、系统消息等提示"
+            val ch = NotificationChannel(CHANNEL_ID, ctx.getString(R.string.notification_channel_name), NotificationManager.IMPORTANCE_DEFAULT)
+            ch.description = ctx.getString(R.string.notification_channel_desc)
             manager(ctx).createNotificationChannel(ch)
         }
     }

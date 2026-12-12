@@ -1,7 +1,7 @@
 /*
 * @file       js/app.js
 * @description 应用初始化装配、偏好落地、启动页退场与入口分流
-* @version     4.12.5
+* @version     4.13.0
 */
 'use strict';
 /* @region 启动装配 */
@@ -56,6 +56,33 @@ if(typeof fitContent==='function'&&typeof editing!=='undefined'&&editing)fitCont
 toast('字号已调整');
 });
 fs.setByValue(settings.font);
+}
+/* 界面语言分段:选项文案是各语言的自称,不参与翻译(data-i18n-skip),
+   选中即调用 setLanguage,内部会回写明文偏好并通知各模块重绘。
+   settings.language 为 'auto' 时,分段控件不落在任何一项上——
+   这是有意的:'auto' 不是用户在这个控件里能选的值,
+   它只在用户从未手动选过语言时生效(跟随系统)。 */
+const _langSeg=$('#langSeg');
+if(_langSeg){
+/* 五种语言的自称,与 i18n.js 的 I18N_LOCALE_NAMES 同源;
+   toast 用 "已切换到 X" 的固定句式,后缀 X 是语言自称(endonym),
+   不随界面语言变化,避免用户看不懂自己刚选的语言名 */
+const _langToastNames={
+'zh-CN':'简体中文','en':'English','ja':'日本語','ru':'Русский','zh-TW':'繁體中文'
+};
+if(typeof _langSeg.setByValue!=='function'){
+makeSeg(_langSeg,function(v){
+if(typeof setLanguage!=='function')return;
+setLanguage(v,true);
+if(typeof applyI18n==='function')applyI18n(document);
+if(typeof relocalizeAll==='function')relocalizeAll();
+if(typeof renderAll==='function')renderAll();
+toast((typeof t==='function'?t('已切换到'):'已切换到')+(_langToastNames[v]||v));
+});
+}
+/* 'auto' 不是分段控件里的可选项(用户不能显式选"跟随系统"),
+   落点按当前生效语言归一;其余值包括 ja/ru/zh-TW 直接选中 */
+_langSeg.setByValue(settings.language==='auto'?i18nLang():settings.language);
 }
 const ss=$('#sideSeg');
 if(ss){

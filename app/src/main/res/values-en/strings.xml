@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @file strings.xml
+  @description English resource bundle (default locale override for `en`).
+              Mirrors every user-facing string in res/values/strings.xml.
+              Keep the two files in one-to-one correspondence; CI audits key parity.
+  @version 1.1.0
+-->
+<resources>
+    <string name="app_name">Note 𝗫</string>
+
+    <!-- AlbumBridge: image decoding failures -->
+    <string name="error_decode_failed">Failed to decode</string>
+    <string name="error_cannot_decode_image">Unable to decode image</string>
+
+    <!-- DownloadBridge: download and install prompts -->
+    <string name="notification_downloading_update">Downloading update package</string>
+    <string name="error_cannot_launch_installer">Unable to open the installer: </string>
+    <string name="error_unknown">Unknown error</string>
+    <string name="install_allow_then_retry">Allow this app to install apps, then come back and retry</string>
+    <string name="install_allow_in_app_settings">Allow installation in this app\'s settings</string>
+    <string name="install_allow_in_system_settings">Allow this app to install apps in system settings</string>
+    <string name="toast_download_started">Update download started</string>
+
+    <!-- NotificationBridge: notification channel -->
+    <string name="notification_channel_name">App notifications</string>
+    <string name="notification_channel_desc">Backup locations, system messages and other alerts</string>
+
+    <!-- WebAppBridge: system share sheet -->
+    <string name="action_share">Share</string>
+    <string name="action_share_file">Share file</string>
+</resources>

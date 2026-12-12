@@ -176,7 +176,7 @@ double-tap-to-exit.
 ### 2.5 Fire and forget
 
 - `toast(msg)`: `js/core/bridge.js` (wrapper), `js/features/backup/backupIO.js:344` (notification
-  click JavaScript: `webapp.toast('备份文件位于 BaiyunStudio.data/CloudNoteX/backup/');`),
+  click JavaScript: `webapp.toast('Backup saved to BaiyunStudio.data/CloudNoteX/backup/');`),
   `plugins/imageViewer.js:238-244` (`_toast`).
 - `notify(id,title,text,clickJs)` / `remove(id)`: `js/features/backup/backupIO.js:332-349`,
   notification ID 900001 (backup file location), where `clickJs` is executable JavaScript.

@@ -8,14 +8,17 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// 公共发布证书：全项目共用，位于 WebIDE/shared/签名/release.p12。
-// 密码只从环境变量读取，不写进版本库、不打印、不进命令行历史。
+// 发布签名：证书路径与口令全部从环境变量读取，绝不写进版本库。
+// 这样本地开发机、CI 与维护者机器的构建脚本完全一致，仓库里不存在任何
+// 本机绝对路径；缺少任一变量时 release 产物保持未签名，交给发布流程补签，
+// 而不是静默退回 debug 签名。
+//
 // 用法（一次会话内）：
+//   export NOTEX_KEYSTORE=/path/to/release.jks
 //   export NOTEX_STOREPASS='...' NOTEX_KEYPASS='...'
-//   gradle assembleRelease
-// 未提供密码时 release 构建会明确失败，而不是静默退回 debug 签名。
-val sharedSignDir = file("/storage/emulated/0/DeepSeek_Harness.data/WebIDE/shared/签名")
-val sharedKeystore = File(sharedSignDir, "release.jks")
+//   ./gradlew assembleRelease
+val keystorePath = System.getenv("NOTEX_KEYSTORE")
+val sharedKeystore = keystorePath?.takeIf { it.isNotBlank() }?.let { File(it) }
 val storePassEnv: String? = System.getenv("NOTEX_STOREPASS")
 val keyPassEnv: String? = System.getenv("NOTEX_KEYPASS")
 
@@ -59,11 +62,12 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // 有密码时用公共证书签；无密码时保持未签名的 release 产物，
-            // 交给 shared/签名/sign_apk.sh 补签，绝不悄悄退回 debug 签名。
+            // 未自定义混淆规则时只启用 Android 默认规则，避免引用不存在的文件导致构建失败。
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // 证书路径与口令齐备且文件存在时才签名；否则保持未签名产物，
+            // 由发布流程统一补签，绝不悄悄退回 debug 签名。
             signingConfig = if (storePassEnv != null && keyPassEnv != null &&
-                sharedKeystore.exists()
+                sharedKeystore?.exists() == true
             ) signingConfigs.getByName("shared") else null
         }
     }

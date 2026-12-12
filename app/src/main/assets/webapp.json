@@ -1,9 +1,9 @@
 {
   "图标": "asset/Image/icon/NoteX.icon.png",
   "名称": "Note 𝗫",
-  "包名": "xom.BaiyunStudio.NoteX",
-  "版名": "1.0.24_Beta",
-  "版号": "105555",
+  "包名": "com.baiyunstudio.notex",
+  "版名": "2.0.0-alpha01",
+  "版号": "1",
   "内容": "index.html",
   "全屏": false,
   "横屏": false,

@@ -84,3 +84,37 @@ chore: 清理构建脚本
 - 文档双语维护：`docs/zh-CN/` 与 `docs/en/` 同步更新，改一侧即改两侧。
 - 公共函数与桥接方法须注明参数含义、返回形态与失败时的行为。
 - 安全相关逻辑（加密、签名、路径拼接）必须有注释说明威胁与对策。
+
+## 十、本地化（多语言）
+
+应用支持五种语言，全部为一级语言：简体中文（基线）、English、日本語、Русский、繁體中文。
+
+### 新增或修改界面文案
+
+- Web 界面：直接在源码里写中文原文——中文原文就是翻译 key（gettext msgid 方案）。新增
+  文案后运行 `python3 scripts/i18n_build.py` 生成四个语言包；缺译时外文界面自动回退
+  中文，`scripts/i18n_audit.py` 会把未覆盖的短语列出来。
+- 修改译文：只改 `i18n/<语言>.json`，不要手改生成的 `i18n/<语言>.js`。
+- 原生界面：字符串放 `res/values/strings.xml`（中文基线）与
+  `res/values-{en,ja,ru,zh-TW}/strings.xml`（译文），键名不匹配或中文残留会被
+  `scripts/check_native_i18n.py` 拦下。
+- 运行中的语言切换：JS 渲染出的文本（toast、计数、拼接标签）由 `js/core/i18nDom.js`
+  冻结到渲染时的语言，切换语言时统一重译；用户内容（笔记、邮件正文）永不翻译。
+
+### 提交前校验
+
+```
+python3 scripts/i18n_build.py --check     # 四包 key 一致 + 覆盖率
+python3 scripts/check_native_i18n.py --check
+python3 scripts/i18n_audit.py --check
+```
+
+### 新增一种语言
+
+1. 在 `i18n/` 增加 `<lang>.json`，key 集与 `en.json` 完全一致；
+2. 在 `js/core/i18n.js` 的 `I18N_SUPPORTED`、`I18N_LOCALE_NAMES`、`i18nLocaleTag()`、
+   `i18nBoot.js` 的 `norm()`、`settingsSkeleton.js` 的语言分段、`skeleton.js` 的引导语言卡、
+   `app.js` 的 `_langToastNames` 登记；
+3. 增加 `res/values-<tag>/strings.xml`；
+4. 运行 `i18n_build.py` 与上面三个校验脚本；
+5. 在 README 的 Languages 章节补一句。

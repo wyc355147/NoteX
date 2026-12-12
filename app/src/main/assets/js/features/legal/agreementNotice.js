@@ -29,23 +29,30 @@ var v=localStorage.getItem('yunji.onboarded');
 return v!==null&&v!=='false';
 }catch(e){return false;}
 }
+/* 协议更新通知邮件：每个句子都以中文原文作为 i18n 键交给 t()，
+   中文环境下 t() 原样返回，英文环境下返回 en.json 里的译文。
+   这样邮件正文跟随界面语言，且不新增任何硬编码（键就是原有的中文句子）。
+   日期单独按语言选取：中文用 AGREEMENT_UPDATED_AT，英文用 AGREEMENT_UPDATED_AT_EN。 */
 function agreementNoticeMail(ver){
-var date=(typeof AGREEMENT_UPDATED_AT!=='undefined')?AGREEMENT_UPDATED_AT:'';
-var body='您好，Note 𝗫 的用户协议与隐私协议已更新（'+date+'）。'+'\n\n'+
-'本次主要变化：'+'\n'+
-'- 说明应用内「邮箱」是本地消息模块，不使用真实邮件服务；'+'\n'+
-'- 说明「检查更新」是唯一的网络行为，并披露会向 GitHub 发送哪些常规技术信息；'+'\n'+
-'- 补充应用锁与隐私空间的加密方式，以及密码为什么无法找回；'+'\n'+
-'- 补充备份责任、第三方组件与协议变更通知方式；'+'\n'+
-'- 联系邮箱统一为 wyc_355147@petalmail.com。'+'\n\n'+
-'完整正文可随时在「设置 → 关于 → 用户协议 / 隐私协议」查看。'+'\n'+
-'继续使用即视为接受更新后的协议；如不接受，可卸载本软件。'+'\n\n'+
-'—— 白云工作室-BaiyunStudio';
+var en=(typeof i18nLang==='function'&&i18nLang()==='en');
+var _t=(typeof t==='function')?t:function(k){return k;};
+var date=en?((typeof AGREEMENT_UPDATED_AT_EN!=='undefined')?AGREEMENT_UPDATED_AT_EN:'November 19, 2026')
+:((typeof AGREEMENT_UPDATED_AT!=='undefined')?AGREEMENT_UPDATED_AT:'');
+var body=_t('您好，Note 𝗫 的用户协议与隐私协议已更新（')+date+'）。'+'\n\n'+
+_t('本次主要变化：')+'\n'+
+_t('- 说明应用内「邮箱」是本地消息模块，不使用真实邮件服务；')+'\n'+
+_t('- 说明「检查更新」是唯一的网络行为，并披露会向 GitHub 发送哪些常规技术信息；')+'\n'+
+_t('- 补充应用锁与隐私空间的加密方式，以及密码为什么无法找回；')+'\n'+
+_t('- 补充备份责任、第三方组件与协议变更通知方式；')+'\n'+
+_t('- 联系邮箱统一为 wyc_355147@petalmail.com。')+'\n\n'+
+_t('完整正文可随时在「设置 → 关于 → 用户协议 / 隐私协议」查看。')+'\n'+
+_t('继续使用即视为接受更新后的协议；如不接受，可卸载本软件。')+'\n\n'+
+_t('—— 白云工作室-BaiyunStudio');
 return {
 slug:'agreement-'+ver,
 kind:'system',
-subject:'用户协议与隐私协议已更新',
-tags:['更新'],
+subject:_t('用户协议与隐私协议已更新'),
+tags:[_t('更新')],
 meta:{version:ver},
 body:body
 };

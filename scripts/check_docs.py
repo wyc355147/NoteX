@@ -7,8 +7,9 @@
 Three checks, each cheap enough to run on every push:
 
 1. Relative Markdown links resolve to an existing path.
-2. Documentation pairs stay aligned: every ``docs/en/X.md`` has ``docs/zh-CN/X.md``
-   and the mirror image of every root-level ``*.zh-CN.md``.
+2. Documentation pairs stay aligned: every ``docs/en/X.md`` has ``docs/zh-CN/X.md``,
+   the mirror image of every root-level ``*.zh-CN.md``, and every English GitHub
+   issue form in ``.github/ISSUE_TEMPLATE/`` has a ``.zh-CN`` counterpart.
 3. Source files open with the metadata block required by docs/en/development.md.
 
 Exit code is 0 when everything passes, 1 otherwise, so CI can gate on it.
@@ -112,6 +113,23 @@ def check_bilingual(verbose: bool) -> list[str]:
         if os.path.exists(os.path.join(ROOT, mirror)):
             if verbose:
                 print(f"  root pair ok: {name} <-> {mirror}")
+
+    # GitHub issue forms are contributor-facing too: every English form must
+    # have a Chinese twin so reporters can file in their own language.
+    forms = os.path.join(ROOT, ".github", "ISSUE_TEMPLATE")
+    if os.path.isdir(forms):
+        for name in sorted(os.listdir(forms)):
+            if not name.endswith(".yml") or name.endswith(".zh-CN.yml"):
+                continue
+            if name == "config.yml":
+                continue
+            mirror = name[: -len(".yml")] + ".zh-CN.yml"
+            if not os.path.exists(os.path.join(forms, mirror)):
+                errors.append(
+                    f".github/ISSUE_TEMPLATE/{name}: missing {mirror}"
+                )
+            elif verbose:
+                print(f"  issue form pair ok: {name} <-> {mirror}")
     return errors
 
 

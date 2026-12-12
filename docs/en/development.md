@@ -98,3 +98,42 @@ Common types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build
   it defends against and the countermeasure.
 - Documentation is maintained in both Chinese (`docs/zh-CN/`) and English (`docs/en/`). Keep the
   two in step: a change to one is a change to both.
+
+## 10. Localization (five languages)
+
+The app ships in five languages, all first-class: Simplified Chinese (baseline), English,
+Japanese, Russian and Traditional Chinese.
+
+### Adding or changing UI copy
+
+- Web UI: write the Chinese source text directly in the code — the Chinese string *is* the
+  translation key (gettext msgid approach). After adding copy, run
+  `python3 scripts/i18n_build.py` to regenerate the four locale packs; a missing translation
+  falls back to Chinese, and `scripts/i18n_audit.py` lists any uncovered phrase.
+- Editing translations: change only `i18n/<lang>.json`; never hand-edit the generated
+  `i18n/<lang>.js`.
+- Native UI: strings live in `res/values/strings.xml` (Chinese baseline) and
+  `res/values-{en,ja,ru,zh-TW}/strings.xml`; a missing key or a leftover Chinese literal is
+  rejected by `scripts/check_native_i18n.py`.
+- Live language switching: text rendered from JS (toasts, counters, composed labels) is frozen
+  to the language in effect when rendered and re-translated when the language changes
+  (`js/core/i18nDom.js`); user content (notes, mail bodies) is never translated.
+
+### Checks before committing
+
+```
+python3 scripts/i18n_build.py --check     # key parity across all four packs + coverage
+python3 scripts/check_native_i18n.py --check
+python3 scripts/i18n_audit.py --check
+```
+
+### Adding a language
+
+1. Add `i18n/<lang>.json` with exactly the same key set as `en.json`.
+2. Register the code in `I18N_SUPPORTED`, `I18N_LOCALE_NAMES` and `i18nLocaleTag()` in
+   `js/core/i18n.js`, in `norm()` in `i18nBoot.js`, in the Settings language segment
+   (`settingsSkeleton.js`), in the onboarding language cards (`skeleton.js`) and in
+   `_langToastNames` (`app.js`).
+3. Add `res/values-<tag>/strings.xml`.
+4. Run `i18n_build.py` plus the three checks above.
+5. Mention it in the README Languages section.

@@ -34,6 +34,15 @@ jobs:
       - name: Check links, bilingual pairs, and file headers
         run: python3 scripts/check_docs.py
 
+      - name: Check i18n translation coverage
+        run: python3 scripts/i18n_build.py --check
+
+      - name: Audit against hard-coded string baseline
+        run: python3 scripts/i18n_audit.py --check
+
+      - name: Check native localization (Kotlin + resources)
+        run: python3 scripts/check_native_i18n.py --check
+
   build:
     name: Assemble Debug
     runs-on: ubuntu-latest

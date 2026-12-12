@@ -65,6 +65,13 @@ font:600 12px var(--font-b);color:var(--ink2);transition:color var(--dur-slow) v
 .seg button svg{width:14px;height:14px}
 .seg-sm button{padding:6px 12px;font-size:11.5px}
 .seg-full{display:flex;width:100%}
+/* 语言选择器:5 种语言自称在窄屏上放不进一行,
+   改用无 thumb 的网格(3+2 两行),选中态用强调色背景表达。
+   makeSeg 在没有 .seg-thumb 时只切 is-on 类名,与本样式天然兼容。 */
+.lang-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%}
+.lang-seg button{padding:7px 4px;font-size:11px;min-width:0}
+.lang-seg button.is-on{color:var(--bg);background:var(--ink);border-radius:var(--r-xs)}
+@media (max-width:359px){.lang-seg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .btn{
 display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;cursor:pointer;
 border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);

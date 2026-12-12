@@ -27,10 +27,11 @@ return true;
 }
 window.__yunjiOnboarding=!_obReadFlag('onboarded')||!_obReadFlag('agreed');
 let _obReconsent=false;
-/* 四步总数:导航方式 → 账户信息 → 权限统一申请 → 协议。
-   重新同意协议(仅协议变更)只走协议步(第 4 步),进度条由 CSS 隐藏,
+/* 五步总数:语言 → 导航方式 → 账户信息 → 权限统一申请 → 协议。
+   语言放在第一步,让用户在进入任何界面前先定好语言;
+   重新同意协议(仅协议变更)只走协议步(第 5 步),进度条由 CSS 隐藏,
    所以下面的步数只用于完整引导的进度指示 */
-const OB_TOTAL=4;
+const OB_TOTAL=5;
 let _obStep=1;
 /* 第 2 步输入框的内存值:用户来回切步时输入内容不丢;
    不逐字写库,只在离开该步时提交一次(见 _obCommitProfile) */
@@ -65,10 +66,13 @@ function openAgreementSheet(type){
 const sheet=$('#obSheetOverlay');
 if(!sheet)return;
 _resetObSheetState();
-const title=(typeof AGREEMENT_TITLES!=='undefined'&&AGREEMENT_TITLES[type])||'';
-const body=(typeof AGREEMENTS!=='undefined'&&AGREEMENTS[type])||'';
+/* 协议正文按当前语言取:英文界面下必须显示英文协议,
+   不能让中文原文泄漏到"设置 → 关于 → 协议"面板。 */
+var _at=(typeof agreementTexts==='function')?agreementTexts():null;
+const title=(_at&&_at.titles&&_at.titles[type])||'';
+const body=(_at&&_at.bodies&&_at.bodies[type])||'';
 $('#obSheetTitle').textContent=title;
-$('#obSheetBody').innerHTML=body?md(body):'<p>协议内容未找到。</p>';
+$('#obSheetBody').innerHTML=body?md(body):'<p>'+t('协议内容未找到。')+'</p>';
 var sheetBody=$('#obSheetBody');
 if(sheetBody)sheetBody.scrollTop=0;
 var _so=document.getElementById('setOverlay');
@@ -87,7 +91,7 @@ _on($('#obSheetOverlay'),'click',e=>{if(e.target===$('#obSheetOverlay'))closeObS
    - 已经处于 active 的步不重复添加,避免初次进入时把入场动画打断重播;
    顶部三点进度同步更新:is-on 标当前步,is-done 标走过的步 */
 function _obSteps(){
-return [$('.ob-step-1'),$('.ob-step-2'),$('.ob-step-2b'),$('.ob-step-3')];
+return [$('.ob-step-lang'),$('.ob-step-1'),$('.ob-step-2'),$('.ob-step-2b'),$('.ob-step-3')];
 }
 function _obSyncProgress(){
 var p=$('#obProgress');
@@ -207,6 +211,39 @@ const ob=$('#onboard');
 if(!ob)return;
 document.body.classList.add('locked');
 _obReconsent=_obReadFlag('onboarded')&&!_obReadFlag('agreed');
+/* 第 1 步(新增):语言选择。
+   默认选中当前生效语言——换设备恢复或清除引导标志重走时,
+   用户已经设定的语言不该被重置成简体中文;
+   'auto' 先落到 systemLang() 归一后的值,与 i18nLang() 一致。
+   点击即调用 setLanguage(lang,true) 立即生效并持久化,
+   再 relocalizeAll + applyI18n 把已经渲染好的引导骨架整体翻成新语言。 */
+const langList=$('#obLangList');
+let pickedLang=(typeof i18nLang==='function')?i18nLang():'zh-CN';
+if(langList){
+function _obMarkLang(lang){
+langList.querySelectorAll('.ob-lang-card').forEach(function(c){
+var on=c.getAttribute('data-lang')===lang;
+c.classList.toggle('is-on',on);
+c.setAttribute('aria-checked',on?'true':'false');
+});
+}
+_obMarkLang(pickedLang);
+langList.addEventListener('click',function(e){
+var card=e.target.closest('.ob-lang-card');
+if(!card)return;
+var lang=card.getAttribute('data-lang');
+if(!lang)return;
+pickedLang=lang;
+_obMarkLang(lang);
+if(typeof setLanguage==='function'){
+setLanguage(lang,true);
+if(typeof applyI18n==='function')applyI18n(document);
+if(typeof relocalizeAll==='function')relocalizeAll();
+if(typeof renderAll==='function')renderAll();
+}
+});
+}
+_on($('#obNextLang'),'click',()=>{_obShowStep(2,false);});
 const opts=$('#obOptions');
 let picked=settings.nav||'gesture';
 if(opts){
@@ -217,9 +254,9 @@ picked=card.dataset.nav;
 opts.querySelectorAll('.nav-card').forEach(c=>c.classList.toggle('is-on',c===card));
 });
 }
-/* 第 1 步:导航方式 → 账户信息 */
-_on($('#obNext'),'click',()=>{_obShowStep(2,false);});
-/* 第 2 步:昵称与头像 */
+/* 第 2 步:导航方式 → 账户信息 */
+_on($('#obNext'),'click',()=>{_obShowStep(3,false);});
+/* 第 3 步:昵称与头像 */
 const nameInput=$('#obNameInput');
 if(nameInput){
 /* 已有自定义昵称时预填:清除引导标志或换设备恢复后重走引导,
@@ -246,7 +283,7 @@ if(e.key!=='Enter')return;
 e.preventDefault();
 blurActive();
 _obCommitProfile();
-_obShowStep(3,false);
+_obShowStep(4,false);
 });
 }
 _on($('#obAvaBtn'),'click',_obPickAvatar);
@@ -256,12 +293,12 @@ _on($('#obAvaBtn'),'click',_obPickAvatar);
 _on($('#obNext2'),'click',()=>{
 blurActive();
 _obCommitProfile();
-_obShowStep(3,false);
+_obShowStep(4,false);
 });
 _on($('#obSkip'),'click',()=>{
 blurActive();
 _obCommitProfile();
-_obShowStep(3,false);
+_obShowStep(4,false);
 });
 /* 第 2b 步:权限统一申请(只列清单,点哪项申请哪项) */
 _on($('#obPerms'),'click',e=>{
@@ -269,9 +306,9 @@ const btn=e.target.closest('.ob-perm');
 if(!btn)return;
 _obRequestPerm(btn.getAttribute('data-perm')||'');
 });
-_on($('#obNext3'),'click',()=>{_obShowStep(4,false);});
-_on($('#obSkipPerm'),'click',()=>{_obShowStep(4,false);});
-/* 第 3 步(协议):确认 */
+_on($('#obNext3'),'click',()=>{_obShowStep(5,false);});
+_on($('#obSkipPerm'),'click',()=>{_obShowStep(5,false);});
+/* 第 5 步(协议):确认 */
 const agreeCheck=$('#obAgreeCheck');
 const confirmBtn=$('#obConfirm');
 _on(agreeCheck,'change',()=>{confirmBtn.disabled=!agreeCheck.checked;});
@@ -288,8 +325,8 @@ finishOnboarding(picked,ob);
 _on(ob,'click',e=>{
 if(e.target.closest('[data-ob-back]'))obStepBack();
 });
-/* 重新同意协议:直接落在协议步,不经过前两步 */
-_obShowStep(_obReconsent?4:1,false);
+/* 重新同意协议:直接落在协议步(第 5 步),不经过前面各步 */
+_obShowStep(_obReconsent?5:1,false);
 _obSyncHello();
 _obSyncAvatar();
 _obSyncPerms();

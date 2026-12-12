@@ -1,7 +1,7 @@
 /*
 * @file       js/resources/icons.js
 * @description SVG图标库与勾选图形公有资源
-* @version     1.13.0
+* @version     1.14.0
 */
 'use strict';
 /* @region 图标构建器与图标库 */
@@ -37,6 +37,9 @@ chev:I('<path d="m6 9 6 6 6-6"/>'),
 expand:I('<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>'),
 compress:I('<path d="M3 8h3a2 2 0 0 0 2-2V3M21 8h-3a2 2 0 0 1-2 2V3M3 16h3a2 2 0 0 0 2 2v3M21 16h-3a2 2 0 0 0-2 2v3"/>'),
 sliders:I('<path d="M4 8h9M17 8h3M4 16h4M12 16h8"/><circle cx="15" cy="8" r="2"/><circle cx="10" cy="16" r="2"/>'),
+/* 语言设置入口图标:地球+经纬线,国际通用的"语言/地区"语义;
+   与 globe(若存在)区分:此处只用三条纬线与一条经线,16px 下仍可辨 */
+language:I('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z"/>'),
 
 /* —— 内容编辑图标 —— */
 share:I('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'),

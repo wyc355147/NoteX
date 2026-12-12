@@ -7,6 +7,7 @@
  */
 package com.baiyunstudio.notex.bridge
 
+import com.baiyunstudio.notex.R
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -145,7 +146,7 @@ class WebAppBridge(
             putExtra(Intent.EXTRA_TEXT, text)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        ctx.startActivity(Intent.createChooser(intent, "分享").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        ctx.startActivity(Intent.createChooser(intent, ctx.getString(R.string.action_share)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
     } catch (_: Exception) {
         false
@@ -170,7 +171,7 @@ class WebAppBridge(
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                ctx.startActivity(Intent.createChooser(intent, "分享文件").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                ctx.startActivity(Intent.createChooser(intent, ctx.getString(R.string.action_share_file)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } catch (_: Exception) {
             }
         }
@@ -385,7 +386,7 @@ class WebAppBridge(
                     if (isApkUrl(url)) {
                         val name = url.substringAfterLast('/').substringBefore('?').ifEmpty { "update.apk" }
                         download.start(url, name, "")
-                        toast("已开始下载更新包")
+                        toast(ctx.getString(R.string.toast_download_started))
                     } else {
                         browse(url)
                     }

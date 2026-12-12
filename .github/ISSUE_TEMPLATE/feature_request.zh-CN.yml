@@ -1,0 +1,72 @@
+# @file feature_request.zh-CN.yml
+# @description 中文功能建议 Issue 表单
+# @version 1.0.0
+name: 功能建议
+description: 提出一项新能力或行为变更
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        功能建议会开启一场设计讨论。你描述**问题**越精确、而不是直接给出方案，
+        最终越可能得到适合本项目的结果。
+
+        请注意项目的长期约束：应用**完全离线**运行，原生层**不持有业务数据**，
+        UI 由 WebView 承载。需要联网调用或原生数据存储的请求，必须说明为何要放宽该约束。
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue 与讨论，确认不是重复请求
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 遇到的问题
+      description: 目前你想做、但应用很难或无法做到的事是什么？
+      placeholder: "当笔记超过几百条时，我无法 ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的方案
+      description: 你希望发生什么？欢迎草图与原型。
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+      description: 其他思路、现有变通做法，或其他应用如何处理
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 领域
+      options:
+        - 笔记与编辑器
+        - 标签与搜索
+        - 邮箱
+        - 备份与数据管理
+        - 应用锁与隐私
+        - 外观与个性化
+        - 相册与文件选择
+        - 构建、工具或文档
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+    validations:
+      required: false

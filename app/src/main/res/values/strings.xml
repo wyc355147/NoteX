@@ -1,9 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   @file strings.xml
-  @description 应用文案基线：应用显示名称
-  @version 1.0.0
+  @description 应用文案基线（中文，默认）。英文文案见 res/values-en/strings.xml。
+              所有面向用户展示的原生层文案必须定义在此，禁止在 Kotlin 代码中硬编码。
+  @version 1.1.0
 -->
 <resources>
     <string name="app_name">Note 𝗫</string>
+
+    <!-- AlbumBridge：图片解码失败 -->
+    <string name="error_decode_failed">解码失败</string>
+    <string name="error_cannot_decode_image">无法解码图片</string>
+
+    <!-- DownloadBridge：下载与安装提示 -->
+    <string name="notification_downloading_update">正在下载更新包</string>
+    <string name="error_cannot_launch_installer">无法调起安装器：</string>
+    <string name="error_unknown">未知错误</string>
+    <string name="install_allow_then_retry">请允许本应用安装应用，然后返回重试</string>
+    <string name="install_allow_in_app_settings">请在本应用设置中允许安装应用</string>
+    <string name="install_allow_in_system_settings">请到系统设置中允许本应用安装应用</string>
+    <string name="toast_download_started">已开始下载更新包</string>
+
+    <!-- NotificationBridge：通知渠道 -->
+    <string name="notification_channel_name">应用通知</string>
+    <string name="notification_channel_desc">备份文件位置、系统消息等提示</string>
+
+    <!-- WebAppBridge：系统分享面板 -->
+    <string name="action_share">分享</string>
+    <string name="action_share_file">分享文件</string>
 </resources>

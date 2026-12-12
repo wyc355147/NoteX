@@ -1,7 +1,7 @@
 <!--
 * @file       index.html
 * @description Note 𝗫 笔记应用主入口，页面骨架与资源装配
-* @version     4.20.1
+* @version     4.21.0
 -->
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
@@ -20,6 +20,10 @@
      已废弃:yunji.settings 经 store.set 加密,JSON.parse 必然失败,
      该分支属死代码,只会让两个入口的主题判定规则长期漂移。 -->
 <script src="js/core/themeBoot.js"></script>
+<!-- 首帧语言抢占:与主题抢占同理,必须在骨架注入之前确定语言,
+     否则骨架先按中文渲染、随后再被整体翻成英文,出现"中文闪一下变英文";
+     它读取明文偏好 yunji.lang 与系统语言,最终权威来源仍是 settings.language -->
+<script src="js/core/i18nBoot.js"></script>
 
 <script>
 try{
@@ -123,9 +127,22 @@ try{location.replace('lock.html');}catch(e){location.href='lock.html';}
         浮层菜单、对话框、引导页与协议面板;
      2. editorSkeleton 次之,注入编辑器浮层与格式菜单;
      3. settingsSkeleton 最后,注入设置面板; -->
+<!-- 国际化必须在骨架注入之前就绪:
+     骨架脚本用 insertAdjacentHTML 一次性写入整页界面文案,
+     若 i18n 内核晚于骨架加载,首帧必然先出中文;
+     语言包(en.js)以普通 script 提供 window.__NOTEX_LOCALES__,
+     不发起任何请求,离线可用。 -->
+<script src="i18n/en.js"></script>
+<script src="i18n/ja.js"></script>
+<script src="i18n/ru.js"></script>
+<script src="i18n/zh-TW.js"></script>
+<script src="js/core/i18n.js"></script>
 <script src="js/shell/skeleton.js"></script>
 <script src="js/shell/editorSkeleton.js"></script>
 <script src="js/shell/settingsSkeleton.js"></script>
+<!-- i18nDom 必须在骨架之后加载:它加载完立即对已渲染的骨架做一次
+     本地化,并把 MutationObserver 挂上,后续动态插入的节点由它兜住 -->
+<script src="js/core/i18nDom.js"></script>
 <!-- @endregion -->
 <!-- @region 脚本装配 -->
 <!-- 加载顺序约束(关键,新增模块须置于其依赖之后,违反将导致运行时错误或静默失效):

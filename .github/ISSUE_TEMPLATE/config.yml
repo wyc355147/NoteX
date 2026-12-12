@@ -3,12 +3,24 @@
 # @version 1.0.0
 blank_issues_enabled: false
 contact_links:
-  - name: Security vulnerability
+  - name: Security vulnerability / 安全漏洞
     url: https://github.com/wyc355147/NoteX/security/advisories/new
-    about: Report privately. Never open a public issue for a security problem.
-  - name: Questions and general discussion
+    about: Report privately. Never open a public issue for a security problem. / 请私下报告，切勿公开 Issue。
+  - name: Bug report / 缺陷报告
+    url: https://github.com/wyc355147/NoteX/issues/new?template=bug_report.yml
+    about: English bug report form. / 英文缺陷报告表单。
+  - name: 缺陷报告（中文）
+    url: https://github.com/wyc355147/NoteX/issues/new?template=bug_report.zh-CN.yml
+    about: 中文缺陷报告表单。
+  - name: Feature request / 功能建议
+    url: https://github.com/wyc355147/NoteX/issues/new?template=feature_request.yml
+    about: English feature request form. / 英文功能建议表单。
+  - name: 功能建议（中文）
+    url: https://github.com/wyc355147/NoteX/issues/new?template=feature_request.zh-CN.yml
+    about: 中文功能建议表单。
+  - name: Questions and general discussion / 问题与讨论
     url: https://github.com/wyc355147/NoteX/discussions
-    about: Ask how something works, or discuss an idea before filing a request.
-  - name: Documentation
-    url: https://github.com/wyc355147/NoteX/tree/main/docs/en
-    about: Architecture, bridge contract, development conventions, and licences.
+    about: Ask how something works, or discuss an idea before filing a request. / 提问或先讨论想法。
+  - name: Documentation / 文档
+    url: https://github.com/wyc355147/NoteX/tree/main/docs
+    about: Architecture, bridge contract, development conventions, and licences (EN / 中文). / 架构、契约、规范与许可证。

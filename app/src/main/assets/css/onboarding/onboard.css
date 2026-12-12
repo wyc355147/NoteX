@@ -32,6 +32,28 @@ html[data-ob="done"] .onboard{display:none}
 body.ob-pick .onboard{z-index:1090}
 .ob-options{display:flex;flex-direction:column;gap:12px}
 .ob-confirm,.ob-next{width:100%;padding:var(--sp-4);font-size:14.5px}
+/* @region 语言选择步骤(v2.0 新增)
+   引导第一步:5 种语言自称列表,选中态用强调色描边 + 勾选徽标;
+   每项还能显示一行语言归属提示(如 English 下的"英语"),
+   让不懂该语言的用户也能认出它是什么语言。 */
+.ob-lang-globe{width:44px;height:44px;color:var(--accent);margin:0 auto}
+.ob-lang-list{display:flex;flex-direction:column;gap:8px}
+.ob-lang-card{
+position:relative;display:flex;align-items:center;gap:10px;width:100%;
+padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);
+background:var(--surface);text-align:left;cursor:pointer;
+transition:border-color var(--dur-base) var(--ease),background var(--dur-base) var(--ease),transform var(--dur-base) var(--ease);
+}
+.ob-lang-card:hover{border-color:var(--accent)}
+.ob-lang-card:active{transform:scale(.99)}
+.ob-lang-card.is-on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.ob-lang-name{font:600 14.5px var(--font-b);color:var(--ink)}
+.ob-lang-native{font:400 11.5px var(--font-b);color:var(--ink2)}
+.ob-lang-check{margin-left:auto;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);color:transparent}
+.ob-lang-card.is-on .ob-lang-check{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.ob-lang-check svg,.ob-lang-check [data-ico]{width:12px;height:12px}
+html[data-eff=dark] .ob-lang-card.is-on .ob-lang-check{color:#17120c}
+/* @endregion */
 /* @endregion */
 /* @region 步骤进度指示 */
 /* 三个圆点,当前步拉成胶囊:
@@ -75,6 +97,7 @@ color:var(--accent);font:600 13.5px var(--font-b);cursor:pointer;transition:var(
 .ob-confirm:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
 /* 重新同意协议时只走第 3 步(协议),第 1、2 步与进度条、返回按钮一并隐藏:
    这类用户资料早已填过,不应该让他们再走一遍账户步骤 */
+html[data-ob="reconsent"] .ob-step-lang,
 html[data-ob="reconsent"] .ob-step-1,
 html[data-ob="reconsent"] .ob-step-2,
 html[data-ob="reconsent"] .ob-step-2b{display:none}

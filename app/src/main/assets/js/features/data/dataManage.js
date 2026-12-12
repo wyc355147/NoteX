@@ -43,7 +43,7 @@ scrollMemory:false,scrollMemoryTrash:false,scrollMemoryMail:false,scrollMemoryMo
 ctxFocus:true,doubleBack:true,quickScroll:true,quickScrollReverse:false,indentFirst:true,indentOptimize:true,
 newFocus:'title',smartPunctuation:true,shareMode:'text',shareFormat:'auto',shareThreshold:200,
 privacyQuickIn:false,trashDays:'30',trashExpireWarn:false,trashClearNotice:false,
-autoCheckUpdate:true
+autoCheckUpdate:true,language:'auto'
 };
 var DM_UI_DEFAULTS={sort:'updated',view:'grid'};
 /* 笔记标记色板默认值,与 js/resources/colorStore.js 的 DEFAULT_NOTE_COLORS 一致 */

@@ -7,6 +7,7 @@
  */
 package com.baiyunstudio.notex.bridge
 
+import com.baiyunstudio.notex.R
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -156,14 +157,15 @@ class AlbumBridge(private val env: BridgeEnv, private val scope: CoroutineScope)
             val out = try {
                 imageToDataUrl(path, edge.coerceIn(160, 4096), quality.coerceIn(30, 100))
             } catch (e: Exception) {
-                "ERROR:" + (e.message ?: "解码失败")
+                "ERROR:" + (e.message ?: env.activity.getString(R.string.error_decode_failed))
             }
             emit(cbName, out)
         }
     }
 
     private fun imageToDataUrl(path: String, edge: Int, quality: Int): String {
-        val dst = decodeSampled(path, edge) ?: return "ERROR:无法解码图片"
+        val dst = decodeSampled(path, edge)
+            ?: return "ERROR:" + env.activity.getString(R.string.error_cannot_decode_image)
         val bos = ByteArrayOutputStream()
         dst.compress(Bitmap.CompressFormat.JPEG, quality, bos)
         bos.close()

@@ -1,7 +1,7 @@
 <!--
 * @file       privacy.html
 * @description 隐私系统独立页面：与主系统隔离的加密笔记环境
-* @version     1.11.0
+* @version     1.12.0
 -->
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
@@ -20,6 +20,10 @@
      2) 只缓存生效值,auto 被压平,系统主题变化后与主系统判定不一致。
      现与 index.html、lock.html 共用同一套解析规则,三处入口首屏主题严格同步。 -->
 <script src="js/core/themeBoot.js"></script>
+<!-- 首帧语言抢占:与主题抢占同理,必须在骨架注入之前确定语言,
+     否则隐私系统会先按中文渲染、随后整体翻成英文,出现"中文闪一下变英文";
+     它读取明文偏好 yunji.lang 与系统语言,最终权威来源仍是 settings.language -->
+<script src="js/core/i18nBoot.js"></script>
 <!-- @region 隐私系统准入 -->
 <!-- 隐私未启用时直接返回主系统:
      本页面仅在隐私系统已启用时可访问,任何绕过主系统设置直接访问的行为
@@ -118,9 +122,22 @@ try{location.replace('lock.html');}catch(e){location.href='lock.html';}
 <!-- @region 页面骨架装配 -->
 <!-- 装配顺序与 index.html 保持一致:骨架脚本依赖的 DOM 由它们自身注入,
      privacy 脚本在此之后加载,因此隐私门禁可直接使用完整骨架 -->
+<!-- 国际化必须在骨架注入之前就绪:
+     骨架脚本用 insertAdjacentHTML 一次性写入整页界面文案,
+     若 i18n 内核晚于骨架加载,首帧必然先出中文;
+     语言包(en.js)以普通 script 提供 window.__NOTEX_LOCALES__,
+     不发起任何请求,离线可用。装配顺序与 index.html 完全一致。 -->
+<script src="i18n/en.js"></script>
+<script src="i18n/ja.js"></script>
+<script src="i18n/ru.js"></script>
+<script src="i18n/zh-TW.js"></script>
+<script src="js/core/i18n.js"></script>
 <script src="js/shell/skeleton.js"></script>
 <script src="js/shell/editorSkeleton.js"></script>
 <script src="js/shell/settingsSkeleton.js"></script>
+<!-- i18nDom 必须在骨架之后加载:它加载完立即对已渲染的骨架做一次
+     本地化,并把 MutationObserver 挂上,后续动态插入的节点由它兜住 -->
+<script src="js/core/i18nDom.js"></script>
 <!-- @endregion -->
 <!-- @region 脚本装配 -->
 <!-- 加载顺序与 index.html 一致,仅新增三个隐私模块:

@@ -349,18 +349,19 @@ typeof webapp.pickfile==='function';
 const _NOTIFY_ID_PATH=900001;
 function _notifyBackupPath(action){
 if(typeof webapp.notify!=='function')return;
-var hint=action==='export'
+var _t=(typeof t==='function')?t:function(k){return k;};
+var hint=_t(action==='export'
 ?'可在文件管理器中查看已导出的备份文件。'
-:'请在文件管理器中打开该路径，选择 .nox 文件。';
+:'请在文件管理器中打开该路径，选择 .nox 文件。');
 try{
 /* 路径文案跟随实际目录动态生成:
    Android 11+ 分区存储下公共目录不可写,原生 getdira() 已返回应用专属外部目录,
    硬编码旧路径会让用户按提示去文件管理器里找一个不存在的文件夹 */
 webapp.notify(
 _NOTIFY_ID_PATH,
-'Note 𝗫 · 备份文件位置',
-'备份文件位于:'+EXT_BACKUP_DIR+'。'+hint,
-"webapp.toast('备份文件位于 '+EXT_BACKUP_DIR);"
+_t('Note 𝗫 · 备份文件位置'),
+_t('备份文件位于:')+EXT_BACKUP_DIR+((typeof i18nLang==='function'&&i18nLang()==='en')?'. ':'。')+hint,
+'webapp.toast('+JSON.stringify(_t('备份文件位于 ')+EXT_BACKUP_DIR)+');'
 );
 }catch(e){}
 }
@@ -517,22 +518,22 @@ pub=webapp.exportPublic(EXT_BACKUP_DIR+name,name)||'';
 }
 }catch(e){pub='';}
 if(pub){
-toast('已导出：'+pub);
+toast(_t('已导出：')+pub);
 try{
 if(typeof webapp.notify==='function'){
 /* 通知的点击动作必须是可独立求值的 JS 片段:不能引用此函数作用域里的局部变量,
    所以把路径直接内联进字符串字面量 */
-var jsTip='webapp.toast('+JSON.stringify('备份位于 '+pub)+');';
+var jsTip='webapp.toast('+JSON.stringify(_t('备份位于 ')+pub)+');';
 webapp.notify(
 _NOTIFY_ID_PATH,
-'Note 𝗫 · 备份已导出',
-'备份文件已保存到「'+pub+'」\n可用任意文件管理器打开或转存，卸载应用也不会丢失。',
+_t('Note 𝗫 · 备份已导出'),
+_t('备份文件已保存到「')+pub+_t('」\n可用任意文件管理器打开或转存，卸载应用也不会丢失。'),
 jsTip
 );
 }
 }catch(e){}
 }else{
-toast('已导出至 '+name);
+toast(_t('已导出至 ')+name);
 }
 return;
 }

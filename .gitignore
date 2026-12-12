@@ -44,5 +44,9 @@ captures/
 # 本机构建覆盖（绝对路径/工具链，不进仓库）
 gradle-local.properties
 
+# Python 缓存（本地脚本运行产物，不进仓库）
+__pycache__/
+*.py[cod]
+
 # 临时草稿
 .tmp/

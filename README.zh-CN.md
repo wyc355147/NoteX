@@ -50,7 +50,15 @@ Note 𝗫 是一款面向个人的 Android 笔记应用：快速记录、按标�
 - 原生层与前端的方法契约：[`docs/zh-CN/bridge-contract.md`](docs/zh-CN/bridge-contract.md)
 - 代码与提交规范：[`docs/zh-CN/development.md`](docs/zh-CN/development.md)
 - 第三方组件与许可证：[`docs/zh-CN/third-party.md`](docs/zh-CN/third-party.md)
+- 双仓库模型、语言策略与发布检查单：[`docs/zh-CN/repository-guide.md`](docs/zh-CN/repository-guide.md)
 - 文档总索引：[`docs/README.md`](docs/README.md)
+
+## 语言
+
+应用同时提供**简体中文与英文**，两种语言都是一等公民。在设置中可选择语言
+（`auto | zh-CN | en`）；`auto` 跟随系统语言，首帧在渲染前即确定语言，绝不会先闪中文再切英文。
+原生文案以键的形式放在 `res/values/` 与 `res/values-en/`，Web UI 通过 `i18n/en.json` 与
+`i18n/en.js` 翻译。CI 会验证两层语言资源始终完整且保持同步。
 
 ## 构建
 

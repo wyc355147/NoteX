@@ -274,9 +274,29 @@ document.body.insertAdjacentHTML('beforeend',
    再叠一个数字只是把同一个信息说两遍,还会把视线从标题上拉走。
    aria-hidden:进度是纯装饰,步骤语义由各步标题承载,不该被读屏重复播报 */
 '<div class="ob-progress" id="obProgress" aria-hidden="true">'+
-'<i class="is-on"></i><i></i><i></i><i></i>'+
+'<i class="is-on"></i><i></i><i></i><i></i><i></i>'+
 '</div>'+
-'<div class="ob-step ob-step-1 is-active">'+
+/* 第 1 步(新增):语言选择。
+   作为引导第一步,让用户在进入任何界面前先定好语言,
+   避免后面的导航/账户/权限/协议各步先渲染中文再整体翻成外文的闪变。
+   选项顺序与 i18n.js 的 I18N_LOCALE_NAMES 一致:
+   简体中文 → English → 日本語 → Русский → 繁體中文;
+   每个选项显示语言自称(endonym),而非被当前语言翻译后的名字,
+   这样用户在任何语言界面下都能认出自己的语言。 */
+'<div class="ob-step ob-step-lang is-active">'+
+'<svg class="ob-lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg>'+
+'<h2 class="ob-title" data-i18n="选择您的语言">选择您的语言</h2>'+
+'<p class="ob-desc" data-i18n="选择应用中使用的语言，之后可随时更改">选择应用中使用的语言，之后可随时更改</p>'+
+'<div class="ob-lang-list" id="obLangList" role="radiogroup" aria-label="Language">'+
+'<button class="ob-lang-card ripple is-on" type="button" role="radio" aria-checked="true" data-lang="zh-CN"><span class="ob-lang-name" data-i18n-skip>简体中文</span><span class="ob-lang-native">简体中文</span><span class="ob-lang-check"><span data-ico="check"></span></span></button>'+
+'<button class="ob-lang-card ripple" type="button" role="radio" aria-checked="false" data-lang="en"><span class="ob-lang-name" data-i18n-skip>English</span><span class="ob-lang-native">英语</span><span class="ob-lang-check"><span data-ico="check"></span></span></button>'+
+'<button class="ob-lang-card ripple" type="button" role="radio" aria-checked="false" data-lang="ja"><span class="ob-lang-name" data-i18n-skip>日本語</span><span class="ob-lang-native">日语</span><span class="ob-lang-check"><span data-ico="check"></span></span></button>'+
+'<button class="ob-lang-card ripple" type="button" role="radio" aria-checked="false" data-lang="ru"><span class="ob-lang-name" data-i18n-skip>Русский</span><span class="ob-lang-native">俄语</span><span class="ob-lang-check"><span data-ico="check"></span></span></button>'+
+'<button class="ob-lang-card ripple" type="button" role="radio" aria-checked="false" data-lang="zh-TW"><span class="ob-lang-name" data-i18n-skip>繁體中文</span><span class="ob-lang-native">繁体中文</span><span class="ob-lang-check"><span data-ico="check"></span></span></button>'+
+'</div>'+
+'<button class="btn btn-accent ripple ob-next" id="obNextLang" data-i18n="下一步">下一步</button>'+
+'</div>'+
+'<div class="ob-step ob-step-1">'+
 '<div class="ob-options" id="obOptions">'+
 '<button class="nav-card ripple is-on" data-nav="gesture">'+
 '<div class="nav-preview">'+

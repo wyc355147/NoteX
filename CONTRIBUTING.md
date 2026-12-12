@@ -63,6 +63,26 @@ that most often need correcting:
 5. **Bilingual docs.** A change to `docs/en/` needs the matching change in `docs/zh-CN/`, and the
    other way round.
 6. **Comments explain why.** Source comments are in Chinese and explain intent, not mechanics.
+7. **Bilingual UI.** Every user-facing string must live in a resource: web strings in
+   `i18n/en.json`, native strings in **both** `res/values/strings.xml` and
+   `res/values-en/strings.xml`. Never inline a visible literal in code. CI fails on a missing
+   translation or an unaligned key, so the English build can never fall back to Chinese.
+
+## Self-checks before a pull request
+
+Run the full suite locally before opening a PR — CI runs the same commands:
+
+```bash
+python3 scripts/check_docs.py                 # links, doc pairs, file headers
+python3 scripts/i18n_build.py --check         # web translations 100% complete
+python3 scripts/i18n_audit.py --check         # no new hard-coded UI strings
+python3 scripts/check_native_i18n.py --check  # no Kotlin literals; values/values-en aligned
+./gradlew assembleDebug
+```
+
+The GitHub repository is a generated, release-only copy: maintainers regenerate it with
+`scripts/export_release_repo.py --verify`; contributors never hand-edit it. See
+[`docs/en/repository-guide.md`](docs/en/repository-guide.md) for the full model.
 
 ## Pull requests
 

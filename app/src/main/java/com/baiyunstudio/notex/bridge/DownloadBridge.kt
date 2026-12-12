@@ -6,6 +6,7 @@
  */
 package com.baiyunstudio.notex.bridge
 
+import com.baiyunstudio.notex.R
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -54,7 +55,7 @@ class DownloadBridge(private val env: BridgeEnv) {
             val dm = ctx.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
             val req = DownloadManager.Request(Uri.parse(url)).apply {
                 setTitle(safeName)
-                setDescription("正在下载更新包")
+                setDescription(ctx.getString(R.string.notification_downloading_update))
                 setNotificationVisibility(
                     DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
                 )
@@ -105,8 +106,8 @@ class DownloadBridge(private val env: BridgeEnv) {
      * 因此这里先探测授权状态，未授权直接跳设置页并给出明确提示。
      */
     fun install(path: String): Boolean {
+        val ctx = env.activity
         return try {
-            val ctx = env.activity
             val f = File(path)
             if (!f.exists()) return false
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
@@ -124,7 +125,8 @@ class DownloadBridge(private val env: BridgeEnv) {
             ctx.startActivity(i)
             true
         } catch (e: Exception) {
-            toast("无法调起安装器：" + (e.message ?: "未知错误"))
+            toast(ctx.getString(R.string.error_cannot_launch_installer) +
+                (e.message ?: ctx.getString(R.string.error_unknown)))
             false
         }
     }
@@ -145,7 +147,7 @@ class DownloadBridge(private val env: BridgeEnv) {
                 Uri.parse("package:${ctx.packageName}")
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             ctx.startActivity(i)
-            toast("请允许本应用安装应用，然后返回重试")
+            toast(ctx.getString(R.string.install_allow_then_retry))
         } catch (_: Exception) {
             // 少数 ROM 没有该设置页，退回到应用详情页
             try {
@@ -155,9 +157,9 @@ class DownloadBridge(private val env: BridgeEnv) {
                         Uri.parse("package:${ctx.packageName}")
                     ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
-                toast("请在本应用设置中允许安装应用")
+                toast(ctx.getString(R.string.install_allow_in_app_settings))
             } catch (_: Exception) {
-                toast("请到系统设置中允许本应用安装应用")
+                toast(ctx.getString(R.string.install_allow_in_system_settings))
             }
         }
     }

@@ -14,6 +14,7 @@
 | [architecture.md](architecture.md) | 分层职责、桥接设计、构建环境、风险与取舍 |
 | [bridge-contract.md](bridge-contract.md) | `window.webapp` 全部方法：签名、调用点、降级路径与 `runJava` 脚本 |
 | [development.md](development.md) | 文件头、命名、技术栈约束、提交格式、文档规则 |
+| [repository-guide.md](repository-guide.md) | 双仓库模型、语言策略、自检套件、发布检查单 |
 | [third-party.md](third-party.md) | 依赖与许可证 |
 
 ## English
@@ -23,6 +24,7 @@
 | [architecture.md](../en/architecture.md) | Layer responsibilities, bridge design, build environment, risks, and trade-offs |
 | [bridge-contract.md](../en/bridge-contract.md) | Every `window.webapp` method: signature, call sites, degradation path, and the `runJava` scripts |
 | [development.md](../en/development.md) | File headers, naming, stack constraints, commit format, documentation rules |
+| [repository-guide.md](../en/repository-guide.md) | Two-repository model, language policy, self-check suite, release checklist |
 | [third-party.md](../en/third-party.md) | Dependencies and their licences |
 
 ## 阅读顺序
