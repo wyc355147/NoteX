@@ -1,6 +1,6 @@
 /*
  * @file KeystoreBridge.kt
- * @description 设备密钥加固（规划 2.5）：把前端设备级密钥的存储从 localStorage
+ * @description 设备密钥加固：把前端设备级密钥的存储从 localStorage
  *              迁移到 Android Keystore 保护的密文，杜绝同源脚本直接读取明文密钥。
  * @version 1.0.0
  */

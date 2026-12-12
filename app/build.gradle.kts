@@ -22,13 +22,13 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        // 包名/版本按用户 m01241 决策保留新值：旧包名会与已装 Webapp 版签名冲突无法覆盖
+        // 包名沿用 com.baiyunstudio.notex：旧包名会与已装 Webapp 版签名冲突，无法覆盖升级
         applicationId = "com.baiyunstudio.notex"
-        minSdk = 24          // 规划 1.2：脱离 Webapp SDK28 限制
+        minSdk = 24          // 覆盖 Android 7.0 及以上
         targetSdk = 35
         versionCode = 1
-        versionName = "2.0.0-alpha01"  // 规划 1.5：迁移后首个测试版
-        resourceConfigurations += listOf("zh", "en", "ru", "ja", "zh-rTW")  // 规划 2.4 多语言预留
+        versionName = "2.0.0-alpha01"  // 首个预发布版本
+        resourceConfigurations += listOf("zh", "en", "ru", "ja", "zh-rTW")  // 预留多语言资源
     }
 
     signingConfigs {

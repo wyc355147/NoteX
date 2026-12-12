@@ -251,7 +251,7 @@ class WebAppBridge(
         }
     }
 
-    // ---------- 内置下载器（规划 2.9） ----------
+    // ---------- 内置下载器 ----------
     //
     // 迁移前 updDownload() 用 ACTION_VIEW 把 APK 直链交给系统浏览器/第三方下载器，
     // 用户被切出应用。这里改为应用内下载，完成后再拉起系统安装器。
@@ -266,7 +266,7 @@ class WebAppBridge(
     /** 拉起系统安装器安装已下载的 APK */
     @JavascriptInterface fun installApk(path: String): Boolean = download.install(path)
 
-    // ---------- 设备密钥加固（规划 2.5） ----------
+    // ---------- 设备密钥加固 ----------
     //
     // 前端 crypto.js 的 deviceKeyBytes() 目前从 localStorage['yunji.dk.v2'] 取 32 字节明文密钥。
     // 这里提供 Keystore 托管版本：密钥本体由系统安全硬件保护，磁盘上只有密文。
@@ -375,7 +375,7 @@ class WebAppBridge(
                 }
                 // ---- 打开外链：Intent ACTION_VIEW + Uri.parse("url") ----
                 //
-                // 规划 2.9：更新包（.apk 直链）不再交给系统浏览器/第三方下载器，
+                // 更新包（.apk 直链）不再交给系统浏览器/第三方下载器，
                 // 改由应用内 DownloadManager 下载，完成后再拉起系统安装器。
                 // 前端 updOpenUrl 走的正是 ACTION_VIEW，因此在这里拦截即可，
                 // 前端代码一行都不用改。

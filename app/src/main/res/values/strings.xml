@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   @file strings.xml
-  @description 应用文案基线：应用名严格沿用迁移前 webapp.json 的名称 Note X（用户 m01226 硬约束）
+  @description 应用文案基线：应用显示名称
   @version 1.0.0
 -->
 <resources>

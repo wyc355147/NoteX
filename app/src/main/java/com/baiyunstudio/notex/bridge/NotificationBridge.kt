@@ -1,7 +1,7 @@
 /*
  * @file NotificationBridge.kt
  * @description 系统通知兼容实现，等价替代 webapp.notify(id,title,text,clickJs)/remove(id)。
- *              clickJs 存于 PendingIntent，点击时经 MainActivity 执行（规划 2.11 通知汇总）。
+ *              clickJs 存于 PendingIntent，点击时经 MainActivity 执行。
  * @version 1.1.0
  */
 package com.baiyunstudio.notex.bridge
