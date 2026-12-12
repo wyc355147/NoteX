@@ -503,7 +503,7 @@ function openMeNameSheet(){
 var sh=document.getElementById('meNameSheet'),mask=document.getElementById('meNameMask');
 var inp=document.getElementById('meNameInput');
 if(!sh||!mask||!inp)return;
-inp.value=meProfile.name;
+inp.value=(meProfile.name===PROFILE_DEFAULT_NAME&&typeof t==='function')?t(PROFILE_DEFAULT_NAME):meProfile.name;
 sh.classList.add('open');
 mask.classList.add('open');
 /* 等弹层位移完成后再聚焦,避免移动端键盘在动画过程中顶起布局 */
@@ -528,6 +528,7 @@ closeMeNameSheet();
 function _meCommitName(){
 var inp=document.getElementById('meNameInput');
 var raw=inp?inp.value:'';
+if(typeof t==='function'&&raw===t(PROFILE_DEFAULT_NAME))raw=PROFILE_DEFAULT_NAME;
 if(!String(raw||'').trim()){toast('昵称不能为空');return;}
 meProfile.name=_meNormalizeName(raw);
 _mePersist();

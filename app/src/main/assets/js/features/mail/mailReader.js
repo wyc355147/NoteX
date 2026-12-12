@@ -25,9 +25,9 @@ ov.innerHTML=`<aside class="mail-reader" role="dialog" aria-modal="true" aria-la
 <div class="mr-meta">
 <div class="mr-stamp"><span id="mrStampInitial"></span></div>
 <div class="mr-fromto">
-<div class="mr-line"><span>发件人</span><b id="mrFrom"></b></div>
-<div class="mr-line"><span>收件人</span><b id="mrTo"></b></div>
-<div class="mr-line"><span>时间</span><b id="mrDate"></b></div>
+<div class="mr-line"><span>${typeof t==='function'?t('发件人'):'发件人'}</span><b id="mrFrom"></b></div>
+<div class="mr-line"><span>${typeof t==='function'?t('收件人'):'收件人'}</span><b id="mrTo"></b></div>
+<div class="mr-line"><span>${typeof t==='function'?t('时间'):'时间'}</span><b id="mrDate"></b></div>
 </div>
 </div>
 <h2 class="mr-subject" id="mrSubject"></h2>

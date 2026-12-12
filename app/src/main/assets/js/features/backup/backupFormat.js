@@ -1059,16 +1059,17 @@ if(el&&typeof el.setByValue==='function')el.setByValue(pair[1]);
    导出时间以本地格式呈现,与用户对文件时间的直觉一致 */
 function _buildBackupSummary(parsed){
 var parts=[];
-if(parsed.notes.length)parts.push(parsed.notes.length+' 篇笔记');
-if(parsed.mails.length)parts.push(parsed.mails.length+' 封邮件');
-if(parsed.configs.length)parts.push(parsed.configs.length+' 项设置');
-if(parsed.assets&&parsed.assets.length)parts.push(parsed.assets.length+' 张图片');
-if(parsed.applock&&parsed.applock.enabled)parts.push('应用锁保护');
+var T=function(k,v){return typeof t==='function'?t(k,v):k;};
+if(parsed.notes.length)parts.push(T('{n} 篇笔记',{n:parsed.notes.length}));
+if(parsed.mails.length)parts.push(T('{n} 封邮件',{n:parsed.mails.length}));
+if(parsed.configs.length)parts.push(T('{n} 项设置',{n:parsed.configs.length}));
+if(parsed.assets&&parsed.assets.length)parts.push(T('{n} 张图片',{n:parsed.assets.length}));
+if(parsed.applock&&parsed.applock.enabled)parts.push(T('应用锁保护'));
 /* 隐私记录单列一条:用户必须在恢复前就知道这份备份里有没有隐私数据,
    而不是恢复完才去隐私系统里发现多出几篇 */
 var privCount=_parsedPrivacyCount(parsed);
-if(privCount)parts.push(privCount+' 项隐私数据');
-if(!parts.length)return '空备份';
+if(privCount)parts.push(T('{n} 项隐私数据',{n:privCount}));
+if(!parts.length)return T('空备份');
 return parts.join(' · ');
 }
 function _formatBackupTime(ts){
@@ -1078,14 +1079,15 @@ return d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+
 ' '+pad(d.getHours())+':'+pad(d.getMinutes());
 }
 function _formatResultText(result){
+var T=function(k,v){return typeof t==='function'?t(k,v):k;};
 if(result.mode==='replace'){
-var segs=['已覆盖恢复 '+result.nAdd+' 篇笔记','· '+result.mAdd+' 封邮件'];
-if(result.cfgApplied)segs.push('· '+result.cfgApplied+' 项设置');
-if(result.lockApplied)segs.push('· 应用锁已启用');
-if(result.privApplied)segs.push('· '+result.privApplied+' 项隐私数据已写入隐私系统');
+var segs=[T('已覆盖恢复 {n} 篇笔记',{n:result.nAdd}),T('· {n} 封邮件',{n:result.mAdd})];
+if(result.cfgApplied)segs.push(T('· {n} 项设置',{n:result.cfgApplied}));
+if(result.lockApplied)segs.push(T('应用锁已启用'));
+if(result.privApplied)segs.push(T('· {n} 项隐私数据已写入隐私系统',{n:result.privApplied}));
 /* 门禁也随备份换掉了:不说明的话用户会拿本机旧隐私密码去开,必然失败 */
-if(result.privGateRestored)segs.push('· 隐私系统密码已随备份恢复');
-if(result.skipped)segs.push('· 跳过 '+result.skipped+' 行损坏数据');
+if(result.privGateRestored)segs.push(T('· 隐私系统密码已随备份恢复'));
+if(result.skipped)segs.push(T('· 跳过 {n} 行损坏数据',{n:result.skipped}));
 return segs.join(' ');
 }
 var parts=[];
@@ -1189,7 +1191,7 @@ pcred.hash,pcred.salt,
    但必须让用户知道会写回隐私系统(取消行为降级为"跳过隐私数据",不再整单取消) */
 var privOk=await confirmDlg({
 title:'备份包含隐私数据',
-msg:'这份备份含有 '+privCount+' 项隐私系统数据（隐私笔记、隐私标签或隐私筛选条件）。\n该备份的隐私系统未设置密码，恢复时将直接写回隐私系统，不会出现在主笔记列表里。'
+msg:(typeof t==='function'?(t('这份备份含有 {n} 项隐私系统数据（隐私笔记、隐私标签或隐私筛选条件）。',{n:privCount})+function(){var q=typeof t==='function'?t('该备份的隐私系统未设置密码，恢复时将直接写回隐私系统，不会出现在主笔记列表里。'):'';return q?'\n'+q:'';}()):('这份备份含有 '+privCount+' 项隐私系统数据（隐私笔记、隐私标签或隐私筛选条件）。\n该备份的隐私系统未设置密码，恢复时将直接写回隐私系统，不会出现在主笔记列表里。'))
 });
 allowPrivacy=!!privOk;
 }

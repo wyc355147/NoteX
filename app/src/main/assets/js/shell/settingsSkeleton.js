@@ -587,7 +587,7 @@ document.body.insertAdjacentHTML('beforeend',
 '<div class="sp-page-inner">'+
 '<div class="pz-sec"><div class="pz-sec-h">外观</div>'+
 '<div class="pz-group">'+
-'<div class="pz-row"><span class="pz-lb">圆角</span><div class="pz-inline"><button class="pz-iq" data-dir="-2" aria-label="减小圆角"><span data-ico="minus"></span></button><span class="pz-num" id="pzRadiusVal">12</span><span class="pz-unit">px</span><button class="pz-iq" data-dir="2" aria-label="增大圆角"><span data-ico="plus"></span></button></div></div>'+
+'<div class="pz-row"><span class="pz-lb">圆角</span><div class="pz-inline"><button class="pz-iq" data-dir="-2" aria-label="减小圆角"><span data-ico="minus"></span></button><span class="pz-num" id="pzRadiusVal">28</span><span class="pz-unit">px</span><button class="pz-iq" data-dir="2" aria-label="增大圆角"><span data-ico="plus"></span></button></div></div>'+
 '</div>'+
 '</div>'+
 '<div class="pz-sec"><div class="pz-sec-h">动效</div>'+

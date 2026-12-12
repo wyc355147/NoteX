@@ -7,12 +7,16 @@
 /* @region 格式化函数 */
 function rel(ts){
 const d=Date.now()-ts,m=6e4,h=36e5,day=864e5;
-if(d<m)return '刚刚';
-if(d<h)return Math.floor(d/m)+' 分钟前';
-if(d<day)return Math.floor(d/h)+' 小时前';
-if(d<2*day)return '昨天';
-if(d<7*day)return Math.floor(d/day)+' 天前';
-const t=new Date(ts);return `${t.getMonth()+1}月${t.getDate()}日`;
+const L=(typeof i18nLang==='function')?i18nLang():'zh-CN';
+const n=function(k){return typeof t==='function'?t(k):k;};
+if(d<m)return n('刚刚');
+if(d<h)return Math.floor(d/m)+' '+n('分钟前');
+if(d<day)return Math.floor(d/h)+' '+n('小时前');
+if(d<2*day)return n('昨天');
+if(d<7*day)return Math.floor(d/day)+' '+n('天前');
+/* 月日交给 Intl:中文/繁体"12月12日"、英文"Dec 12"、俄文"12 дек."、日文"12月12日" */
+try{return new Intl.DateTimeFormat(L==='en'?'en-US':L,{month:'short',day:'numeric'}).format(new Date(ts));}
+catch(e){const t=new Date(ts);return (t.getMonth()+1)+'/'+t.getDate();}
 }
 function fmtFull(ts){const d=new Date(ts);return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;}
 /* excerpt:摘要提取。

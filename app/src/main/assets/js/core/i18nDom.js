@@ -43,7 +43,7 @@
    注意 #dlgWrap 只在"正文含用户数据"的调用里被填充,
    按钮文案(取消/确定)由 i18n 表覆盖,这里整体跳过是保守选择:
    宁可让对话框正文保持中文,也不冒把用户笔记标题译错的风险。 */
-const I18N_USER_CONTENT='.card,#mdView,#spBody,#tagList .tag-item,#edTags,#railMeName,#mailOverlay,.mail-body,.mail-list,[data-i18n-skip]';
+const I18N_USER_CONTENT='.card,#mdView,#spBody .sp-item,#tagList .tag-item,#edTags,#railMeName,#mailOverlay,.mail-body,.mail-list,[data-i18n-skip]';
 /* 属性白名单:只翻译这三类"界面自述"属性;
    不碰 value(可能是用户输入)、不碰 href/src、不碰 class/style */
 const I18N_ATTRS=['title','placeholder','aria-label'];
@@ -248,27 +248,39 @@ n=walker.nextNode();
    批量策略:同一帧内的多次变更合并成一次遍历(requestAnimationFrame),
    避免列表渲染时逐条触发翻译造成的抖动。 */
 let _i18nObserver=null;
-let _i18nPending=[];
+let _i18nPending=new Set();
 let _i18nScheduled=false;
 let _i18nApplying=false;
+/* 时间预算:一帧内翻译最多占 12ms,剩余节点顺延到下一帧,
+   避免列表大改(1200 张卡片)时一次 flush 把主线程卡死 */
 function _flushPending(){
 _i18nScheduled=false;
 if(_i18nApplying)return;
-var list=_i18nPending;
-_i18nPending=[];
-if(!list.length)return;
+var nodes=Array.from(_i18nPending);_i18nPending.clear();
+if(!nodes.length)return;
 _i18nApplying=true;
+var start=Date.now();
 try{
-for(var i=0;i<list.length;i++){
-var node=list[i];
+for(var i=0;i<nodes.length;i++){
+var node=nodes[i];
 if(node&&node.isConnected!==false)localizeSubtree(node);
+if(Date.now()-start>12){
+for(var k=i+1;k<nodes.length;k++)_i18nPending.add(nodes[k]);
+if(_i18nPending.size&&typeof requestAnimationFrame==='function'){
+_i18nScheduled=true;requestAnimationFrame(_flushPending);
+}
+break;
+}
 }
 }catch(e){}finally{
 _i18nApplying=false;
+/* 丢弃本帧写 DOM 产生的 mutation 记录:文本/属性回写如果被再次监听,
+   会形成"翻译→mutation→再翻译"的反馈回路(繁中/日文长文本下最容易触发) */
+if(_i18nObserver)_i18nObserver.takeRecords();
 }
 }
 function _schedule(node){
-_i18nPending.push(node);
+_i18nPending.add(node);
 if(_i18nScheduled)return;
 _i18nScheduled=true;
 if(typeof requestAnimationFrame==='function')requestAnimationFrame(_flushPending);
@@ -277,15 +289,12 @@ else setTimeout(_flushPending,16);
 function _onMutations(records){
 for(var i=0;i<records.length;i++){
 var r=records[i];
-if(r.type==='childList'){
+/* 只处理新增节点:文本节点被 textContent 替换时会作为 childList 记录出现;
+   characterData/attributes 不再监听(翻译回写自身即产生这两类记录) */
+if(r.type!=='childList')continue;
 for(var j=0;j<r.addedNodes.length;j++){
 var n=r.addedNodes[j];
 if(n.nodeType===1||n.nodeType===3)_schedule(n);
-}
-}else if(r.type==='characterData'){
-_schedule(r.target);
-}else if(r.type==='attributes'){
-_schedule(r.target);
 }
 }
 }
@@ -293,10 +302,7 @@ function startI18nObserver(){
 if(_i18nObserver)return;
 if(typeof MutationObserver!=='function')return;
 _i18nObserver=new MutationObserver(_onMutations);
-_i18nObserver.observe(document.body,{
-childList:true,subtree:true,characterData:true,
-attributes:true,attributeFilter:I18N_ATTRS
-});
+_i18nObserver.observe(document.body,{childList:true,subtree:true});
 }
 function stopI18nObserver(){
 if(_i18nObserver){_i18nObserver.disconnect();_i18nObserver=null;}

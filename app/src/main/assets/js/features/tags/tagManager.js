@@ -140,7 +140,7 @@ function _tmConfirmDelete(key,label){
 var hits=_tmCountHits(key);
 confirmDlg({
 title:'删除标签',
-msg:hits?('从 '+hits+' 篇笔记里移除「'+label+'」?笔记本身不会被删除。'):('「'+label+'」已经没有笔记在使用，确认删除？'),
+msg:(typeof t==='function'?t(hits?'从 {n} 篇笔记里移除「{label}」?笔记本身不会被删除。':'「{label}」已经没有笔记在使用，确认删除？',{n:hits,label:label}):(hits?('从 '+hits+' 篇笔记里移除「'+label+'」?笔记本身不会被删除。'):('「'+label+'」已经没有笔记在使用，确认删除？'))),
 ok:'删除',
 danger:true
 }).then(function(ok){

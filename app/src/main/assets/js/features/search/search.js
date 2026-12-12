@@ -20,7 +20,7 @@ function renderSp(){
 if(!spQuery){
 spBody.classList.toggle('sp-edit',false);
 if(!searchHistory.length){
-spBody.innerHTML='<div class="sp-hint">暂无搜索历史，输入关键词后点击搜索。</div>';return;
+spBody.innerHTML='<div class="sp-hint">'+(typeof t==='function'?t('暂无搜索历史，输入关键词后点击搜索。'):'暂无搜索历史，输入关键词后点击搜索。')+'</div>';return;
 }
 spBody.innerHTML=
 `<div class="sp-lab"><b>${ICON.clock}搜索历史</b>
@@ -57,7 +57,7 @@ spBody.innerHTML=`<div class="sp-count">${res.length} 封邮件</div>`+res.map((
 }
 function renderSpEdit(){
 spBody.classList.add('sp-edit');
-if(!searchHistory.length){spBody.innerHTML='<div class="sp-hint">暂无搜索历史。</div>';return;}
+if(!searchHistory.length){spBody.innerHTML='<div class="sp-hint">'+(typeof t==='function'?t('暂无搜索历史。'):'暂无搜索历史。')+'</div>';return;}
 spBody.innerHTML=
 `<div class="sp-lab"><b>${ICON.clock}搜索历史</b>
 <span class="lab-acts">

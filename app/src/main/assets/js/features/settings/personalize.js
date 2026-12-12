@@ -6,7 +6,7 @@
 'use strict';
 /* @region 个性化逻辑：圆角步进 + 动效分段，rAF 节流避免连续写入卡顿 */
 var PZ_KEY='yunji.personalize';
-var PZ_DEF={radius:12,motion:'normal'};
+var PZ_DEF={radius:28,motion:'normal'};
 var PZ_MOTION_MAP={instant:{fast:0,base:0,slow:0,xslow:0},fast:{fast:90,base:140,slow:220,xslow:320},normal:{fast:120,base:200,slow:320,xslow:480},slow:{fast:240,base:360,slow:520,xslow:760}};
 function pzReadRaw(){try{var o=JSON.parse(localStorage.getItem(PZ_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
 function pzV(k){var o=pzReadRaw();return o[k]!==undefined?o[k]:PZ_DEF[k];}
@@ -21,7 +21,7 @@ try{localStorage.setItem(PZ_KEY,JSON.stringify(o));}catch(e){}
 pzScheduleApply();pzSyncUI();
 }
 function pzApply(){
-var r=parseFloat(pzV('radius'));if(isNaN(r))r=PZ_DEF.radius;r=Math.max(0,Math.min(28,r));
+var r=parseFloat(pzV('radius'));if(isNaN(r))r=PZ_DEF.radius;r=Math.max(0,Math.min(30,r));
 var mo=PZ_MOTION_MAP[pzV('motion')]||PZ_MOTION_MAP.normal;
 var st=document.documentElement.style;
 st.setProperty('--r-xs',Math.round(r*0.5)+'px');
@@ -52,7 +52,7 @@ if(!num)return;
 Array.prototype.forEach.call(wrap.querySelectorAll('.pz-iq'),function(b){
 b.onclick=function(){
 var v=Math.round(parseFloat(pzV('radius')))+parseInt(b.dataset.dir,10);
-v=Math.max(0,Math.min(28,v));pzWrite('radius',v);
+v=Math.max(0,Math.min(30,v));pzWrite('radius',v);
 try{if(navigator.vibrate)navigator.vibrate(4);}catch(_){}
 };
 });
@@ -60,7 +60,7 @@ if(!num.__pzEdit){
 num.__pzEdit=1;num.style.cursor='pointer';
 num.onclick=function(){
 var input=document.createElement('input');
-input.type='number';input.min='0';input.max='28';input.value=Math.round(parseFloat(pzV('radius')));
+input.type='number';input.min='0';input.max='30';input.value=Math.round(parseFloat(pzV('radius')));
 input.className='pz-num-input';num.replaceWith(input);input.focus();input.select();
 var commit=function(){
 var x=parseInt(input.value,10);

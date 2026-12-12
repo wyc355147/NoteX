@@ -182,13 +182,13 @@ sync();
 
 /* @region 个性化：首帧应用（圆角/过渡速度） */
 var PZ_KEY='yunji.personalize';
-var PZ_DEF={radius:12,motion:'normal'};
+var PZ_DEF={radius:28,motion:'normal'};
 var PZ_MOTION_MAP={instant:{fast:0,base:0,slow:0,xslow:0},fast:{fast:90,base:140,slow:220,xslow:320},normal:{fast:120,base:200,slow:320,xslow:480},slow:{fast:240,base:360,slow:520,xslow:760}};
 function pzRead(){try{var o=JSON.parse(readRaw(PZ_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
 function pzNum(v,d,min,max){var n=parseFloat(v);if(isNaN(n))n=d;return Math.max(min,Math.min(max,n));}
 function applyPersonalize(){
 var o=pzRead();
-var r=pzNum(o.radius,PZ_DEF.radius,0,28);
+var r=pzNum(o.radius,PZ_DEF.radius,0,30);
 var mo=PZ_MOTION_MAP[o.motion]||PZ_MOTION_MAP.normal;
 var st=document.documentElement.style;
 st.setProperty('--r-xs',Math.round(r*0.5)+'px');
