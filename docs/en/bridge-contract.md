@@ -1,7 +1,7 @@
 <!--
   @file docs/en/bridge-contract.md
   @description Contract between the WebView frontend and the native bridge (window.webapp)
-  @version 1.0.0
+  @version 1.1.0
 -->
 # The `webapp` bridge contract
 
@@ -24,8 +24,9 @@ Never test `typeof webapp.xxx` directly: when the object is not injected that ex
 
 ## 1. Method inventory
 
-**32 real methods** (`renew` and `circle`, called by the historical Web APP platform bootstrap script, are
-included; `xxx` and `json` are not methods and are excluded).
+**44 real methods** (`renew` and `circle`, called by the historical Web APP platform bootstrap script, are
+included; `xxx` and `json` are not methods and are excluded; the last 12 are the download and in-app
+update group).
 
 | Method | Call style | Parameters | Return / callback signature | Main call sites | Degradation when absent |
 |---|---|---|---|---|---|
@@ -61,6 +62,25 @@ included; `xxx` and `json` are not methods and are excluded).
 | `addfile` | Fire and forget | `(String path, String base64) -> Boolean` | Appends to a file (later chunks of a chunked export) | backupIO.js:71-75,433-452 | Chunked export degrades |
 | `renew` | Fire and forget | `(Boolean)` | None (platform bootstrap) | historical Web APP platform | No-op is acceptable |
 | `circle` | Fire and forget | `(Boolean)` | None (platform bootstrap) | historical Web APP platform | No-op is acceptable |
+| `download` | Synchronous | `(String url, String fileName, String cbName) -> Long` | Task id; poll `downloadProgress(id)` | legacy updateChecker (superseded by `update*`) | Falls back to `browse` |
+| `downloadProgress` | Synchronous | `(Long id) -> String(JSON)` | Task view (same fields as `updateState`) | legacy | Needs confirmation |
+| `installApk` | Synchronous | `(String path) -> Boolean` | Whether the system installer was launched | legacy | Needs confirmation |
+| `hasInstallPermission` | Synchronous | `() -> Boolean` | Whether "install unknown apps" is granted | updateDialog.js before install | Treated as denied → open settings |
+| `openInstallPermissionSettings` | Synchronous | `() -> Boolean` | Whether the settings page opened | updateDialog.js | Ignore; ask the user to enable it |
+| `updateStart` | Synchronous | `(String sourcesJson, String version, String fileName, String sha256) -> Boolean` | Whether accepted (true when a task is already running); `sourcesJson` is `[{"name","url"}]` probe candidates, `sha256` may be empty | updateChecker.js `updStartDownload` | Without it the button opens the release page |
+| `updateState` | Synchronous | `() -> String(JSON)` | `{"state":"IDLE\|PROBING\|DOWNLOADING\|PAUSED\|VERIFYING\|DONE\|FAILED","bytes","total","speed","source","error","version","file"}`; `IDLE` when no task exists | updateChecker.js `updPoll` (700 ms) | Treated as IDLE, progress area not rendered |
+| `updatePause` | Synchronous | `() -> Boolean` | Whether it paused | updateDialog.js pause | Ignore the click |
+| `updateResume` | Synchronous | `() -> Boolean` | Whether it resumed | updateDialog.js resume | Ignore the click |
+| `updateCancel` | Synchronous | `() -> Boolean` | Whether it cancelled (temp file removed) | updateDialog.js cancel | Ignore the click |
+| `updateReset` | Synchronous | `() -> Boolean` | Clears a finished or failed task | dialog close | Ignore the click |
+| `updateInstall` | Synchronous | `() -> Boolean` | Whether the installer launched (opens settings and returns false when the permission is missing) | updateDialog.js install | Without it the button opens the release page |
+
+> **Update group**: in-app updates no longer go through `runJava`; they run on the native
+> `UpdateManager` + `UpdateDownloadService` (foreground service, 1 MB chunks, up to 4 lanes, resumable)
+> + `UpdateInstaller` (FileProvider). `updateStart` probes every source with Range requests and keeps
+> the fastest by measured throughput, then verifies a streaming SHA-256 against the release `digest`
+> and compares signing certificates before install. Front-end call sites:
+> `js/features/update/updateChecker.js` and `js/features/update/updateDialog.js`.
 
 > `browse` is the last resort after a failed `runJava` ACTION_VIEW in both licensesViewer.js and
 > updateChecker.js. `getfile` and `gainfile` are two separate read entry points (licence viewing
@@ -293,7 +313,8 @@ purpose and dispatches by script signature inside `runJava`.
 
 > Priority: without the method the core flows (startup, editing, files, back key) break = P0;
 > important but degradable = P1; nice to have or platform bootstrap = P2.
-> **Method counts: 32 total — P0 = 27, P1 = 3, P2 = 2.**
+> **Method counts: 44 total — P0 = 27, P1 = 3, P2 = 2, update group = 12** (`download` trio + 2 install
+> permissions + 7 `update*`, all implemented natively and wired into the front end).
 
 ### P0 — required for core use
 1. `getdira()` / `getdirb()` / `getdirc()` → String paths starting with `/`

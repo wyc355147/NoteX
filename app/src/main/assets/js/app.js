@@ -32,8 +32,13 @@ if(!trashAfterAutoClean()&&typeof checkTrashExpireWarn==='function')checkTrashEx
 }
 /* 自动检查更新(设置→其他,默认关):放在数据就绪之后,
    内部再延迟几秒,避免与首屏渲染抢网络与主线程 */
-if(typeof UpdateChecker==='object'&&UpdateChecker&&typeof UpdateChecker.auto==='function'){
+if(typeof UpdateChecker==='object'&&UpdateChecker){
 try{UpdateChecker.auto();}catch(e){}
+/* 进程被杀后重进：原生层可能还有一个下到一半的任务，接管它，
+   否则关于页看不到进度、也续不上（此前这函数导出后从未被调用） */
+try{if(typeof UpdateChecker.resumeIfActive==='function')UpdateChecker.resumeIfActive();}catch(e){}
+/* 关于页切过来时自动同步进度卡，不用再点一次"检查更新" */
+try{if(typeof UpdateChecker.watchAbout==='function')UpdateChecker.watchAbout();}catch(e){}
 }
 if(typeof mailsReady!=='undefined')await mailsReady;
 setNavMode(settings.nav);

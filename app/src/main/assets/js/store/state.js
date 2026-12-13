@@ -1,7 +1,7 @@
 /*
 * @file       js/store/state.js
 * @description 全局状态与 DOM 元素引用
-* @version     3.0.3
+* @version     3.1.0
 */
 'use strict';
 /* @region 全局 DOM 元素引用 */
@@ -178,6 +178,9 @@ quickScroll:true,quickScrollReverse:false,smartScroll:true,indentFirst:true,inde
 shareMode:'text',shareFormat:'auto',shareThreshold:200,privacyQuickIn:false,
 trashDays:'30',trashExpireWarn:false,trashClearNotice:false,
 autoCheckUpdate:true,
+/* updateChannel:发行渠道。'alpha'=测试版(含 -alpha/_Beta 等预发布标签),'stable'=只认无后缀正式版。
+   默认 alpha:开发期需要能收到内测包;缺省字段一律按 alpha 处理,与设置页默认一致 */
+updateChannel:'alpha',
 /* language:'auto' 表示跟随系统语言(navigator.language);
    显式取值为 'zh-CN' 或 'en'。'auto' 是合法状态而非缺失值,
    用户从未进过设置面板时也应为 auto,这样系统切成英文即自动跟随 */

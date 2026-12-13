@@ -2,12 +2,19 @@
 <!--
   @file AndroidManifest.xml
   @description Note 𝗫 应用清单：原生 WebView 容器声明，权限对齐迁移前 webapp.* 能力需求
-  @version 1.0.0
+  @version 1.1.0
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- 规划 2.9 更新检查：原生 HttpURLConnection 请求 GitHub Releases -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!--
+      应用内更新下载（UpdateService）：下载可能持续数十秒到数分钟，
+      必须以前台服务身份运行，否则息屏/切后台会被系统回收。
+      Android 14+ 要求为前台服务声明具体类型，这里用 dataSync（数据传输）。
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- 通知系统邮件/备份完成提示（规划 2.11） -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!--
@@ -54,6 +61,12 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- 更新下载前台服务：exported=false，仅由本应用启动 -->
+        <service
+            android:name=".update.UpdateService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <activity
             android:name=".MainActivity"

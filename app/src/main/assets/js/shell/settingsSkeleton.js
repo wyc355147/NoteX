@@ -1,7 +1,7 @@
 /*
 * @file       js/shell/settingsSkeleton.js
 * @description 设置面板骨架：外壳、分类导航、关于与安全项
-* @version     1.18.4
+* @version     1.19.0
 */
 'use strict';
 /* @region 设置面板骨架与导航 */
@@ -505,6 +505,20 @@ document.body.insertAdjacentHTML('beforeend',
 '<div><div class="lab">自动检查更新</div><div class="sub">每次启动应用时在后台检查一次新版本，发现更新才提示</div></div>'+
 '</div>'+
 '<button class="switch" id="autoUpdateSwitch" role="switch" aria-checked="false"><i></i></button>'+
+'</div>'+
+/* 更新渠道:自动检查与"收哪个渠道"是同一件事的两面,放在同一条目链上;
+   右侧用分段控件而不是下拉——只有两个互斥选项,分段一眼看全并少一次点击。
+   默认测试版:开发期需要能拿到 alpha 包,稳定版由用户主动切(见 updateChecker.js) */
+'<div class="set-row">'+
+'<div class="set-row-main">'+
+'<span class="lab-ico" data-ico="dl"></span>'+
+'<div><div class="lab">更新渠道</div><div class="sub" id="updChannelSub">测试版可抢先体验新功能，稳定版更少意外</div></div>'+
+'</div>'+
+'<div class="seg seg-sm" id="updChannelSeg">'+
+'<i class="seg-thumb"></i>'+
+'<button type="button" data-value="alpha">测试版</button>'+
+'<button type="button" data-value="stable">稳定版</button>'+
+'</div>'+
 '</div>'+
 '</div>'+
 '</div>'+

@@ -3,7 +3,7 @@
   @file strings.xml
   @description 日本語リソース（ja ロケール向け）。res/values/strings.xml の全キーに対応。
               キーの一対一対応を保つこと。CI でキーの揃いを監査する。
-  @version 1.1.0
+  @version 1.2.0
 -->
 <resources>
     <string name="app_name">Note 𝗫</string>
@@ -28,4 +28,38 @@
     <!-- WebAppBridge: システム共有シート -->
     <string name="action_share">共有</string>
     <string name="action_share_file">ファイルを共有</string>
+
+    <!-- UpdateService / UpdateBridge: アプリ内アップデートのダウンロード -->
+    <string name="update_channel_name">アップデートのダウンロード</string>
+    <string name="update_channel_desc">新しいバージョンのダウンロード進捗と結果</string>
+    <string name="update_channel_result_name">アップデート結果</string>
+    <string name="update_channel_result_desc">ダウンロード完了・失敗の通知（タップでインストール）</string>
+    <string name="update_notif_probing">最速のダウンロード経路を選択中</string>
+    <string name="update_notif_downloading">アップデートをダウンロード中</string>
+    <string name="update_notif_paused">ダウンロードを一時停止しました</string>
+    <string name="update_notif_verifying">アップデートを検証中</string>
+    <string name="update_download_done_title">アップデートのダウンロードが完了しました</string>
+    <string name="update_download_done_text">準備完了。この通知をタップしてインストール</string>
+    <string name="update_download_failed_title">ダウンロードに失敗しました</string>
+    <string name="update_download_failed_text">ネットワークを確認して再試行してください</string>
+    <string name="update_notif_install">インストール</string>
+    <string name="update_err_no_source">ダウンロード元がありません</string>
+    <string name="update_err_create_file">アップデートファイルを作成できません：%1$s</string>
+    <string name="update_err_file_cleared">アップデートファイルが削除されました。再度ダウンロードしてください</string>
+    <string name="update_err_file_not_ready">アップデートファイルの準備ができていません</string>
+    <string name="update_err_all_sources">すべてのダウンロード元が利用できません。ネットワークを確認して再試行してください</string>
+    <string name="update_err_source_lost">ダウンロード元が見つかりません</string>
+    <string name="update_err_size_invalid">アップデートパッケージのサイズが異常です。しばらくしてから再試行してください</string>
+    <string name="update_err_interrupted">ダウンロードが中断されました</string>
+    <string name="update_err_verify_failed">アップデートパッケージの検証に失敗しました（改ざんまたは破損の可能性）。再試行してください</string>
+    <string name="update_err_download_failed">ダウンロードに失敗しました</string>
+    <string name="update_err_conn_lost">接続が中断されました</string>
+    <string name="update_err_http">サーバーが %1$d を返しました</string>
+    <string name="update_err_no_range">このダウンロード元は分割ダウンロードに対応していません</string>
+    <string name="update_err_line">回線 %1$d</string>
+    <string name="update_action_pause">一時停止</string>
+    <string name="update_action_resume">再開</string>
+    <string name="update_action_cancel">キャンセル</string>
+    <string name="update_file_missing">アップデートファイルが見つかりません。再度ダウンロードしてください</string>
+    <string name="update_signature_mismatch">署名がアプリと一致しないためインストールを中止しました</string>
 </resources>

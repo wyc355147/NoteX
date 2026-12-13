@@ -3,7 +3,7 @@
  * @description window.webapp 兼容层主入口：以 @JavascriptInterface 暴露前端所需的全部方法，
  *              零改前端代码。runJava 按脚本特征分派到等价 Kotlin 实现（不动态执行 BeanShell）。
  *              所有方法均为同步返回或主线程回调，形态严格对齐 docs/webapp接口契约.md。
- * @version 1.1.0
+ * @version 1.2.0
  */
 package com.baiyunstudio.notex.bridge
 
@@ -29,7 +29,8 @@ class WebAppBridge(
     private val data: DataBridge,
     private val album: AlbumBridge,
     private val download: DownloadBridge,
-    private val keystore: KeystoreBridge
+    private val keystore: KeystoreBridge,
+    private val update: UpdateBridge
 ) {
     private val ctx: Context get() = env.activity
 
@@ -266,6 +267,31 @@ class WebAppBridge(
 
     /** 拉起系统安装器安装已下载的 APK */
     @JavascriptInterface fun installApk(path: String): Boolean = download.install(path)
+
+    // ---------- 应用更新下载器 ----------
+    //
+    // 与上面的通用下载器分开：更新包需要多源择优、断点续传、SHA-256 校验与
+    // 前台服务保活，DownloadManager 无法满足（不能可靠暂停/继续）。
+    // 状态统一由 updateState() 以 JSON 返回，弹窗与关于页进度卡共用。
+
+    /** 开始下载更新包；已有任务在跑时返回 false，前端应改为接管既有进度 */
+    @JavascriptInterface fun updateStart(sourcesJson: String, version: String, fileName: String, sha256: String): Boolean =
+        update.updateStart(sourcesJson, version, fileName, sha256)
+
+    /** 当前更新下载状态（JSON：state/bytes/total/speed/source/error/version/file） */
+    @JavascriptInterface fun updateState(): String = update.updateState()
+
+    @JavascriptInterface fun updatePause(): Boolean = update.updatePause()
+
+    @JavascriptInterface fun updateResume(): Boolean = update.updateResume()
+
+    @JavascriptInterface fun updateCancel(): Boolean = update.updateCancel()
+
+    /** 放弃已完成/失败的产物，回到空闲态 */
+    @JavascriptInterface fun updateReset(): Boolean = update.updateReset()
+
+    /** 校验签名后拉起系统安装器 */
+    @JavascriptInterface fun updateInstall(): Boolean = update.updateInstall()
 
     // ---------- 设备密钥加固 ----------
     //

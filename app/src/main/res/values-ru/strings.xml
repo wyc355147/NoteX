@@ -3,7 +3,7 @@
   @file strings.xml
   @description Русские ресурсы (локаль ru). Полное соответствие res/values/strings.xml.
               Поддерживайте взаимно-однозначное соответствие ключей; CI проверяет паритет.
-  @version 1.1.0
+  @version 1.2.0
 -->
 <resources>
     <string name="app_name">Note 𝗫</string>
@@ -28,4 +28,38 @@
     <!-- WebAppBridge: системное окно «Поделиться» -->
     <string name="action_share">Поделиться</string>
     <string name="action_share_file">Поделиться файлом</string>
+
+    <!-- UpdateService / UpdateBridge: загрузка обновлений внутри приложения -->
+    <string name="update_channel_name">Загрузка обновлений</string>
+    <string name="update_channel_desc">Ход и результат загрузки новой версии</string>
+    <string name="update_channel_result_name">Результат обновления</string>
+    <string name="update_channel_result_desc">Уведомление о завершении или ошибке загрузки с установкой в одно касание</string>
+    <string name="update_notif_probing">Выбор самого быстрого маршрута</string>
+    <string name="update_notif_downloading">Загрузка обновления</string>
+    <string name="update_notif_paused">Загрузка приостановлена</string>
+    <string name="update_notif_verifying">Проверка пакета обновления</string>
+    <string name="update_download_done_title">Обновление загружено</string>
+    <string name="update_download_done_text">Готово — нажмите на уведомление, чтобы установить</string>
+    <string name="update_download_failed_title">Не удалось загрузить обновление</string>
+    <string name="update_download_failed_text">Проверьте сеть и повторите попытку</string>
+    <string name="update_notif_install">Установить</string>
+    <string name="update_err_no_source">Нет источника загрузки</string>
+    <string name="update_err_create_file">Не удалось создать файл обновления: %1$s</string>
+    <string name="update_err_file_cleared">Файл обновления удалён. Загрузите заново</string>
+    <string name="update_err_file_not_ready">Файл обновления не готов</string>
+    <string name="update_err_all_sources">Все источники загрузки недоступны. Проверьте сеть и повторите попытку</string>
+    <string name="update_err_source_lost">Источник загрузки потерян</string>
+    <string name="update_err_size_invalid">Неверный размер пакета обновления. Повторите попытку позже</string>
+    <string name="update_err_interrupted">Загрузка прервана</string>
+    <string name="update_err_verify_failed">Проверка пакета обновления не удалась (повреждён или изменён). Повторите попытку</string>
+    <string name="update_err_download_failed">Не удалось загрузить</string>
+    <string name="update_err_conn_lost">Соединение прервано</string>
+    <string name="update_err_http">Сервер вернул %1$d</string>
+    <string name="update_err_no_range">Источник не поддерживает докачку по частям</string>
+    <string name="update_err_line">Источник %1$d</string>
+    <string name="update_action_pause">Пауза</string>
+    <string name="update_action_resume">Продолжить</string>
+    <string name="update_action_cancel">Отмена</string>
+    <string name="update_file_missing">Файл обновления не найден, загрузите заново</string>
+    <string name="update_signature_mismatch">Подпись пакета не совпадает с приложением, установка заблокирована</string>
 </resources>

@@ -1,7 +1,7 @@
 <!--
 * @file       index.html
 * @description Note 𝗫 笔记应用主入口，页面骨架与资源装配
-* @version     4.21.0
+* @version     4.22.0
 -->
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
@@ -116,6 +116,7 @@ try{location.replace('lock.html');}catch(e){location.href='lock.html';}
 <link rel="stylesheet" href="css/mail/mail.css">
 <link rel="stylesheet" href="css/care/care.css">
 <link rel="stylesheet" href="css/readonly/readonly.css">
+<link rel="stylesheet" href="css/features/update/updateDialog.css">
 <!-- @endregion -->
 </head>
 <body>
@@ -231,6 +232,8 @@ try{location.replace('lock.html');}catch(e){location.href='lock.html';}
 <!-- 使用数据采集必须先于 care.js:问候文案要读当天启动/编辑数据 -->
 <script src="js/features/care/careData.js"></script>
 <script src="js/features/care/care.js"></script>
+<!-- 更新弹窗须先于 checker 定义:checker 直接用 window.UpdateDialog 渲染 -->
+<script src="js/features/update/updateDialog.js"></script>
 <script src="js/features/update/updateChecker.js"></script>
 <script src="js/features/onboarding/onboarding.js"></script>
 <script src="js/features/mail/mailCore.js"></script>

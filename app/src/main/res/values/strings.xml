@@ -3,7 +3,7 @@
   @file strings.xml
   @description 应用文案基线（中文，默认）。英文文案见 res/values-en/strings.xml。
               所有面向用户展示的原生层文案必须定义在此，禁止在 Kotlin 代码中硬编码。
-  @version 1.1.0
+  @version 1.2.0
 -->
 <resources>
     <string name="app_name">Note 𝗫</string>
@@ -28,4 +28,38 @@
     <!-- WebAppBridge：系统分享面板 -->
     <string name="action_share">分享</string>
     <string name="action_share_file">分享文件</string>
+
+    <!-- UpdateService / UpdateBridge：应用内更新下载 -->
+    <string name="update_channel_name">更新下载</string>
+    <string name="update_channel_desc">下载新版本时的进度与结果提示</string>
+    <string name="update_channel_result_name">更新结果</string>
+    <string name="update_channel_result_desc">下载完成或失败时的提醒，可直接安装</string>
+    <string name="update_notif_probing">正在选择最快的下载线路</string>
+    <string name="update_notif_downloading">正在下载更新</string>
+    <string name="update_notif_paused">更新下载已暂停</string>
+    <string name="update_notif_verifying">正在校验更新包</string>
+    <string name="update_download_done_title">更新包已下载完成</string>
+    <string name="update_download_done_text">已就绪，点击此通知即可安装</string>
+    <string name="update_download_failed_title">更新下载失败</string>
+    <string name="update_download_failed_text">请检查网络后重试</string>
+    <string name="update_notif_install">安装</string>
+    <string name="update_err_no_source">没有可用的下载地址</string>
+    <string name="update_err_create_file">无法创建更新文件：%1$s</string>
+    <string name="update_err_file_cleared">更新文件已被清理，请重新下载</string>
+    <string name="update_err_file_not_ready">更新文件未就绪</string>
+    <string name="update_err_all_sources">所有下载线路均不可用，请检查网络后重试</string>
+    <string name="update_err_source_lost">下载线路丢失</string>
+    <string name="update_err_size_invalid">更新包大小异常，请稍后重试</string>
+    <string name="update_err_interrupted">下载中断</string>
+    <string name="update_err_verify_failed">更新包校验失败（可能被篡改或下载不完整），请重试</string>
+    <string name="update_err_download_failed">下载失败</string>
+    <string name="update_err_conn_lost">连接中断</string>
+    <string name="update_err_http">服务器返回 %1$d</string>
+    <string name="update_err_no_range">线路不支持分段下载</string>
+    <string name="update_err_line">线路 %1$d</string>
+    <string name="update_action_pause">暂停</string>
+    <string name="update_action_resume">继续</string>
+    <string name="update_action_cancel">取消</string>
+    <string name="update_file_missing">更新包已不存在，请重新下载</string>
+    <string name="update_signature_mismatch">更新包签名与应用不一致，已阻止安装</string>
 </resources>

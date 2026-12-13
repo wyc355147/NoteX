@@ -3,7 +3,7 @@
   @file strings.xml
   @description 繁體中文資源（zh-TW 地區）。與 res/values/strings.xml 鍵值一一對應。
               請保持鍵的對應關係；CI 會檢查鍵的完整性。
-  @version 1.1.0
+  @version 1.2.0
 -->
 <resources>
     <string name="app_name">Note 𝗫</string>
@@ -28,4 +28,38 @@
     <!-- WebAppBridge：系統分享面板 -->
     <string name="action_share">分享</string>
     <string name="action_share_file">分享檔案</string>
+
+    <!-- UpdateService / UpdateBridge：應用程式內更新下載 -->
+    <string name="update_channel_name">更新下載</string>
+    <string name="update_channel_desc">下載新版本時的進度與結果提示</string>
+    <string name="update_channel_result_name">更新結果</string>
+    <string name="update_channel_result_desc">下載完成或失敗時的提醒，可直接安裝</string>
+    <string name="update_notif_probing">正在選擇最快的下載線路</string>
+    <string name="update_notif_downloading">正在下載更新</string>
+    <string name="update_notif_paused">更新下載已暫停</string>
+    <string name="update_notif_verifying">正在校驗更新包</string>
+    <string name="update_download_done_title">更新包已下載完成</string>
+    <string name="update_download_done_text">已就緒，點擊此通知即可安裝</string>
+    <string name="update_download_failed_title">更新下載失敗</string>
+    <string name="update_download_failed_text">請檢查網路後重試</string>
+    <string name="update_notif_install">安裝</string>
+    <string name="update_err_no_source">沒有可用的下載位址</string>
+    <string name="update_err_create_file">無法建立更新檔案：%1$s</string>
+    <string name="update_err_file_cleared">更新檔案已被清理，請重新下載</string>
+    <string name="update_err_file_not_ready">更新檔案未就緒</string>
+    <string name="update_err_all_sources">所有下載線路均不可用，請檢查網路後重試</string>
+    <string name="update_err_source_lost">下載線路遺失</string>
+    <string name="update_err_size_invalid">更新包大小異常，請稍後重試</string>
+    <string name="update_err_interrupted">下載中斷</string>
+    <string name="update_err_verify_failed">更新包校驗失敗（可能被竄改或下載不完整），請重試</string>
+    <string name="update_err_download_failed">下載失敗</string>
+    <string name="update_err_conn_lost">連線中斷</string>
+    <string name="update_err_http">伺服器傳回 %1$d</string>
+    <string name="update_err_no_range">線路不支援分段下載</string>
+    <string name="update_err_line">線路 %1$d</string>
+    <string name="update_action_pause">暫停</string>
+    <string name="update_action_resume">繼續</string>
+    <string name="update_action_cancel">取消</string>
+    <string name="update_file_missing">更新包已不存在，請重新下載</string>
+    <string name="update_signature_mismatch">更新包簽章與應用程式不一致，已阻止安裝</string>
 </resources>

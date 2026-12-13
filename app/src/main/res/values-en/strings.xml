@@ -4,7 +4,7 @@
   @description English resource bundle (default locale override for `en`).
               Mirrors every user-facing string in res/values/strings.xml.
               Keep the two files in one-to-one correspondence; CI audits key parity.
-  @version 1.1.0
+  @version 1.2.0
 -->
 <resources>
     <string name="app_name">Note 𝗫</string>
@@ -29,4 +29,38 @@
     <!-- WebAppBridge: system share sheet -->
     <string name="action_share">Share</string>
     <string name="action_share_file">Share file</string>
+
+    <!-- UpdateService / UpdateBridge: in-app update download -->
+    <string name="update_channel_name">Update download</string>
+    <string name="update_channel_desc">Progress and results while downloading a new version</string>
+    <string name="update_channel_result_name">Update results</string>
+    <string name="update_channel_result_desc">Notices when a download finishes or fails, with one-tap install</string>
+    <string name="update_notif_probing">Choosing the fastest download route</string>
+    <string name="update_notif_downloading">Downloading update</string>
+    <string name="update_notif_paused">Update download paused</string>
+    <string name="update_notif_verifying">Verifying update package</string>
+    <string name="update_download_done_title">Update downloaded</string>
+    <string name="update_download_done_text">Ready — tap this notification to install</string>
+    <string name="update_download_failed_title">Update download failed</string>
+    <string name="update_download_failed_text">Check your network and try again</string>
+    <string name="update_notif_install">Install</string>
+    <string name="update_err_no_source">No download source available</string>
+    <string name="update_err_create_file">Cannot create update file: %1$s</string>
+    <string name="update_err_file_cleared">The update file has been cleaned up. Please download again</string>
+    <string name="update_err_file_not_ready">Update file is not ready</string>
+    <string name="update_err_all_sources">All download sources are unavailable. Check your network and retry</string>
+    <string name="update_err_source_lost">Download source lost</string>
+    <string name="update_err_size_invalid">Unexpected update package size. Please try again later</string>
+    <string name="update_err_interrupted">Download interrupted</string>
+    <string name="update_err_verify_failed">Update package verification failed (corrupted or tampered). Please retry</string>
+    <string name="update_err_download_failed">Download failed</string>
+    <string name="update_err_conn_lost">Connection interrupted</string>
+    <string name="update_err_http">Server returned %1$d</string>
+    <string name="update_err_no_range">This source does not support ranged downloads</string>
+    <string name="update_err_line">Source %1$d</string>
+    <string name="update_action_pause">Pause</string>
+    <string name="update_action_resume">Resume</string>
+    <string name="update_action_cancel">Cancel</string>
+    <string name="update_file_missing">The update package is gone, please download again</string>
+    <string name="update_signature_mismatch">Update package signature does not match the app; install blocked</string>
 </resources>

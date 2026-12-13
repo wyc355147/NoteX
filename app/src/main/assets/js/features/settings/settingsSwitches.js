@@ -1,7 +1,7 @@
 /*
 * @file       js/features/settings/settingsSwitches.js
 * @description 设置开关：返回、删除、滚动记忆、隐私与回收站
-* @version     1.6.2
+* @version     1.7.0
 */
 'use strict';
 /* @region 双击返回退出设置 */
@@ -233,6 +233,26 @@ toast(settings.autoCheckUpdate?'已开启自动检查更新，下次启动时检
 });
 }
 syncOtherUI();
+/* 更新渠道:测试版(默认)/稳定版。与"自动检查"同页相邻,
+   切换后立即按新渠道重查一次——否则用户改完渠道看不到任何差别,
+   会以为设置没生效(下载进行中时由 updateChecker 自行跳过重查) */
+const updChannelSeg=$('#updChannelSeg');
+const updChannelSub=$('#updChannelSub');
+function updChannelDesc(v){
+var k=v==='stable'?'只接收正式发行版，更新更稳':'测试版可抢先体验新功能，稳定版更少意外';
+return typeof t==='function'?t(k):k;
+}
+if(updChannelSeg){
+makeSeg(updChannelSeg,function(v){
+settings.updateChannel=v;
+saveSettings();
+if(updChannelSub)updChannelSub.textContent=updChannelDesc(v);
+if(typeof UpdateChecker!=='undefined'&&UpdateChecker.refreshChannel)UpdateChecker.refreshChannel();
+});
+/* 老库没有该字段时按默认值定位滑块,不把"未设置"显示成稳定版 */
+updChannelSeg.setByValue(settings.updateChannel==='stable'?'stable':'alpha');
+if(updChannelSub)updChannelSub.textContent=updChannelDesc(settings.updateChannel);
+}
 function syncTrashUI(){
 /* 备份恢复会原地替换整个 settings,这里顺手强制重读一次保留期缓存,
    保证界面显示与 state.js 启动时的清理判定同源 */

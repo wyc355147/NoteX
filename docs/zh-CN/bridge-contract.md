@@ -1,7 +1,7 @@
 <!--
   @file docs/zh-CN/bridge-contract.md
   @description webapp 桥接契约：方法与调用点
-  @version 1.0.0
+  @version 1.1.0
 -->
 # webapp 接口契约
 
@@ -21,7 +21,7 @@ if (hasWebapp && typeof webapp.xxx === 'function') { /* 调用 */ }
 
 ## ① 方法总表
 
-共 **32 个真实方法**（历史 Web APP 平台启动脚本调用 `renew`/`circle` 已计入；`xxx`、`json` 为非方法，排除）。
+共 **44 个真实方法**（历史 Web APP 平台启动脚本调用 `renew`/`circle` 已计入；`xxx`、`json` 为非方法，排除；末 12 项为下载与应用内更新组）。
 
 | 方法名 | 调用范式 | 参数 | 返回/回调签名 | 主要出现位置 | hasWebapp=false / 无该方法时的降级 |
 |---|---|---|---|---|---|
@@ -57,6 +57,21 @@ if (hasWebapp && typeof webapp.xxx === 'function') { /* 调用 */ }
 | `addfile` | 即发 | `(String path, String base64) -> Boolean/需确认` | 追加写文件（分块导出后续块） | backupIO.js:71-75,433-452 | 分块导出退化 |
 | `renew` | 即发 | `(Boolean)` | 无返回（平台启动脚本） | 历史 Web APP 平台 | 需确认（平台初始化，可忽略/空实现） |
 | `circle` | 即发 | `(Boolean)` | 无返回（平台启动脚本） | 历史 Web APP 平台 | 需确认（平台初始化，可忽略/空实现） |
+| `download` | 同步 | `(String url, String fileName, String cbName) -> Long` | 返回任务 id，进度经 `downloadProgress(id)` 轮询 | 旧版 updateChecker（已被 `update*` 取代） | 退到 `browse` 打开浏览器 |
+| `downloadProgress` | 同步 | `(Long id) -> String(JSON)` | 任务视图（同 `updateState` 字段） | 同上 | 需确认 |
+| `installApk` | 同步 | `(String path) -> Boolean` | 是否调起系统安装器 | 同上 | 需确认 |
+| `hasInstallPermission` | 同步 | `() -> Boolean` | 是否已获"安装未知应用"权限 | updateDialog.js 安装前检测 | 视为无权限→跳设置页 |
+| `openInstallPermissionSettings` | 同步 | `() -> Boolean` | 是否成功跳转系统设置页 | updateDialog.js | 忽略（提示用户手动设置） |
+| `updateStart` | 同步 | `(String sourcesJson, String version, String fileName, String sha256) -> Boolean` | 是否受理（已在下载返回 true）；`sourcesJson` 为 `[{"name","url"}]` 测速候选，`sha256` 可为空 | updateChecker.js `updStartDownload` | 无该方法→按钮改为打开发布页 |
+| `updateState` | 同步 | `() -> String(JSON)` | `{"state":"IDLE\|PROBING\|DOWNLOADING\|PAUSED\|VERIFYING\|DONE\|FAILED","bytes","total","speed","source","error","version","file"}`；无任务为 `IDLE` | updateChecker.js `updPoll`（700 ms） | 视为 IDLE，进度区不渲染 |
+| `updatePause` | 同步 | `() -> Boolean` | 是否已暂停 | updateDialog.js 暂停 | 忽略点击 |
+| `updateResume` | 同步 | `() -> Boolean` | 是否已继续 | updateDialog.js 继续下载 | 忽略点击 |
+| `updateCancel` | 同步 | `() -> Boolean` | 是否已取消（删除临时文件） | updateDialog.js 取消 | 忽略点击 |
+| `updateReset` | 同步 | `() -> Boolean` | 清理已完成/失败任务 | 弹窗关闭 | 忽略点击 |
+| `updateInstall` | 同步 | `() -> Boolean` | 是否调起系统安装器（缺权限时跳设置页并返回 false） | updateDialog.js 安装更新 | 无该方法→打开发布页 |
+
+> **更新组说明**：应用内更新不再走 `runJava`，改由原生 `UpdateManager` + `UpdateDownloadService`（前台服务、1 MB 分片、最多 4 线程、可续传）+ `UpdateInstaller`（FileProvider）承载。
+> `updateStart` 内部对各 `sources` 并发做 Range 探测按实测吞吐择优；完成后流式 SHA-256 与发行资产 `digest` 比对，安装前再比对签名证书，避免装了无法覆盖的包。前端调用点：`js/features/update/updateChecker.js`、`js/features/update/updateDialog.js`。
 
 > 注：`browse` 在 licensesViewer.js 与 updateChecker.js 均为 runJava ACTION_VIEW 失败后的兜底；`getfile`/`gainfile` 是两套独立的读文件入口（协议查看 vs 备份/笔记），返回均为 Base64。
 
@@ -212,7 +227,7 @@ removeNotify(id) -> webapp.remove(Number(id)||0)
 ## ④ 前端期望的 `window.webapp` 对象形状（原生注入层实现清单）
 
 > 排序依据：不实现则核心功能（启动、编辑、文件、返回键）直接失效=P0；影响重要功能但可降级=P1；锦上添花/平台初始化=P2。
-> **方法级计数（共 32 个）：P0 = 27 个，P1 = 3 个，P2 = 2 个。**
+> **方法级计数（共 44 个）：P0 = 27 个，P1 = 3 个，P2 = 2 个，更新组 = 12 个**（`download` 系 3 项 + 安装权限 2 项 + `update*` 7 项，由原生更新服务实现，前端已全部接入）。
 
 ### P0 必备（核心可用）
 1. `getdira()` / `getdirb()` / `getdirc()` → String 路径（`/` 开头）

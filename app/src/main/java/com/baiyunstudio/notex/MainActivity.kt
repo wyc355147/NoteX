@@ -2,7 +2,7 @@
  * @file MainActivity.kt
  * @description Note 𝗫 原生后端入口：托管 WebView，原样加载 assets/index.html，注入 webapp 兼容层。
  *              前端所有 UI/数据逻辑保持迁移前原样，本 Activity 只做容器与系统能力桥接。
- * @version 1.1.0
+ * @version 1.2.1
  */
 package com.baiyunstudio.notex
 
@@ -66,7 +66,9 @@ class MainActivity : ComponentActivity() {
                 databaseEnabled = true            // IndexedDB（yunji-notes）
                 allowFileAccess = true
                 allowContentAccess = true
-                cacheMode = WebSettings.LOAD_DEFAULT
+                /* 本地 assets 也关缓存：覆盖安装后若命中旧的 JS/HTML，
+                   用户会看到"新包跑着旧逻辑"的假象（改过的界面纹丝不动） */
+                cacheMode = WebSettings.LOAD_NO_CACHE
                 // file:// 页面需要允许跨源读取 assets 内资源
                 @Suppress("DEPRECATION")
                 allowUniversalAccessFromFileURLs = true
@@ -123,7 +125,7 @@ class MainActivity : ComponentActivity() {
         bridge = WebAppBridge(
             env, files, edge,
             HttpBridge(env, ioScope), DataBridge(env, ioScope), AlbumBridge(env, ioScope),
-            download, KeystoreBridge(env)
+            download, KeystoreBridge(env), UpdateBridge(env)
         )
         webView.addJavascriptInterface(bridge as WebAppBridge, "webapp")
 
