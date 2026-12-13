@@ -272,7 +272,7 @@ time=_left<0?t('不会自动清空'):(_left===0?t('今天到期'):t('剩余')+' 
 }
 return `<article class="card ripple ${n.color?'tinted':''} ${selected.has(n.id)?'selected':''}" data-id="${n.id}" style="${style}">
 <i class="ck">${CHECK}</i>
-<h3 class="card-title">${esc(n.title)||t('未命名笔记')}</h3>
+<h3 class="card-title">${esc(noteTitle(n))}</h3>
 <p class="card-ex">${esc(excerpt(n.body))||'<span class="dim">'+t('空白笔记，点击编辑')+'</span>'}</p>
 <footer class="card-foot">
 <span class="cf-l"><i class="cdot" style="background:${n.color||'var(--line2)'}"></i>${n.fav?`<span class="i-fav">${ICON.star}</span>`:''}${n.pinned?`<span class="i-pin">${ICON.pin}</span>`:''}${time}</span>

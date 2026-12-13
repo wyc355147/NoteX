@@ -39,16 +39,27 @@ _flipUpdate(function(){renderAll();});
 toast(n.fav?'已收藏':'已取消收藏');
 if(editing===id&&typeof updateFavBtns==='function')updateFavBtns(n);
 }
+/* 笔记标题的显示文本:
+   1) 标题为空 → 当前语言的"未命名笔记";
+   2) 标题命中系统生成模式(<未命名笔记> + <副本>,任意受支持语言)→ 按当前语言重建,
+      使中文时期生成的副本标题在俄语/日语等界面下正确显示;
+   3) 用户真实标题原样返回(用户数据不翻译)。 */
+function noteTitle(n){
+var raw=(n&&typeof n.title==='string')?n.title:'';
+var _tt=function(x){return typeof t==='function'?t(x):x;};
+if(!raw)return _tt('未命名笔记');
+var m=raw.match(/^(未命名笔记|Untitled note|Заметка без названия|無題のノート|未命名筆記) (副本|Duplicate|Копия|コピー|Copy)$/);
+return m?(_tt(m[1])+' '+_tt(m[2])):raw;
+}
 function duplicateNote(n){
-/* 标题是写入数据层的用户可见文本:原笔记无标题时用当前语言生成"未命名笔记 + 副本",
-   而不是固定中文拼接;原笔记有标题则沿用原标题(用户数据不翻译)。 */
-var _tt=typeof _t==='function'?_t:function(x){return x;};
-var base=n.title||_tt('未命名笔记',{});
-var c={...n,id:uid(),title:base+' '+_tt('副本',{}),tags:[...n.tags],
+/* 副本标题按当前语言生成:原笔记无标题,或原标题本身是系统生成的"未命名笔记/副本"
+   组合时,用 noteTitle() 得到当前语言文本再追加当前语言的"副本"后缀。 */
+var _tt=function(x){return typeof t==='function'?t(x):x;};
+var c={...n,id:uid(),title:noteTitle(n)+' '+_tt('副本'),tags:[...n.tags],
 pinned:false,fav:false,trashed:false,scroll:0,createdAt:Date.now(),updatedAt:Date.now()};
 notes.unshift(c);persist();
 _flipUpdate(function(){renderAll();});
-toast(_tt('已创建副本',{}));return c;
+toast(_tt('已创建副本'));return c;
 }
 /* @endregion */
 /* @region 回收站操作 */
