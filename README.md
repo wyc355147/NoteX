@@ -2,6 +2,12 @@
 
 A local-first, privacy-focused notes and mail application for Android.
 
+[![Platform](https://img.shields.io/badge/platform-Android-3DDC84)](https://www.android.com)
+[![minSdk](https://img.shields.io/badge/minSdk-24-blue)](https://developer.android.com)
+[![targetSdk](https://img.shields.io/badge/targetSdk-35-blue)](https://developer.android.com)
+[![License](https://img.shields.io/badge/license-GPL--3.0-orange)](LICENSE)
+[![Build](https://github.com/wyc355147/NoteX/actions/workflows/build.yml/badge.svg)](https://github.com/wyc355147/NoteX/actions/workflows/build.yml)
+
 ## Features
 
 - **Notes** — Markdown editing with a live preview, tags, colors, pinning, and archiving.
@@ -59,6 +65,53 @@ Unit tests use JUnit 4 + Robolectric + MockK (see `docs/en/development.md`). Dom
 - [development conventions](docs/en/development.md) — engineering conventions
 - CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, CHANGELOG.md
 
+## Download
+
+Grab the latest APK from [GitHub Releases](https://github.com/wyc355147/NoteX/releases).
+
+## Languages
+
+简体中文 · 繁體中文 · English · 日本語 · Русский — switch in **Settings → Appearance → Language**
+or on the first onboarding step. The UI, notifications, agreements, and seed mail are all localised;
+user content (note bodies, titles) is never translated.
+
+## Project structure
+
+```
+app/                        Application shell (Kotlin): MainActivity, WebView host, pickers
+core/                       Shared Kotlin modules: database, designsystem, ui
+data/                       Repositories, migration, backup services
+domain/                     Use cases and models
+webview/                    Bridge, assets, native gateway
+feature/                    Feature modules (settings, lock, privacy, vault)
+assets/                     Frontend (HTML/CSS/JS) shipped inside the APK
+docs/                       Bilingual engineering docs
+i18n/                       Translation key tables (JSON source)
+scripts/                    Build helpers and repository self-checks
+```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) — workflow, conventions, quality gates, and review focus.
+All contributors are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Third-party components
+
+| Component | Use | License |
+| --- | --- | --- |
+| [markdown-it](https://github.com/markdown-it/markdown-it) | Markdown rendering | MIT |
+| [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) | Body text font | SIL Open Font License 1.1 |
+| [MiSans](https://hyperos.mi.com/font) | UI font | MiSans font license |
+
+The full list is in [`docs/en/third-party.md`](docs/en/third-party.md) and the in-app **Open-source
+licenses** page.
+
+## Acknowledgements
+
+Thanks to everyone who reported issues, suggested improvements, or contributed code.
+
 ## License
 
-[待定——见 WORKSPACE 的 license 决策]（仓库当前未包含 LICENSE 文件，发布前需确定许可证，通常为 Apache-2.0 或 MIT）。
+NoteX is licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE).
+
+You may use, modify and redistribute the project freely; if you distribute a modified version it must also be open-sourced under GPL-3.0.
