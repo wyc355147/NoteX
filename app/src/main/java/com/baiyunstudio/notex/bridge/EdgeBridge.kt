@@ -166,13 +166,17 @@ class EdgeBridge(private val env: BridgeEnv) {
             if (!imeVisible && bottom <= 0) bottom = dimen("navigation_bar_height")
             android.util.Log.i("NotexInsets", "push top=$top bottom=$bottom ime=$imeVisible enable=$enable")
             env.eval("window.__yunjiInsets&&window.__yunjiInsets($top,$bottom,${enable});")
-            // edge-to-edge 下 WebView 不随键盘缩小（adjustResize 失效），
-            // 用 WebView 自身底部 padding 把内容区抬高到键盘上方：
-            // 键盘隐藏时恢复 0。padding 只在键盘显隐时变化一次，不是逐帧动画。
+            // edge-to-edge 下 WebView 不随键盘缩小（adjustResize 失效）。
+            // 不能只给 WebView 设 padding：padding 不改变 Chromium 的视口尺寸，
+            // 页面内容不会重排。正确做法是缩小 WebView 的可用高度——
+            // 对 android.R.id.content（FrameLayout）设 paddingBottom，
+            // WebView 作为 MATCH_PARENT 子视图被重新测量，视口变矮，
+            // 页面自动滚动到聚焦输入框（等价标准 adjustResize 行为）。
             env.activity.runOnUiThread {
                 try {
-                    if (env.webView.paddingBottom != imeBottom) {
-                        env.webView.setPadding(0, 0, 0, imeBottom)
+                    val content = env.activity.findViewById<android.view.View>(android.R.id.content)
+                    if (content != null && content.paddingBottom != imeBottom) {
+                        content.setPadding(0, 0, 0, imeBottom)
                     }
                 } catch (_: Exception) {
                 }

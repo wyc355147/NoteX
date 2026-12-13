@@ -116,7 +116,7 @@ position:fixed;inset:0;z-index:200;display:grid;place-items:center;
    键盘弹出时可用空间变小,grid 居中会把整块弹窗顶到键盘上方,
    输入行因此始终可见,不需要 transform 位移去抢入场动画 */
 padding:calc(16px + var(--sat, env(safe-area-inset-top))) 20px
-calc(16px + var(--sab, env(safe-area-inset-bottom)) + max(var(--ime-bottom, 0px), var(--dlg-kb, 0px)));
+calc(16px + var(--sab, env(safe-area-inset-bottom)) + var(--dlg-kb, 0px));
 opacity:0;pointer-events:none;
 transition:opacity var(--dur-base) var(--ease),backdrop-filter var(--dur-base) var(--ease),-webkit-backdrop-filter var(--dur-base) var(--ease);
 }
@@ -165,9 +165,9 @@ pointer-events:auto;touch-action:none;cursor:grab;
    只是排版从胶囊换成卡片;圆角与内边距按卡片走,不用 99px 药丸 */
 .toast.rich{align-items:flex-start;gap:10px;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-md);max-width:min(420px,92vw);text-align:left}
 .toast.rich .toast-ico{flex:0 0 auto;display:inline-flex;margin-top:1px;opacity:.85}
-.toast.rich .toast-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.toast.rich .toast-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
 .toast.rich .toast-t{font:700 13px/1.3 var(--font-b);letter-spacing:.01em}
-.toast.rich .toast-x{font:500 12.5px/1.5 var(--font-b);opacity:.88;word-break:break-word}
+.toast.rich .toast-x{font:500 12.5px/1.5 var(--font-b);opacity:.88;word-break:break-word;overflow-wrap:anywhere}
 .toast.rich button{align-self:center;flex:0 0 auto;margin-left:6px}
 /* 次要动作(如"今天不再提示"):弱化颜色与字重,与主动作形成主次层级 */
 .toast.rich button.toast-btn-alt{color:var(--ink2);font-weight:500}
