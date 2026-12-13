@@ -1,7 +1,7 @@
 <!--
   @file docs/en/release.md
   @description Versioning, release flags, update channels, and the in-app update flow
-  @version 1.0.0
+  @version 1.1.0
 -->
 # Releases and update channels
 
@@ -86,6 +86,11 @@ matching what the settings screen displays.
      Android treats a higher `versionCode` as an upgrade and a lower one as a downgrade and
      refuses to install it, so a higher code makes the last step (install) fail. An equal
      value allows a same-version overwrite.
+   - **Delivering to already-installed clients requires bumping the numeric segment**
+     (raise `MAJOR`, `MINOR` or `PATCH`); incrementing only the alpha counter is not enough.
+     The comparison function of the `2.0.0-alpha01` era compared numeric segments only, so equal
+     numbers meant "same version" and were skipped silently — `2.0.0-alpha02` never existed for
+     those clients; it had to ship as `2.0.1-alpha02`. This holds as long as old clients remain.
 2. Run `bash migration/tools/build.sh`; the output is signed and named after `versionName`.
 3. Create the GitHub Release with `prerelease=false` and `draft=false`, then upload the APK and
    `RELEASE-NOTES.md`.

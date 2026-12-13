@@ -1,7 +1,7 @@
 <!--
   @file docs/zh-CN/release.md
   @description 版本号、发行标记、更新渠道与应用内更新的完整规范
-  @version 1.0.0
+  @version 1.1.0
 -->
 # 发行与更新渠道
 
@@ -75,6 +75,10 @@ GitHub 会为每个资产计算 `digest`（`sha256:…`），应用内下载完�
      小于等于线上包：Android 把更高 `versionCode` 的包当作升级、把更低的当作降级并
      拒绝安装，联调包 `versionCode` 高于线上时，链路会在最后一步（安装）失败；
      取相同值时同版本覆盖安装是允许的。
+   - **要送达存量客户端，数字段必须抬档**（`MAJOR`/`MINOR`/`PATCH` 任一上调），不能只递增
+     alpha 计数。`2.0.0-alpha01` 时代的比较函数只比数字段，数字相同即判为同版本并静默跳过；
+     因此 `2.0.0-alpha02` 对那时的客户端是不存在的，必须写成 `2.0.1-alpha02` 才收得到。
+     这条约束不随新版客户端上线而失效——只要还有老客户端在跑，就必须遵守。
 2. 运行 `bash migration/tools/build.sh` 产出签名安装包，产物名随 `versionName` 自动生成。
 3. 在 GitHub 创建 Release：`prerelease=false`、`draft=false`，上传安装包与 `RELEASE-NOTES.md`。
 4. 用 `sha256sum` 核对本地与线上资产一致。
