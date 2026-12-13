@@ -24,7 +24,7 @@ Never test `typeof webapp.xxx` directly: when the object is not injected that ex
 
 ## 1. Method inventory
 
-**32 real methods** (`renew` and `circle`, called by the `webapp.json` bootstrap script, are
+**32 real methods** (`renew` and `circle`, called by the historical Web APP platform bootstrap script, are
 included; `xxx` and `json` are not methods and are excluded).
 
 | Method | Call style | Parameters | Return / callback signature | Main call sites | Degradation when absent |
@@ -59,8 +59,8 @@ included; `xxx` and `json` are not methods and are excluded).
 | `details` | Fire and forget | `()` | None (opens the app permission settings screen) | permission.js:109-111 | No guidance path |
 | `behold` | Fire and forget (registers a callback name) | `(String callbackName)` | None | permission.js:51-76 | Permission cannot be requested; resolves -1 |
 | `addfile` | Fire and forget | `(String path, String base64) -> Boolean` | Appends to a file (later chunks of a chunked export) | backupIO.js:71-75,433-452 | Chunked export degrades |
-| `renew` | Fire and forget | `(Boolean)` | None (platform bootstrap) | webapp.json | No-op is acceptable |
-| `circle` | Fire and forget | `(Boolean)` | None (platform bootstrap) | webapp.json | No-op is acceptable |
+| `renew` | Fire and forget | `(Boolean)` | None (platform bootstrap) | historical Web APP platform | No-op is acceptable |
+| `circle` | Fire and forget | `(Boolean)` | None (platform bootstrap) | historical Web APP platform | No-op is acceptable |
 
 > `browse` is the last resort after a failed `runJava` ACTION_VIEW in both licensesViewer.js and
 > updateChecker.js. `getfile` and `gainfile` are two separate read entry points (licence viewing
@@ -184,7 +184,7 @@ double-tap-to-exit.
   `js/features/update/updateChecker.js:208-212`, both the fallback after a failed `runJava` link
   open.
 - `secede()` / `revert(js)` / `share(text)`: the `native` wrappers in bridge.js.
-- `renew(Boolean)` / `circle(Boolean)`: the `webapp.json` bootstrap script calls
+- `renew(Boolean)` / `circle(Boolean)`: the historical Web APP platform bootstrap script calls
   `webapp.renew(false); webapp.circle(false);`. These are platform-private initialisers; a no-op
   implementation is acceptable.
 

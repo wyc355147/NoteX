@@ -98,5 +98,5 @@ CI wiring lives in `.github/workflows/build.yml` (jobs `docs` and `build`).
 - Signing material. Release signing is configured through the `NOTEX_KEYSTORE`,
   `NOTEX_STOREPASS` and `NOTEX_KEYPASS` environment variables; no keystore is committed.
 
-Fonts under `app/src/main/assets/asset/` **are** included: CSS and `webapp.json` reference them,
+Fonts under `app/src/main/assets/asset/` **are** included: CSS references them,
 and a fresh clone must build into a usable APK without extra downloads.

@@ -21,7 +21,7 @@ if (hasWebapp && typeof webapp.xxx === 'function') { /* 调用 */ }
 
 ## ① 方法总表
 
-共 **32 个真实方法**（`webapp.json` 启动脚本调用 `renew`/`circle` 已计入；`xxx`、`json` 为非方法，排除）。
+共 **32 个真实方法**（历史 Web APP 平台启动脚本调用 `renew`/`circle` 已计入；`xxx`、`json` 为非方法，排除）。
 
 | 方法名 | 调用范式 | 参数 | 返回/回调签名 | 主要出现位置 | hasWebapp=false / 无该方法时的降级 |
 |---|---|---|---|---|---|
@@ -55,8 +55,8 @@ if (hasWebapp && typeof webapp.xxx === 'function') { /* 调用 */ }
 | `details` | 即发 | `()` | 无返回（打开应用权限设置页） | permission.js:109-111 | 无引导，需确认 |
 | `behold` | 即发（注册回调名） | `(String callbackName)` | 无返回 | permission.js:51-76 | 无法申请权限，resolve(-1) |
 | `addfile` | 即发 | `(String path, String base64) -> Boolean/需确认` | 追加写文件（分块导出后续块） | backupIO.js:71-75,433-452 | 分块导出退化 |
-| `renew` | 即发 | `(Boolean)` | 无返回（平台启动脚本） | webapp.json | 需确认（平台初始化，可忽略/空实现） |
-| `circle` | 即发 | `(Boolean)` | 无返回（平台启动脚本） | webapp.json | 需确认（平台初始化，可忽略/空实现） |
+| `renew` | 即发 | `(Boolean)` | 无返回（平台启动脚本） | 历史 Web APP 平台 | 需确认（平台初始化，可忽略/空实现） |
+| `circle` | 即发 | `(Boolean)` | 无返回（平台启动脚本） | 历史 Web APP 平台 | 需确认（平台初始化，可忽略/空实现） |
 
 > 注：`browse` 在 licensesViewer.js 与 updateChecker.js 均为 runJava ACTION_VIEW 失败后的兜底；`getfile`/`gainfile` 是两套独立的读文件入口（协议查看 vs 备份/笔记），返回均为 Base64。
 
@@ -141,7 +141,7 @@ removeNotify(id) -> webapp.remove(Number(id)||0)
 - `notify(id,title,text,clickJs)` / `remove(id)`：`js/features/backup/backupIO.js:332-349`：通知 ID 900001（备份文件位置），clickJs 为可执行的 JS 字符串。
 - `browse(url)`：`js/features/licenses/licensesViewer.js:58-62`、`js/features/update/updateChecker.js:208-212`，均为 runJava 打开链接失败后的兜底。
 - `secede()` / `revert(js)` / `share(text)`：bridge.js native 封装。
-- `renew(Boolean)` / `circle(Boolean)`：`webapp.json` 平台启动脚本 `webapp.renew(false); webapp.circle(false);`（平台私有初始化，需确认语义；可先空实现）。
+- `renew(Boolean)` / `circle(Boolean)`：历史 Web APP 平台启动脚本 `webapp.renew(false); webapp.circle(false);`（平台私有初始化，需确认语义；可先空实现）。
 
 ### 2.6 插件中的动态调用（`_safeCall` 统一兜底）
 
@@ -236,7 +236,7 @@ removeNotify(id) -> webapp.remove(Number(id)||0)
 17. `readfileChunk(path, offset, length, cbName)` → 回调 `window[cb](base64, bytesRead, totalSize)`（无则必须靠 runJava 分块读）
 18. `getfile(path)` → String Base64（协议查看）
 19. `night()` → Boolean（图片查看器主题，可 matchMedia 降级）
-20. `renew(Boolean)` / `circle(Boolean)`：若需与平台启动脚本兼容则实现（见 P2，实际由 webapp.json 触发，可能必须空实现以防报错）
+20. `renew(Boolean)` / `circle(Boolean)`：若需与平台启动脚本兼容则实现（见 P2，实际由历史 Web APP 平台触发，可能必须空实现以防报错）
 
 ### P2 可选 / 需确认
 21. `renew(false)` / `circle(false)`：平台私有初始化，语义需确认；建议空实现避免 `TypeError`。

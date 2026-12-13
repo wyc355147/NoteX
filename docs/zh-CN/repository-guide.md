@@ -88,4 +88,4 @@ python3 scripts/check_native_i18n.py --check  # Kotlin 字面量 + values/values
 - Python 缓存（`__pycache__/`）、临时草稿、分析笔记 —— 工作产物。
 - 签名材料。发布签名通过 `NOTEX_KEYSTORE`、`NOTEX_STOREPASS`、`NOTEX_KEYPASS` 环境变量配置；不提交任何 keystore。
 
-`app/src/main/assets/asset/` 下的字体**会**包含：CSS 与 `webapp.json` 引用它们，全新克隆必须无需额外下载就能构建出可用 APK。
+`app/src/main/assets/asset/` 下的字体**会**包含：CSS 引用它们，全新克隆必须无需额外下载就能构建出可用 APK。
