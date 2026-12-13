@@ -40,11 +40,15 @@ toast(n.fav?'已收藏':'已取消收藏');
 if(editing===id&&typeof updateFavBtns==='function')updateFavBtns(n);
 }
 function duplicateNote(n){
-const c={...n,id:uid(),title:(n.title||'未命名笔记')+' 副本',tags:[...n.tags],
+/* 标题是写入数据层的用户可见文本:原笔记无标题时用当前语言生成"未命名笔记 + 副本",
+   而不是固定中文拼接;原笔记有标题则沿用原标题(用户数据不翻译)。 */
+var _tt=typeof _t==='function'?_t:function(x){return x;};
+var base=n.title||_tt('未命名笔记',{});
+var c={...n,id:uid(),title:base+' '+_tt('副本',{}),tags:[...n.tags],
 pinned:false,fav:false,trashed:false,scroll:0,createdAt:Date.now(),updatedAt:Date.now()};
 notes.unshift(c);persist();
 _flipUpdate(function(){renderAll();});
-toast('已创建副本');return c;
+toast(_tt('已创建副本',{}));return c;
 }
 /* @endregion */
 /* @region 回收站操作 */
