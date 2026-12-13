@@ -115,6 +115,9 @@ transition:--bg var(--dur-slow) ease,--bg2 var(--dur-slow) ease,--surface var(--
 /* 根元素显式着色:深色模式下页面画布先于 body 样式就位,
    避免首帧露出默认白色底 */
 html{background-color:var(--bg)}
+/* 输入法避让兜底：原生把键盘高度写入 --ime-bottom（edge-to-edge 下 WebView
+   不会随键盘缩小），聚焦的输入框滚动到可见区时至少留出键盘高度 + 20px */
+html{scroll-padding-bottom:calc(var(--ime-bottom, 0px) + 20px)}
 /* @endregion */
 /* @region 基础样式 */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}

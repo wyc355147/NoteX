@@ -110,6 +110,35 @@ return mails;
    - 默认昵称"笔记用户"不注入,否则"您好，笔记用户"反而生硬,退化为通用"您好";
    - 昵称经 markdown 转义后再塞进正文,避免 * _ [ ] 等被 markdown-it 当语法解析;
    - 替换幂等:同一封邮件多次渲染不会重复叠加昵称。 */
+/* 内置邮件按当前语言渲染主题/正文:
+   种子文件的 i18n 文案(见 mails/v100.js)不写入库,只用于渲染;
+   备份里始终是中文模板,跨设备恢复后按各自语言重新渲染。
+   用户自己写的邮件没有 i18n 字段,原样返回。 */
+function _mailSeedDef(m){
+try{
+if(!m||!m.slug||typeof window==='undefined'||!window.MAIL_SEEDS)return null;
+for(var i=0;i<window.MAIL_SEEDS.length;i++){
+var d=window.MAIL_SEEDS[i];
+if(d&&d.slug===m.slug)return d;
+}
+}catch(e){}
+return null;
+}
+function _mailI18n(m,field){
+try{
+var lang=typeof i18nLang==='function'?i18nLang():'zh';
+if(!lang||lang==='zh')return '';
+var def=_mailSeedDef(m);
+var pack=(def&&def.i18n)||(m&&m.i18n)||null;
+if(!pack||!pack[lang])return '';
+var v=pack[lang][field];
+return typeof v==='string'?v:'';
+}catch(e){return '';}
+}
+function mailSubject(m){
+var v=_mailI18n(m,'subject');
+return v||(m&&m.subject)||'';
+}
 function mailUserName(){
 if(typeof MePage==='undefined'||!MePage||typeof MePage.getName!=='function')return '';
 var n=String(MePage.getName()||'').trim();
@@ -120,7 +149,7 @@ function mailEscapeMd(s){
 return String(s||'').replace(/([\\`*_{}\[\]()#+\-.!|>~])/g,'\\$1');
 }
 function mailBody(m){
-var raw=(m&&m.body)||'';
+var raw=_mailI18n(m,'body')||((m&&m.body)||'');
 var name=mailUserName();
 if(!name)return raw;
 var safe=mailEscapeMd(name);
@@ -177,7 +206,7 @@ return `<article class="mail-card ripple ${unread?'is-unread':''} ${sel}" data-i
 <div class="mail-stamp"><span>${esc(initial)}</span></div>
 </div>
 <div class="mail-body">
-<h3 class="mail-subject">${esc(m.subject)}</h3>
+<h3 class="mail-subject">${esc(mailSubject(m))}</h3>
 <p class="mail-ex">${esc(excerpt(mailBody(m)))||'<span class="dim">无内容</span>'}</p>
 </div>
 <footer class="mail-foot">

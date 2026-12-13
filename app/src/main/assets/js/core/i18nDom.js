@@ -39,11 +39,11 @@
    - #railMeName             昵称
    - #mailOverlay / .mail-*  邮件正文
    - #detailWrap .meta-list  笔记详情里的元信息(标题、时间)
-   - #dlgWrap                确认对话框正文可能包含笔记标题
+   - #dlgMsg                 对话框正文可能包含笔记标题；标题/输入/按钮仍参与翻译
    注意 #dlgWrap 只在"正文含用户数据"的调用里被填充,
    按钮文案(取消/确定)由 i18n 表覆盖,这里整体跳过是保守选择:
    宁可让对话框正文保持中文,也不冒把用户笔记标题译错的风险。 */
-const I18N_USER_CONTENT='.card,#mdView,#spBody .sp-item,#tagList .tag-item,#edTags,#railMeName,#mailOverlay,.mail-body,.mail-list,[data-i18n-skip]';
+const I18N_USER_CONTENT='.card,#mdView,#spBody .sp-item,#tagList .tag-item,#edTags,#railMeName,#mailOverlay,.mail-body,.mail-list,#dlgMsg,[data-i18n-skip]';
 /* 属性白名单:只翻译这三类"界面自述"属性;
    不碰 value(可能是用户输入)、不碰 href/src、不碰 class/style */
 const I18N_ATTRS=['title','placeholder','aria-label'];
@@ -312,8 +312,14 @@ else setTimeout(_flushPending,16);
 function _onMutations(records){
 for(var i=0;i<records.length;i++){
 var r=records[i];
-/* 只处理新增节点:文本节点被 textContent 替换时会作为 childList 记录出现;
-   characterData/attributes 不再监听(翻译回写自身即产生这两类记录) */
+/* 新增节点:文本节点被 textContent 替换时会作为 childList 记录出现;
+   属性只认 title/placeholder/aria-label(attributeFilter 已收窄),
+   让动态设置的提示语也能翻译;翻译回写产生的记录由 _flushPending 的
+   takeRecords 丢弃,不会形成反馈回路 */
+if(r.type==='attributes'){
+if(r.attributeName&&I18N_ATTRS.indexOf(r.attributeName)>=0&&r.target)_schedule(r.target);
+continue;
+}
 if(r.type!=='childList')continue;
 for(var j=0;j<r.addedNodes.length;j++){
 var n=r.addedNodes[j];
@@ -325,7 +331,7 @@ function startI18nObserver(){
 if(_i18nObserver)return;
 if(typeof MutationObserver!=='function')return;
 _i18nObserver=new MutationObserver(_onMutations);
-_i18nObserver.observe(document.body,{childList:true,subtree:true});
+_i18nObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:I18N_ATTRS});
 }
 function stopI18nObserver(){
 if(_i18nObserver){_i18nObserver.disconnect();_i18nObserver=null;}

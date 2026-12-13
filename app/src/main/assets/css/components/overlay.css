@@ -116,7 +116,7 @@ position:fixed;inset:0;z-index:200;display:grid;place-items:center;
    键盘弹出时可用空间变小,grid 居中会把整块弹窗顶到键盘上方,
    输入行因此始终可见,不需要 transform 位移去抢入场动画 */
 padding:calc(16px + var(--sat, env(safe-area-inset-top))) 20px
-calc(16px + var(--sab, env(safe-area-inset-bottom)) + var(--dlg-kb, 0px));
+calc(16px + var(--sab, env(safe-area-inset-bottom)) + max(var(--ime-bottom, 0px), var(--dlg-kb, 0px)));
 opacity:0;pointer-events:none;
 transition:opacity var(--dur-base) var(--ease),backdrop-filter var(--dur-base) var(--ease),-webkit-backdrop-filter var(--dur-base) var(--ease);
 }

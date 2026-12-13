@@ -262,7 +262,7 @@ var inp=$('#dlgInput');
 var _t=function(x){return typeof t==='function'?t(x):x;};
 $('#dlgTitle').textContent=_t(title);$('#dlgMsg').textContent=_t(msg);
 $('#dlgMsg').hidden=!msg;
-inp.hidden=false;inp.value=value||'';inp.placeholder=placeholder||'';
+inp.hidden=false;inp.value=value||'';inp.placeholder=placeholder?_t(placeholder):'';
 $('#dlgOk').textContent=_t(ok);
 $('#dlgStay').hidden=true;
 $('#dlgOk').classList.remove('btn-danger');$('#dlgOk').classList.add('btn-accent');

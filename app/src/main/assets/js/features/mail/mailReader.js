@@ -44,7 +44,7 @@ var el;
 el=$('#mrFrom');if(el)el.textContent=m.from.name+' · '+m.from.address;
 el=$('#mrTo');if(el)el.textContent=(typeof mailToName==='function'?mailToName(m):m.to.name)+' · '+m.to.address;
 el=$('#mrDate');if(el)el.textContent=fmtFull(m.createdAt);
-el=$('#mrSubject');if(el)el.textContent=m.subject;
+el=$('#mrSubject');if(el)el.textContent=(typeof mailSubject==='function'?mailSubject(m):m.subject);
 el=$('#mrContent');if(el){var mb=(typeof mailBody==='function'?mailBody(m):m.body);el.innerHTML=md(mb)||'<p class="dim">无内容</p>';}
 el=$('#mrStampInitial');if(el)el.textContent=(m.from.name||'云').slice(0,1);
 var t=m.trashed;

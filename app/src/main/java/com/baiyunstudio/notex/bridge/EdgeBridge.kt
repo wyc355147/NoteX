@@ -142,9 +142,13 @@ class EdgeBridge(private val env: BridgeEnv) {
             var top = 0
             var bottom = 0
             var imeVisible = false
+            var imeBottom = 0
             if (insets != null) {
                 top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
                 imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+                // edge-to-edge 下 WebView 不会随键盘缩小（adjustResize 失效），
+                // 把 IME 实际高度推给前端做自定义避让
+                if (imeVisible) imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
                 // 键盘可见时底部导航栏被键盘覆盖，--sab 必须是 0；
                 // 否则 WebView 已被系统缩小，底部还会额外留一条空白
                 if (!imeVisible) {
@@ -162,6 +166,19 @@ class EdgeBridge(private val env: BridgeEnv) {
             if (!imeVisible && bottom <= 0) bottom = dimen("navigation_bar_height")
             android.util.Log.i("NotexInsets", "push top=$top bottom=$bottom ime=$imeVisible enable=$enable")
             env.eval("window.__yunjiInsets&&window.__yunjiInsets($top,$bottom,${enable});")
+            // edge-to-edge 下 WebView 不随键盘缩小（adjustResize 失效），
+            // 用 WebView 自身底部 padding 把内容区抬高到键盘上方：
+            // 键盘隐藏时恢复 0。padding 只在键盘显隐时变化一次，不是逐帧动画。
+            env.activity.runOnUiThread {
+                try {
+                    if (env.webView.paddingBottom != imeBottom) {
+                        env.webView.setPadding(0, 0, 0, imeBottom)
+                    }
+                } catch (_: Exception) {
+                }
+            }
+            // 同时把键盘高度推给前端（滚动补偿等场景用，弹窗避让以 padding 为准）
+            env.eval("window.__notexIme&&window.__notexIme($imeBottom);")
         } catch (_: Exception) {
         }
     }

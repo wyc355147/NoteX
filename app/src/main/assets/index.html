@@ -142,7 +142,8 @@ try{location.replace('lock.html');}catch(e){location.href='lock.html';}
 <script src="js/shell/settingsSkeleton.js"></script>
 <!-- i18nDom 必须在骨架之后加载:它加载完立即对已渲染的骨架做一次
      本地化,并把 MutationObserver 挂上,后续动态插入的节点由它兜住 -->
-<script src="js/core/i18nDom.js"></script>
+<script src="js/core/imeAvoid.js"></script>
+  <script src="js/core/i18nDom.js"></script>
 <!-- @endregion -->
 <!-- @region 脚本装配 -->
 <!-- 加载顺序约束(关键,新增模块须置于其依赖之后,违反将导致运行时错误或静默失效):
