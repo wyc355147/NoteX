@@ -506,6 +506,13 @@ document.body.insertAdjacentHTML('beforeend',
 '</div>'+
 '<button class="switch" id="autoUpdateSwitch" role="switch" aria-checked="false"><i></i></button>'+
 '</div>'+
+'<div class="set-row set-row-dd">'+
+'<div class="set-row-main">'+
+'<span class="lab-ico" data-ico="dl"></span>'+
+'<div><div class="lab">更新渠道</div><div class="sub">测试版接收 alpha/beta 预发布，稳定版只接收正式版本</div></div>'+
+'</div>'+
+'<button class="dd-btn" id="updChannelBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="updChannelTxt">测试版</span><span class="dd-chev">▾</span></button>'+
+'</div>'+
 '</div>'+
 '</div>'+
 /* @endregion */
@@ -521,6 +528,18 @@ document.body.insertAdjacentHTML('beforeend',
 '<span>版本</span>'+
 '<b id="aboutVersion">-</b>'+
 '<button class="upd-btn ripple" id="checkUpdateBtn" type="button">检查更新</button>'+
+'</div>'+
+/* 更新包下载进度卡:用户点“立即下载”后出现,显示百分比/已收/总大小,支持暂停/继续与取消,
+   下载完成切换为“安装”按钮;由 js/features/update/updateChecker.js 驱动 */
+'<div class="upd-dl-card" id="updDlCard" hidden>'+
+'<div class="upd-dl-head"><span class="upd-dl-title" id="updDlTitle">正在下载</span><span class="upd-dl-pct" id="updDlPct">0%</span></div>'+
+'<div class="upd-dl-bar"><div class="upd-dl-fill" id="updDlFill" style="width:0%"></div></div>'+
+'<div class="upd-dl-meta"><span id="updDlSize">-</span><span id="updDlSpeed"></span></div>'+
+'<div class="upd-dl-actions">'+
+'<button class="upd-dl-btn" id="updDlPause" type="button">暂停</button>'+
+'<button class="upd-dl-btn primary" id="updDlInstall" type="button" hidden>安装</button>'+
+'<button class="upd-dl-btn danger" id="updDlCancel" type="button">取消</button>'+
+'</div>'+
 '</div>'+
 '<div class="about-row"><span>开发者</span><b>白云工作室-BaiyunStudio</b></div>'+
 /* 问题与建议:反馈渠道放在"开发者"紧后面——用户读到开发者,
