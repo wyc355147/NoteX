@@ -57,14 +57,6 @@ if (hasWebapp && typeof webapp.xxx === 'function') { /* 调用 */ }
 | `addfile` | 即发 | `(String path, String base64) -> Boolean/需确认` | 追加写文件（分块导出后续块） | backupIO.js:71-75,433-452 | 分块导出退化 |
 | `renew` | 即发 | `(Boolean)` | 无返回（平台启动脚本） | 历史 Web APP 平台 | 需确认（平台初始化，可忽略/空实现） |
 | `circle` | 即发 | `(Boolean)` | 无返回（平台启动脚本） | 历史 Web APP 平台 | 需确认（平台初始化，可忽略/空实现） |
-| `updateStart` | 即发 + 回调 | `(String url, String fileName, String cbName) -> Long` | 应用内更新包下载（.part 断点续传）；返回 1=启动、0=已有任务、-1=失败；完成回调 `window[cb](true, path)` | updateChecker.js（v2.0.0） | 已原生实现（UpdateDownloader） |
-| `updateResume` | 即发 | `(String url, String cbName) -> Long` | 续传已暂停的下载；-1 表示 .part 不存在需按新任务处理 | updateChecker.js（v2.0.0） | 已原生实现 |
-| `updateProgress` | 同步 | `() -> String` | "已下载字节,总字节,状态码"；状态 1 下载中 / 2 暂停 / 3 完成 / 4 失败 / 5 取消 | updateChecker.js（v2.0.0） | 已原生实现 |
-| `updatePause` | 即发 | `()` | 暂停下载（保留 .part 可续传） | updateChecker.js（v2.0.0） | 已原生实现 |
-| `updateCancel` | 即发 | `()` | 取消下载并删除 .part 与已下载包 | updateChecker.js（v2.0.0） | 已原生实现 |
-| `updateInstall` | 同步 | `() -> Boolean` | 拉起系统安装器安装更新包（无权限时跳「安装未知应用」设置） | updateChecker.js（v2.0.0） | 已原生实现 |
-| `updatePath` | 同步 | `() -> String` | 已下载完成包的绝对路径；未完成返回空串 | updateChecker.js（v2.0.0） | 已原生实现 |
-| `updateProbe` | 即时回调 | `(String urls, String cbName)` | 下载源测速：urls 用 `\|\|\|` 分隔；回调 `window[cb](bestUrl, kbps)` | updateChecker.js（v2.0.0） | 已原生实现 |
 
 > 注：`browse` 在 licensesViewer.js 与 updateChecker.js 均为 runJava ACTION_VIEW 失败后的兜底；`getfile`/`gainfile` 是两套独立的读文件入口（协议查看 vs 备份/笔记），返回均为 Base64。
 

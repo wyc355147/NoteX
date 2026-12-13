@@ -31,10 +31,8 @@ android {
         applicationId = "com.baiyunstudio.notex"
         minSdk = 24          // 覆盖 Android 7.0 及以上
         targetSdk = 35
-        // 1.9 为"应用内更新系统"的测试版本号：从 2.0.0 回退到 1.9 是刻意的，
-        // 让测试用户能稳定收到后续 1.9.x / 2.0 的更新提示，正式发布前再逐步递进。
-        versionCode = 2
-        versionName = "1.9"
+        versionCode = 1
+        versionName = "2.0.0-alpha01"  // 首个预发布版本
         resourceConfigurations += listOf("zh", "en", "ru", "ja", "zh-rTW")  // 预留多语言资源
     }
 
