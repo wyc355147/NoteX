@@ -417,45 +417,6 @@ class WebAppBridge(
         else -> "*/*"
     }
 
-    /* ==================== 应用内更新（v3，webapp.updateStart/updateProgress/updateCancel/updateInstall） ==================== */
-
-    @JavascriptInterface
-    fun updateProgress(): String = UpdateDownloader.progress()
-
-    @JavascriptInterface
-    fun updateStart(url: String, fileName: String, cbName: String): Boolean {
-        if (url.isBlank()) return false
-        return UpdateDownloader.start(env, url, fileName, cbName) == 0L
-    }
-
-    @JavascriptInterface
-    fun updatePause() {
-        UpdateDownloader.pause()
-    }
-
-    @JavascriptInterface
-    fun updateCancel() {
-        UpdateDownloader.cancel(env)
-    }
-
-    @JavascriptInterface
-    fun updateInstall(): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val pm = ctx.packageManager
-            if (!pm.canRequestPackageInstalls()) {
-                val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                    .setData(Uri.parse("package:${ctx.packageName}"))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                try {
-                    ctx.startActivity(intent)
-                } catch (_: Exception) {
-                }
-                return false
-            }
-        }
-        return UpdateDownloader.install(env)
-    }
-
     /** 还原前端转义过的字符串（\\ → \，\" → "） */
     private fun unescape(s: String): String = s.replace("\\\"", "\"").replace("\\\\", "\\")
 

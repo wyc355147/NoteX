@@ -227,17 +227,3 @@ transition:border-color var(--dur-base) var(--ease),color var(--dur-base) var(--
 .upd-btn.is-new:hover{color:#fff;filter:brightness(1.05)}
 .upd-btn.is-ok{border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
 /* @endregion */
-
-/* ---------- 应用内更新：下载进度卡（设置→关于） ---------- */
-.upd-dl-card{margin:8px 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
-.upd-dl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.upd-dl-title{font-size:13px;font-weight:700}
-.upd-dl-pct{font-size:12px;font-weight:600;color:var(--txt2)}
-.upd-dl-bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
-.upd-dl-fill{height:100%;border-radius:999px;background:var(--accent);transition:width .3s}
-.upd-dl-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--txt2);margin:6px 0 10px}
-.upd-dl-actions{display:flex;gap:8px}
-.upd-dl-btn{height:32px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:12px;font-weight:600;cursor:pointer}
-.upd-dl-btn.primary{background:var(--accent);color:#fff;border-color:transparent}
-.upd-dl-btn.danger{color:#ff6b6b;border-color:color-mix(in srgb,#ff6b6b 40%,transparent)}
-/* @endregion */
