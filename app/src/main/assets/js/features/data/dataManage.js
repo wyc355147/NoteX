@@ -1016,11 +1016,11 @@ return;
 var msg;
 if(plan.keep.length){
 msg=(typeof t==='function'?t('将保留最近 {n} 份手动备份，删除其余 {m} 份（含定时自动备份）。',{n:plan.keep.length,m:names.length}):'将保留最近 '+plan.keep.length+' 份手动备份，删除其余 '+names.length+' 份（含定时自动备份）。');
-msg+='清空数据之前的逃生备份会保留，不受这次清理影响。';
+msg+=' '+_dmT('清空数据之前的逃生备份会保留，不受这次清理影响。');
 }else{
 msg=(typeof t==='function'?t('将删除全部 {n} 份备份文件（含逃生备份）。',{n:names.length}):'将删除全部 '+names.length+' 份备份文件（含逃生备份）。');
 }
-msg+='删除后不可恢复，也不会进入回收站。';
+msg+=' '+_dmT('删除后不可恢复，也不会进入回收站。');
 confirmDlg({
 title:plan.keep.length?(typeof t==='function'?t('保留最近 {n} 份备份',{n:plan.keep.length}):'保留最近 '+plan.keep.length+' 份备份'):'删除全部备份',
 msg:msg,
