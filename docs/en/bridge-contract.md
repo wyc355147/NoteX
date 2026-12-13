@@ -24,7 +24,7 @@ Never test `typeof webapp.xxx` directly: when the object is not injected that ex
 
 ## 1. Method inventory
 
-**32 real methods** (`renew` and `circle`, called by the historical Web APP platform bootstrap script, are
+**40 real methods** (`renew` and `circle`, called by the historical Web APP platform bootstrap script, are
 included; `xxx` and `json` are not methods and are excluded).
 
 | Method | Call style | Parameters | Return / callback signature | Main call sites | Degradation when absent |
@@ -61,6 +61,14 @@ included; `xxx` and `json` are not methods and are excluded).
 | `addfile` | Fire and forget | `(String path, String base64) -> Boolean` | Appends to a file (later chunks of a chunked export) | backupIO.js:71-75,433-452 | Chunked export degrades |
 | `renew` | Fire and forget | `(Boolean)` | None (platform bootstrap) | historical Web APP platform | No-op is acceptable |
 | `circle` | Fire and forget | `(Boolean)` | None (platform bootstrap) | historical Web APP platform | No-op is acceptable |
+| `updateStart` | fire + callback | `(String url, String fileName, String cbName) -> Long` | In-app update download (`.part` resumable); 1=started, 0=busy, -1=failed; completion callback `window[cb](true, path)` | updateChecker.js (v2.0.0) | Native (UpdateDownloader) |
+| `updateResume` | fire | `(String url, String cbName) -> Long` | Resume a paused download; -1 means no `.part` to resume | updateChecker.js (v2.0.0) | Native |
+| `updateProgress` | sync | `() -> String` | `"downloaded,total,status"`; status 1 downloading / 2 paused / 3 done / 4 failed / 5 cancelled | updateChecker.js (v2.0.0) | Native |
+| `updatePause` | fire | `()` | Pause download (keeps `.part` resumable) | updateChecker.js (v2.0.0) | Native |
+| `updateCancel` | fire | `()` | Cancel download, remove `.part` and the downloaded APK | updateChecker.js (v2.0.0) | Native |
+| `updateInstall` | sync | `() -> Boolean` | Launch system installer for the downloaded update (opens install-permission page when blocked) | updateChecker.js (v2.0.0) | Native |
+| `updatePath` | sync | `() -> String` | Absolute path of a completed update; empty until finished | updateChecker.js (v2.0.0) | Native |
+| `updateProbe` | async callback | `(String urls, String cbName)` | Source probe: urls joined by `\|\|\|`; callback `window[cb](bestUrl, kbps)` | updateChecker.js (v2.0.0) | Native |
 
 > `browse` is the last resort after a failed `runJava` ACTION_VIEW in both licensesViewer.js and
 > updateChecker.js. `getfile` and `gainfile` are two separate read entry points (licence viewing

@@ -267,6 +267,38 @@ class WebAppBridge(
     /** 拉起系统安装器安装已下载的 APK */
     @JavascriptInterface fun installApk(path: String): Boolean = download.install(path)
 
+    // ---------- 应用内更新（自研断点续传下载器） ----------
+    //
+    // 与上面的 download() 不同：UpdateDownloader 自带 .part + Range 续传，支持暂停/继续，
+    // 适用于 40 MB 级的整包更新；回调均为 window[cbName](...) 异步形式。
+
+    /** 开始下载更新包，返回 1=任务已启动，0=已有任务在跑，-1=参数无效 */
+    @JavascriptInterface fun updateStart(url: String, fileName: String, cbName: String): Long =
+        UpdateDownloader.start(env, url, fileName, cbName)
+
+    /** 续传（.part 不存在时返回 -1，调用方应按新任务处理） */
+    @JavascriptInterface fun updateResume(url: String, cbName: String): Long =
+        UpdateDownloader.resume(env, url, cbName)
+
+    /** 进度："已下载字节,总字节(未知为 0),状态码" */
+    @JavascriptInterface fun updateProgress(): String = UpdateDownloader.progress()
+
+    /** 暂停（保留 .part，可续传） */
+    @JavascriptInterface fun updatePause() = UpdateDownloader.pause()
+
+    /** 取消并删除已下载内容 */
+    @JavascriptInterface fun updateCancel() = UpdateDownloader.cancel(env)
+
+    /** 拉起安装器安装更新包 */
+    @JavascriptInterface fun updateInstall(): Boolean = UpdateDownloader.install(env)
+
+    /** 已完成更新包的绝对路径；未完成返回空串 */
+    @JavascriptInterface fun updatePath(): String = UpdateDownloader.downloadedPath(env)
+
+    /** 异步测速选源：urls 用 "|||" 分隔；回调 window[cb](url, kbps) */
+    @JavascriptInterface fun updateProbe(urls: String, cbName: String) =
+        UpdateDownloader.probe(env, urls, cbName)
+
     // ---------- 设备密钥加固 ----------
     //
     // 前端 crypto.js 的 deviceKeyBytes() 目前从 localStorage['yunji.dk.v2'] 取 32 字节明文密钥。

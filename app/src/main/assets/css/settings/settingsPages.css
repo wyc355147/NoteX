@@ -227,3 +227,35 @@ transition:border-color var(--dur-base) var(--ease),color var(--dur-base) var(--
 .upd-btn.is-new:hover{color:#fff;filter:brightness(1.05)}
 .upd-btn.is-ok{border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
 /* @endregion */
+
+/* @region 应用内更新：下载卡片与更新对话框 */
+/* 下载卡片:藏起时不占位(hidden),出现时以浅底圆角块嵌在版本行下方,
+   与 about-row 同宽同缩进,不打破关于页的行距节奏 */
+.upd-dl-card{
+margin:6px 0 2px;padding:12px 14px;border:1px solid var(--line2);border-radius:var(--r-m);
+background:var(--surface2);display:flex;flex-direction:column;gap:8px;
+}
+.upd-dl-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.upd-dl-title{font:600 12.5px var(--font-b);color:var(--ink)}
+.upd-dl-pct{font:700 12px var(--font-b);color:var(--accent);font-variant-numeric:tabular-nums}
+.upd-dl-bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.upd-dl-bar i{display:block;height:100%;width:0%;border-radius:inherit;background:var(--accent);transition:width .25s linear}
+.upd-dl-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:14px;font:500 10.5px var(--font-b);color:var(--ink3);font-variant-numeric:tabular-nums}
+.upd-dl-acts{display:flex;gap:8px}
+.upd-dl-acts .upd-btn{flex:1}
+/* 更新对话框:比通用 confirmDlg 宽一档,给发行说明留阅读宽度;
+   说明区最高 42vh 内部滚动,长 changelog 不撑破对话框 */
+.upd-dlg{max-width:420px;width:calc(100vw - 48px);padding:18px 18px 14px}
+.upd-dlg-head{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.upd-dlg-title{font:700 15px var(--font-b);color:var(--ink)}
+.upd-dlg-ver{font:500 11.5px var(--font-b);color:var(--ink3);font-variant-numeric:tabular-nums}
+.upd-dlg-notes{
+max-height:42vh;overflow:auto;padding:10px 12px;border-radius:var(--r-s);
+background:var(--surface2);border:1px solid var(--line2);
+font:500 12px/1.65 var(--font-b);color:var(--ink2);white-space:pre-wrap;word-break:break-word;
+}
+/* 滚动条隐藏但保持可滚:说明区是阅读区,细条会抢内容注意力 */
+.upd-dlg-notes::-webkit-scrollbar{width:0;height:0}
+.upd-dlg .dlg-acts{margin-top:12px}
+.upd-dlg .dlg-btn{min-width:96px}
+/* @endregion */

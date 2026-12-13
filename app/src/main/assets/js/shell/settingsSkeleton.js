@@ -506,6 +506,16 @@ document.body.insertAdjacentHTML('beforeend',
 '</div>'+
 '<button class="switch" id="autoUpdateSwitch" role="switch" aria-checked="false"><i></i></button>'+
 '</div>'+
+'<div class="set-row">'+
+'<div class="set-row-main">'+
+'<span class="lab-ico" data-ico="dl"></span>'+
+'<div><div class="lab">更新渠道</div><div class="sub">测试版以 alpha 结尾；稳定版为正式版。仅影响更新检查与自动检查</div></div>'+
+'</div>'+
+'<button class="dd-btn ripple" id="updChannelBtn" aria-haspopup="menu" aria-expanded="false">'+
+'<span id="updChannelTxt">测试版</span>'+
+'<span class="chev" data-ico="chev"></span>'+
+'</button>'+
+'</div>'+
 '</div>'+
 '</div>'+
 /* @endregion */
@@ -521,6 +531,23 @@ document.body.insertAdjacentHTML('beforeend',
 '<span>版本</span>'+
 '<b id="aboutVersion">-</b>'+
 '<button class="upd-btn ripple" id="checkUpdateBtn" type="button">检查更新</button>'+
+'</div>'+
+/* 应用内下载卡片:仅在有下载任务时显形(见 updateChecker.js 的 _updDlDl* 逻辑),
+   紧贴版本行下方——用户点完"检查更新"视线自然落在这里,进度就在眼皮底下 */
+'<div id="updDlCard" class="upd-dl-card" hidden>'+
+'<div class="upd-dl-head">'+
+'<span class="upd-dl-title" id="updDlTitle">正在下载更新</span>'+
+'<span class="upd-dl-pct" id="updDlPct">0%</span>'+
+'</div>'+
+'<div class="upd-dl-bar"><i id="updDlFill"></i></div>'+
+'<div class="upd-dl-meta">'+
+'<span id="updDlSize"></span>'+
+'<span id="updDlSpeed"></span>'+
+'</div>'+
+'<div class="upd-dl-acts">'+
+'<button class="upd-btn ripple" id="updDlPause" type="button">暂停</button>'+
+'<button class="upd-btn ripple" id="updDlCancel" type="button">取消下载</button>'+
+'</div>'+
 '</div>'+
 '<div class="about-row"><span>开发者</span><b>白云工作室-BaiyunStudio</b></div>'+
 /* 问题与建议:反馈渠道放在"开发者"紧后面——用户读到开发者,
