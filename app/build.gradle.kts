@@ -34,9 +34,11 @@ android {
         // 测试版按规范带 -alpha 计数后缀（见 docs/zh-CN/release.md 第一节）：
         // 后缀非空即测试渠道，稳定渠道用户收不到；发行本身仍按正式发行发布（prerelease=false）。
         // 计数保持两位补零（alpha01、alpha02…）：前端按后缀字典序比较，不补零会出现 alpha9 > alpha10 的错序。
-        // versionCode 严格单调递增：线上 2.0.0-alpha01 为 1，本次取 2，可正常覆盖升级。
-        versionCode = 2
-        versionName = "2.0.0-alpha02"
+        // 数字段必须抬一档（2.0.0 → 2.0.1）：旧版检查逻辑只比较数字段，
+        // 数字相同就被判成"已是最新"，仅靠 alpha 计数递增老客户端收不到更新。
+        // versionCode 严格单调递增：2.0.0-alpha01=1、2.0.0-alpha02=2，本次取 3。
+        versionCode = 3
+        versionName = "2.0.1-alpha02"
         resourceConfigurations += listOf("zh", "en", "ru", "ja", "zh-rTW")  // 预留多语言资源
     }
 
